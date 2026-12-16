@@ -79,3 +79,15 @@ The standard run recorded a raid death on day 44, two freezing deaths on day 46 
 ## Climate experiments on develop
 
 [Climate testing](CLIMATE.md) includes a three-seed desert and mountain comparison, a repeat of the standard annual run and instructions for changing the environment. Track both the outcomes and the decisions available to the player. An early colony loss is a simulation outcome. Missing samples, an exception or a mislabeled climate are test failures.
+
+## Adaptive barracks
+
+The working build measures `barracksBeds` and `barracksResidents` independently of total housing. The planner counts pending beds before requesting another room. It uses up to three two-tile beds in an ordinary 5×5 shelter. The final interior row remains open for circulation and covered storage.
+
+When there is still a shortage, a completed company barracks with a clear lot beyond the entrance can gain a two-bed room. The old doorway stays in service. Ten new walls and a new door cost 34 wood instead of the 49 wood needed for a separate 5×5 shell. Each bed costs four planks in either case. If the site check fails, ordinary shelter selection continues. `annexesPlanned` counts plans, including those still under construction.
+
+Run `python regression.py` to check a controlled site with a private-room rejection, an obstructed approach, preservation of the existing wall, unpaid orders, unobstructed aisle and room geometry. This fixture completes structures explicitly to test the layout.
+
+Run `python barracks.py` for a controlled expansion on a cleared lot with ordinary workers and supplies. On seed 4242 nine people already had beds when the wing was ordered on day 4. Workers completed ten walls, a door and one bed by day 5 and the last citizen moved in. The regression fixture separately checks two-bed geometry, private housing and blocked access.
+
+All three standard seven-day runs ended with ten housed survivors each. See [climate comparisons](CLIMATE.md#first-week-with-adaptive-barracks) for the six harsher starts.

@@ -38,3 +38,15 @@ The standard 4242 replay matched the [v1.50.1 daily observations](annual-v1.50.1
 All five observed freezing deaths occurred while sleeping outside. In index.html, planSleep falls back to sleeping in place when no qualifying bed is reachable. The cold-response branch of upd excludes sleeping citizens from seeking warmth. We do not yet know which beds were accessible when these jobs began, or whether other injuries made travel impossible. Trace those decisions before intervening.
 
 The replay logged actual raid groups of 1, 6, 7, 6 and 4 on days 4, 24, 29, 43 and 49. This run did not reproduce an eight-person raid. The 60 closed ledgers recorded 23,343c in exports, 2,824c in store sales, 1,292c in income tax, 12,601c in wages and 402c in supplies. Exports dominated revenue. The net of 14,456c differs by 186c from the treasury increase of 14,270c. The ledger rolls over before dawn payroll. Capture both the closed and current ledgers to reconcile the boundary before diagnosing an accounting error.
+
+## First week with adaptive barracks
+
+Compare [earlier daily results](climate-week.csv) with [the same seeds after the housing changes](barracks-week.csv). Each pair shows survivors / unhoused at dawn on day 8 from ten starters.
+
+| Seed | Desert before | Desert after | Mountain before | Mountain after |
+| --- | --- | --- | --- | --- |
+| 4242 | 10 / 6 | 10 / 1 | 9 / 4 | 9 / 0 |
+| 8127 | 10 / 4 | 10 / 1 | 10 / 0 | 10 / 0 |
+| 13337 | 10 / 2 | 10 / 0 | 8 / 6 | 10 / 4 |
+
+None of these six runs planned a wing. Shared beds saw use, so evaluate expansion separately. The sample covers one week and cannot establish long-term viability or explain individual deaths.

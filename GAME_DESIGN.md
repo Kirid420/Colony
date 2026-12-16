@@ -46,3 +46,9 @@ The earlier “Continue Colony Sim Development” discussion identified a graphi
 **Evidence for review.** Use the same saved scene, zoom, camera, time and viewport before and after a visual change. Capture the running game on desktop and a narrow touch viewport. Record revision, browser, viewport, scene and frame timing. Check selection, panning, zoom and building placement. Store comparable screenshots with the feedback report. Keep personal save data private.
 
 **Compatibility.** Test a copy of a pre-change save. Compare materials, research, construction progress, inventory and active jobs before and after loading. Verify subsequent simulation and another save/load cycle. Test older formats only where fixtures exist. No v0.88 save compatibility claim has been established.
+
+## Housing as the colony grows
+
+The adaptive Lab should follow the sequence a careful player might use. Check available shared beds and unfinished orders first. Fit another bed into a suitable shared room, keeping the entrance accessible. When capacity is still short, compare an attached room with a separate shelter. Keep the existing structure usable while people build. Respect private ownership and planned uses. Barracks should remain a temporary option while households pursue permanent homes.
+
+The development build implements this for Lab-managed barracks. A two-bed addition shares an existing wall and doorway, with an aisle to a new entrance. Workshop expansions, changes to arbitrary player buildings and full floor-plan redesign remain future work.

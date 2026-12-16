@@ -5,6 +5,8 @@
 **Evidence** — [Lab results](LAB.md) cover the seven-day suite, controlled hauling and two year-long scenarios. Track unresolved items in [the feedback register](FEEDBACK.md).
 
 **Development investigation** — [Climate testing](CLIMATE.md) is available in the working dev download. The long-term goal is viable settlement through informed choices across multiple climates, while retaining randomness and the possibility of failure. Measure risk, preparation, trade-offs and recovery across seeds.
+**Adaptive housing** — The Lab fills shared rooms and can extend a company barracks. [Six climate runs](CLIMATE.md#first-week-with-adaptive-barracks) produced no extensions. Log rejected sites and unmet demand on mountain seed 13337 to distinguish space, resources and timing.
+
 
 **Next experiment** — Trace why the two citizens who froze on day 46 were sleeping outdoors. Record their bed assignment, occupancy, reservations, route, job transitions and injury state when sleep started. Check if reachable safe shelter existed. Compare the impact of seeking an available indoor floor with the original behavior, including travel, fatigue, private access and food costs. Avoid guaranteed survival, free heating or fewer threats.
 

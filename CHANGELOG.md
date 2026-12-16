@@ -1,5 +1,9 @@
 # Development history
 
+## Working development build
+
+Added climate selection, exposure diagnostics and demand-based shared beds and barracks extensions. See [Lab evidence](LAB.md).
+
 ## Repository memory pass
 
 Added the [primary guide](PROJECT_STATE.md), contributor instructions, design notes, roadmap, investigation list and [Lab results](LAB.md). Gameplay and the existing smoke runner are unchanged. The previous two-case smoke check used different seeds for each policy, so it cannot establish the effect of adaptive management.
