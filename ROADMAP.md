@@ -15,3 +15,7 @@
 3. If maintenance becomes difficult, extract small modules behind tests. Start with reporting, then consider simulation, AI, logistics, economy, world generation, rendering, UI and assets. Retain a single downloadable HTML build and check mobile behavior.
 
 These are proposed priorities. No v1.50.1 release has been promoted. The earlier 32- and 64-day stress runs and eight-seed sustainability report remain useful comparison targets if their setup can be recovered.
+
+## Parallel design track — graphical overhaul
+
+The v0.89 visual plan predates the logistics work. Keep it visible alongside simulation priorities. First capture a playable reference scene and assess all five [visual goals](GAME_DESIGN.md). Then prioritize the largest observed problems, one visual system per pass. Attach in-game comparisons, verify save compatibility and repeat simulation checks before promotion.

@@ -21,3 +21,19 @@ Search [index.html](index.html) by identifier. These landmarks describe implemen
 | Agriculture and industry | labFarmExpansion, ingredientDemand, recipesReady | Is demand blocked by supply, access or production capacity? |
 | Economy and households | labCashFlow, labWealth, familyAudit | How are costs, income and household outcomes distributed? |
 | Interface and evidence | frame, labUI, labRun, labRecord, labAnnual | What does the player see and what survives export? |
+
+## Visual identity and the v0.89 overhaul
+
+The earlier “Continue Colony Sim Development” discussion identified a graphical overhaul as the next step after v0.88. It called for a complete playable HTML game with compatible saves and screenshots captured during play. The discussion ended at planning. Some related systems now exist, so review their quality before scheduling replacements.
+
+| Recovered goal | v1.50 inspection and acceptance check |
+| --- | --- |
+| Richer terrain and environmental detail | Capture adjacent ground types, vegetation and seasonal transitions at near and far zoom. Check for seams, distracting repetition and resources obscured by scenery. |
+| Distinct buildings and architectural variety | Compare homes, workshops and storage side by side. Verify their functions remain recognizable without labels at ordinary play scale. |
+| Connected walls, corners, windows and roofs | Inspect tileWall and roofAt. Build straight runs, corners, junctions and mixed materials. Add and remove windows and roof sections. Check both sides for gaps and stale edges. |
+| Depth through lighting and shadows | Inspect buildLight, buildShadows and drawSunShadows. Compare the same camera at noon, dusk and night. Check indoor visibility and shadows after removing a wall. |
+| More expressive citizens and animation | Observe idle, walking, carrying and working citizens at multiple speeds. Check foot placement, carried items and readability in crowds. Capture a short sequence for movement. |
+
+**Evidence for review.** Use the same saved scene, zoom, camera, time and viewport before and after a visual change. Capture the running game on desktop and a narrow touch viewport. Record revision, browser, viewport, scene and frame timing. Check selection, panning, zoom and building placement. Store comparable screenshots with the feedback report. Keep personal save data private.
+
+**Compatibility.** Test a copy of a pre-change save. Compare materials, research, construction progress, inventory and active jobs before and after loading. Verify subsequent simulation and another save/load cycle. Test older formats only where fixtures exist. No v0.88 save compatibility claim has been established.

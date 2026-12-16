@@ -23,3 +23,11 @@ These entries summarize a shared development discussion. Earlier binaries and ra
 | Optimization and headless testing | Search cost, workload distribution and failed retries remained concerns. A reported Node extraction timed out with zero of three runs complete. That runner is absent from this repository. |
 
 Several candidates shared the v1.50 name. The available history cannot prove that every Reliability change survived recovery. Compare individual behaviors using [the regression scenarios](KNOWN_ISSUES.md) before declaring parity.
+
+## Historical design review — v0.88 and the v0.89 proposal
+
+“Continue Colony Sim Development” described marble, steel and glass walls, windows, material costs, research and fire resistance as v0.88 work. v1.50 defines mwall, steelwall, glasswall and window with costs and research. The glass structure is labeled Glass partition. Historical fire behavior and save compatibility need separate checks.
+
+The next proposed milestone emphasized terrain, architecture, connected structures, lighting and animated citizens. [Visual review criteria](GAME_DESIGN.md) translate the proposal into tests. The available discussion reported no implementation during that exchange. Completion in intervening builds is unknown.
+
+One additional historical conversation could not be retrieved. Keep its scope open until a readable source is available. Record recovered goals, later changes and supporting evidence separately.

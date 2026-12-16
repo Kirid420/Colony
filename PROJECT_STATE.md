@@ -6,6 +6,8 @@
 
 **Next experiment** — Prove that a worker physically moves wood between two stores. Follow [the relocation test](KNOWN_ISSUES.md), capture before and after inventory, and check what the Lab exports. Do this before changing economic balance. A successful routine haul alone cannot answer this question.
 
+**Recovered long-term goal** — The [graphical overhaul](GAME_DESIGN.md) remains a parallel design track. Capture real gameplay, compare terrain, buildings, connections, lighting and animation, and verify older saves before declaring it complete.
+
 ## Where decisions live
 
 | Question | Record |

@@ -27,3 +27,7 @@ Pass when the preferred store receives the expected quantity, origin stock decre
 Track completed and abandoned jobs, delivery duration, utilization, time transporting goods, unresolved claims, unexplained losses and redundant transfers. Check repeated failed searches and distribution across workers before tuning AI. If a run stalls, time initialization, ticks, pathfinding, citizen decisions and adaptive management separately. Keep browser startup failures separate from engine timeouts.
 
 Check whether repeated runs with identical seed and policy reproduce the same daily series. The source uses both seeded randomness and Math.random. Determine which calls affect game state before attributing a difference to a code change.
+
+## 4. Visual continuity and legacy buildings
+
+The v0.89 overhaul has no verified completion record here. Use the [visual checklist](GAME_DESIGN.md) to identify remaining work. Confirm that connection and roofing changes preserve costs, research requirements and material-specific fire behavior. Test with a copy of an existing save and keep the original available for comparison.
