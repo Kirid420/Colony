@@ -31,3 +31,19 @@ Check whether repeated runs with identical seed and policy reproduce the same da
 ## 4. Visual continuity and legacy buildings
 
 The v0.89 overhaul has no verified completion record here. Use the [visual checklist](GAME_DESIGN.md) to identify remaining work. Confirm that connection and roofing changes preserve costs, research requirements and material-specific fire behavior. Test with a copy of an existing save and keep the original available for comparison.
+
+## 5. External playtest review
+
+These are leads from a separate review. Its original saves, seeds and annual exports are unavailable. Keep the corrected outcome in the record. Two people froze and the final six were kidnapped during a raid. The report of 25,000c in the bank does not establish a simulation freeze.
+
+| Review items | Evidence and follow-up |
+| --- | --- |
+| 1–4 | Fixed the shadowed route audit, guarded live step failures, aligned patient discharge with 95 health and sickness resolution, and excluded downed citizens from social fights. The error guard pauses play. It cannot undo a partial tick or repair a bad save. |
+| 5–8 | Lab worlds skip dawn autosaves. Unseeded startup opens landing selection. Lab controls share the speed row. Fast runs suppress floating text. Manual slot choices still belong to the player. |
+| 9–10 | Reported 400c to roughly 17,000c in a year. marketFactor uses current inventory relative to targets and population, with no export history. Listed research costs total 10,310c and HQ costs total 2,800c. HQ grants can add recurring income. Measure net exports, grants, wages and actual purchases before changing prices or adding recurring expenses. |
+| 11 | spawnRaid caps the computed group size at eight and includes wealth, elapsed days and biome danger. The reported cap on days 39–44 across four seeds needs reproduction with threat events logged. |
+| 12 | Adaptive founding is a limited policy. Campfires and benches are explicitly ordered. Evaluate winter heating, research, settler admission and emergency response separately. Record each decision and cost. The current policy cannot stand in for a fully managed colony. |
+| 13–14 | Missing walls and doors can receive replacement orders on clear affordable sites. Completed and planned shelters are counted separately. Pending tree sites wait for clearance. Test prolonged blockage, repeated destruction and rebuilding through completion. |
+| 15–17 | Lab can suppress new story raids and manhunter packs. Existing threats, illness, weather and manual events remain. URL seeds already worked. Added start-screen seed entry, a concise report and relocation counters. |
+
+For a balance pass, compare fresh one-year runs on the same seeds with adaptive policy fixed and threat suppression alternated. Record early exits, causes of death and kidnappings separately. Label the management limitations in every comparison.

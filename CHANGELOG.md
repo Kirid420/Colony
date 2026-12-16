@@ -31,3 +31,7 @@ Several candidates shared the v1.50 name. The available history cannot prove tha
 The next proposed milestone emphasized terrain, architecture, connected structures, lighting and animated citizens. [Visual review criteria](GAME_DESIGN.md) translate the proposal into tests. The available discussion reported no implementation during that exchange. Completion in intervening builds is unknown.
 
 One additional historical conversation could not be retrieved. Keep its scope open until a readable source is available. Record recovered goals, later changes and supporting evidence separately.
+
+## Stability candidate 7519b78
+
+Updated index.html, expanded smoke.py and added regression.py. [Review findings](KNOWN_ISSUES.md) cover all 17 items and the corrected loss history. [Candidate results](LAB.md) identify a housing difference on seed 4242. Hold release promotion until it is understood. No price, research cost or raid scaling changes.

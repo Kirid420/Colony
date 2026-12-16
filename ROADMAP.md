@@ -19,3 +19,7 @@ These are proposed priorities. No v1.50.1 release has been promoted. The earlier
 ## Parallel design track — graphical overhaul
 
 The v0.89 visual plan predates the logistics work. Keep it visible alongside simulation priorities. First capture a playable reference scene and assess all five [visual goals](GAME_DESIGN.md). Then prioritize the largest observed problems, one visual system per pass. Attach in-game comparisons, verify save compatibility and repeat simulation checks before promotion.
+
+## Simulation runtime
+
+Use Git and Python for development and headless Chromium for end-to-end checks. Fast Lab skips normal frame drawing. Profile initialization, simulation ticks, pathfinding, daily sampling and export separately before moving code. If tick cost warrants it, extract a shared JavaScript simulation module and benchmark it under Node against the browser on matching seeds and policies. Verify daily outcomes and event counts before trusting a second runner. Keep browser coverage for saves, controls, rendering and downloads.
