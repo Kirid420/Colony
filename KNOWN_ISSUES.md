@@ -1,6 +1,6 @@
 # Open investigations
 
-These scenarios came from the earlier logistics review. They are pending tests. A missing result does not establish a gameplay defect.
+These scenarios came from the earlier logistics review. See [the feedback register](FEEDBACK.md) for current status. A missing result does not establish a gameplay defect.
 
 ## 1. Physical relocation and conservation
 

@@ -42,3 +42,36 @@ For each pass retain revision, seed, policy, scenario, requested and elapsed day
 Seed 4242 ended with two more unhoused citizens than the tagged adaptive run. Compare the day of each shelter order, clearance status, materials and finished beds before drawing conclusions. Zero relocation counts still require a controlled stimulus.
 
 `python regression.py` passed landing, normal autosave and continue, custom Lab seed selection, button placement at 390 and 1280 pixels, threat toggle state, forced route failure, downed fight guards, recovery thresholds, floating text suppression, simulated step failure and resume, site clearance and a replacement wall order. A full winter and an actual threat-suppression comparison remain open.
+
+## v1.50.1 investigation — game revision 84d114b
+
+All three adaptive seven-day browser runs completed with JSON export and the normal autosave intact. The two other seeds matched the previous candidate on the reported end metrics.
+
+| Seed | Population | Unhoused | Food days | Treasury |
+| --- | --- | --- | --- | --- |
+| 4242 | 10 | 0 | 9.560 | 2278 |
+| 8127 | 10 | 0 | 5.783 | 1192 |
+| 13337 | 10 | 0 | 10.796 | 1812 |
+
+**Housing.** In the previous candidate, seed 4242 had four completed shelters and a site waiting on four obstacles on day 7. It ordered the fifth shelter on day 8 and housed everyone on day 9. Preferring a different ready site stalled at two beds in a trial, so that change was discarded. Rechecking the pending site at midday allowed the fifth shelter to finish by day 8. No additional purchases or resources were introduced. Failed bed placements no longer count as orders.
+
+**Hauling.** Run `python relocation.py`. In an isolated scene the real path, movement and job functions transported 75 wood from a priority-one chest to a priority-five chest. Both runs followed the same inventory sequence below. A second worker could not claim the same stock. Interrupting the first trip after pickup freed its reservation and preserved the cargo. The worker completed both runs without stale claims or a reverse assignment.
+
+| Source | Carried | Delivered |
+| --- | --- | --- |
+| 75 | 0 | 0 |
+| 25 | 50 | 0 |
+| 25 | 0 | 50 |
+| 0 | 25 | 50 |
+| 0 | 0 | 75 |
+
+Both samples reported 75 relocated units. The ordinary week-long runs recorded zero. The controlled test proves the mechanism works under the stated conditions. It does not establish how often autonomous colonies need it.
+
+**Annual method.** Run `python profile_lab.py 4242 60` and repeat with `--peaceful`. The headless browser calls the game's own 0.05-second steps with adaptive management, sampling each dawn. The first sample is day 2, the last day 61. Only the second run suppresses new raids and manhunter packs. The normal run preceded the addition of raid-size logging. Event selection can change later random draws, so one pair cannot isolate causation. Wall times include concurrent test load and exclude browser startup and report export.
+
+| Seed 4242 | Population | Treasury | Food days | Simulated ticks | Step time |
+| --- | --- | --- | --- | --- | --- |
+| Standard threats | 6 | 14,670c | 6.64 | 719,520 | 154.7 s |
+| Threats suppressed | 10 | 20,589c | 15.01 | 719,520 | 159.6 s |
+
+The standard run recorded a raid death on day 44, two freezing deaths on day 46 and a fire death on day 52. No losses were recorded with threats suppressed. [Daily samples](annual-v1.50.1.csv) show that treasury growth persisted in both settings. No pricing or threat scaling changes were made. The timings establish a browser baseline. They do not compare Node performance.

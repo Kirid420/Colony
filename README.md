@@ -1,4 +1,4 @@
-# Colony v1.50 — Logistics Optimization
+# Colony v1.50.1 — Stability and housing
 
 ## ▶ Play Colony
 

@@ -1,10 +1,10 @@
 # Colony project memory
 
-**Resume here.** The playable recovery point is [v1.50](https://github.com/Kirid420/Colony/tree/v1.50) (a084106), the supplied Logistics Optimization HTML. The tag preserves the original file as `index.html`. It establishes a rollback point. Logistics still needs targeted validation.
+**Current milestone — v1.50.1.** Game revision 84d114b closes the day-eight housing discrepancy on seed 4242 and tests physical relocation. The original [v1.50 recovery point](https://github.com/Kirid420/Colony/tree/v1.50) remains intact.
 
-**Candidate evidence** — See [Lab results](LAB.md) for the six baseline runs and three adaptive candidate runs. Investigate the two unhoused citizens on 4242 before promotion. Compare clearance, orders and bed completion.
+**Evidence** — [Lab results](LAB.md) cover the seven-day suite, controlled hauling and two year-long scenarios. Track unresolved items in [the feedback register](FEEDBACK.md).
 
-**Next logistics experiment** — Prove that a worker physically moves wood between two stores. Follow [the relocation test](KNOWN_ISSUES.md), capture before and after inventory, and check what the Lab exports. Do this before changing economic balance. A successful routine haul alone cannot answer this question.
+**Next experiment** — Investigate winter deaths. Record indoor temperature, heat sources, fuel, exposure time and citizen location at each cold injury. Compare matched seeds with and without hostile story events. Review income and spending separately before changing market prices.
 
 **Recovered long-term goal** — The [graphical overhaul](GAME_DESIGN.md) remains a parallel design track. Capture real gameplay, compare terrain, buildings, connections, lighting and animation, and verify older saves before declaring it complete.
 

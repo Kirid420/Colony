@@ -35,3 +35,7 @@ One additional historical conversation could not be retrieved. Keep its scope op
 ## Stability candidate 7519b78
 
 Updated index.html, expanded smoke.py and added regression.py. [Review findings](KNOWN_ISSUES.md) cover all 17 items and the corrected loss history. [Candidate results](LAB.md) identify a housing difference on seed 4242. Hold release promotion until it is understood. No price, research cost or raid scaling changes.
+
+## v1.50.1 — Stability and housing
+
+Promotes the stability fixes after a midday shelter clearance check resolved the 4242 housing delay. The three adaptive runs ended with everyone housed. Browser regression checks and both controlled wood transfers passed. [Annual results](LAB.md) show winter losses and substantial treasury growth. Investigate winter exposure next. [Feedback](FEEDBACK.md) tracks remaining concerns.
