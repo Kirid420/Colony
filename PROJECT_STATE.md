@@ -38,3 +38,9 @@ Keep personal saves, raw chats and private links outside the public repository. 
 **Fresh conversation prompt**
 
 > Continue Kirid420/Colony. Read AGENTS.md and PROJECT_STATE.md, check the branch against GitHub, then resume the next experiment. Preserve the v1.50 recovery point and report measured results.
+
+## Active stability candidate
+
+Continue on [fix/stability](https://github.com/Kirid420/Colony/tree/fix/stability) for the crash, save, startup and Lab fixes. The [candidate review](https://github.com/Kirid420/Colony/blob/fix/stability/KNOWN_ISSUES.md) records the 17 findings, including the correction that two people froze and six were kidnapped. See [candidate tests](https://github.com/Kirid420/Colony/blob/fix/stability/LAB.md) for measured results.
+
+**Before promotion**, investigate seed 4242. The adaptive candidate ended day 8 with two unhoused citizens versus zero in the tagged run. Compare clearance, construction orders and finished beds. Preserve the separate physical relocation experiment. The default branch still runs the original Lab-first HTML.
