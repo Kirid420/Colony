@@ -1,6 +1,8 @@
 # Colony project memory
 
 **Current milestone — v1.50.1.** Game revision 84d114b closes the day-eight housing discrepancy on seed 4242 and tests physical relocation. The original [v1.50 recovery point](https://github.com/Kirid420/Colony/tree/v1.50) remains intact.
+**Working development** — Follow [develop project memory](https://github.com/Kirid420/Colony/blob/develop/PROJECT_STATE.md) for the climate and barracks experiments. The milestone downloads remain at v1.50.1.
+
 
 **Evidence** — [Lab results](LAB.md) cover the seven-day suite, controlled hauling and two year-long scenarios. Track unresolved items in [the feedback register](FEEDBACK.md).
 
