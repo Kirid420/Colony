@@ -1,0 +1,81 @@
+"""Focused browser regressions for the game and Lab."""
+import shutil
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+from playwright.sync_api import sync_playwright
+
+server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
+Thread(target=server.serve_forever, daemon=True).start()
+
+with sync_playwright() as playwright:
+    browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
+    page = browser.new_page()
+    page.set_default_timeout(12000)
+    errors = []
+    page.on("pageerror", lambda e: (errors.append(str(e)), print(e)))
+    url = f"http://127.0.0.1:{server.server_port}/index.html"
+    page.goto(url)
+    page.locator("#nglandb").click()
+    page.wait_for_function("!NG && cols.length > 0 && time > 0")
+    page.evaluate("setSpeed(0); dawn()")
+    page.wait_for_function("localStorage.getItem('colony_auto') !== null")
+    print("Landing and normal autosave passed")
+    page.goto(url)
+    page.get_by_role("button",name="Continue").click()
+    page.wait_for_function("!NG && cols.length>0 && !eco.labFounding")
+    page.goto(url)
+    page.locator("#labseed").fill("8127")
+    page.get_by_role("button", name="Open Lab").click()
+    page.wait_for_function("world.seed===8127 && eco.labFounding")
+    for width in (390,1280):
+        page.set_viewport_size({"width":width,"height":800})
+        lab = page.locator("#labButton").bounding_box()
+        for selector in ("[data-sp='4']", "#pop"):
+            other = page.locator(selector).bounding_box()
+            assert lab["x"]+lab["width"] <= other["x"] or lab["y"]+lab["height"] <= other["y"]
+    page.locator("#labButton").click()
+    page.get_by_label("Suppress new raids").check()
+    assert page.evaluate("labPeaceful")
+    page.get_by_role("button", name="Close", exact=True).click()
+    assert page.evaluate("""() => {
+      const c=cols[0],other=cols[1], seek=seekOn;
+      animals.push({alive:true,hunt:true,id:99999,x:1,y:1});
+      seekOn=()=>null;
+      const audit={reasons:{}};
+      try{tryJobCore(c,'Hunt',audit)}finally{seekOn=seek;animals.pop()}
+      if(audit.reasons.noRoute!==1)throw Error('Route audit');
+      c.downed=true;
+      const old=JSON.stringify([c,other]);
+      fight(c,other);fight(other,c);
+      if(old!==JSON.stringify([c,other]))throw Error('Downed interaction');
+      c.downed=false;
+      Object.assign(c,{health:92,rest:70,food:60,sick:0,job:{type:'Sleep',recover:true,bed:-1}});
+      doJob(c,.05);if(!c.job)throw Error('Early discharge');
+      c.health=95;c.sick=1;doJob(c,.05);if(!c.job)throw Error('Still sick');
+      c.sick=0;doJob(c,.05);if(c.job)throw Error('Failed discharge');
+      fx.length=0;labFast=true;pop(c,'test');labFast=false;
+      return !fx.length;
+    }""")
+    page.evaluate("""window.origStep=step;step=()=>{throw Error('test fault')};setSpeed(1)""")
+    page.wait_for_function("speed===0 && LOG[0].m.includes('Simulation paused')")
+    page.evaluate("step=window.origStep;window.before=time;setSpeed(1)")
+    page.wait_for_function("time>window.before")
+    assert not errors, errors
+    print("Lab controls, route failure, downed guard, recovery, effects and frame recovery passed")
+    page.evaluate("""() => {
+      setSpeed(0);
+      const i=idx(3,3),cells=Array.from({length:25},(_,k)=>idx(3+k%5,3+Math.floor(k/5)));
+      for(const j of cells){ter[j]=0;items[j]=obj[j]=st[j]=null;zone[j]=0}
+      eco.labClearance={i,cells};obj[i]={t:'tree',k:'oak'};
+      labDevelop();
+      if(!eco.labClearance||des[i]!=='chop'||st[i])throw Error('Built before clearing');
+      obj[i]=null;des[i]=null;
+      labDevelop();
+      if(!st[i]||eco.labClearance)throw Error('No shelter order');
+      st[i]=null;
+      labDevelop();
+      if(st[i]?.t!=='wall'||st[i].built||!eco.labDevelopment.orders.includes('rebuild wall'))
+        throw Error('No rebuild order');
+    }""")
+    print("Site clearance and paid wall replacement orders passed")
+    browser.close()
