@@ -2,11 +2,11 @@
 
 ## ▶ Play Colony
 
-[Download the game ZIP](https://github.com/Kirid420/Colony/archive/f2987046a5aa2cc5a224a6a28b431b658003c5ed.zip), extract it, then double-click **index.html** to open it in your browser. Choose a landing site and click **Land**.
+**[Download Colony — game only](https://github.com/Kirid420/Colony/archive/refs/heads/play.zip)**
 
-Prefer a single file? Right-click [index.html](https://raw.githubusercontent.com/Kirid420/Colony/f2987046a5aa2cc5a224a6a28b431b658003c5ed/index.html), choose **Save link as**, and open the saved file. Keep the `.html` extension.
+Extract the ZIP, open **Colony.html** in your browser, choose a landing site and tap **Land**. The stability preview includes all artwork and game code in that one file.
 
-Both links use the stability preview with the new-game screen. **Open Lab** is for simulations.
+On Android, you can also long-press [Colony.html](https://raw.githubusercontent.com/Kirid420/Colony/play/Colony.html) and choose **Download link**. A regular tap may show the source code.
 
 **Start here for development** — [Colony project memory](PROJECT_STATE.md)
 
