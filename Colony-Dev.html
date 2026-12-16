@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Colony-Dev · f298704</title>
+<title>Colony-Dev · 628a6c4</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#e4e4e4;font:13px/1.35 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -131,7 +131,7 @@ details summary{cursor:pointer;color:var(--brass2);font-family:var(--disp)}
 #vig{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(20,12,4,.25) 80%,rgba(10,6,2,.5) 100%)}
 </style>
 <style>button.x{position:relative;z-index:20;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}</style>
-<meta name='colony-revision' content='f2987046a5aa2cc5a224a6a28b431b658003c5ed'></head><body>
+<meta name='colony-revision' content='628a6c45d8afea580102de6f787f04fdbf27530e'></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 
 <div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Mine</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show roofed areas">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0">⏸</button><button data-sp="1">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
@@ -1587,9 +1587,11 @@ function genBlank(){resetWorld();genTerrain(10);const cx=W/2|0,cy=H/2|0;
  for(let k=0;k<5;k++)mkCol(cx-2+k,cy+2);const a=cols[0],b=cols[1];a.spouse=b.id;b.spouse=a.id;a.op[b.id]=60;b.op[a.id]=55;a.role='manager';for(const c of cols)hire(c,true);
  recalcRooms();log(`Blank colony founded. ${a.name} is the Manager.`);cam={x:cx+.5,y:cy+.5,z:26}}
 function labFound(){resetLab();resetWorld();genTerrain(10);const cx=W/2|0,cy=H/2|0;const free=[];for(let i=0;i<N;i++)if(ter[i]<2&&!obj[i]&&Math.hypot(X(i)-cx,Y(i)-cy)<9)free.push(i);free.sort((a,b)=>Math.hypot(X(a)-cx,Y(a)-cy)-Math.hypot(X(b)-cx,Y(b)-cy));const supplies=[['wood',50],['wood',30],['stone',30],['planks',30],['medicine',6],...Array.from({length:3},()=>['meal',25]),['meal',15]];for(let k=0;k<supplies.length;k++){const i=free[k];zone[i]=1;items[i]={t:supplies[k][0],q:supplies[k][1]}}for(let k=supplies.length;k<supplies.length+12;k++)zone[free[k]]=1;for(let k=0;k<10;k++){const i=free[supplies.length+12+k];mkCol(X(i),Y(i))}cols[0].role='manager';for(const c of cols)hire(c,true);eco.companyRetail=true;eco.labFounding=true;recalcRooms();cam={x:cx,y:cy,z:26};log('Adaptive founding: no buildings, seven days of food at the reserve accounting rate.');}
-function labDevelop(){if(!eco.labFounding)return;const pop=cols.filter(c=>c.alive).length;if(!pop)return;const hub=stockCenter(),dist=i=>Math.hypot(X(i)-X(hub),Y(i)-Y(hub)),S=stock();const clear=i=>i>=0&&i<N&&ter[i]<2&&!st[i]&&!obj[i]&&!items[i]&&!zone[i]&&!plotAt(i)&&!cols.some(c=>c.alive&&tileOf(c)===i);const land=Array.from({length:N},(_,i)=>i).filter(i=>clear(i)&&dist(i)<18);const near=land.slice().sort((a,b)=>dist(a)-dist(b));const audit=eco.labDevelopment={day:dayCount,orders:[],farms:0,trees:0,bushes:0,rock:0};const pending=t=>(eco.orders||[]).filter(o=>o.t===t).reduce((n,o)=>n+o.n,0);const reserve=Math.max(200,3*Math.max(0,-(eco.ledY.Wages||0))+cols.reduce((n,c)=>n+(c.alive?Math.max(0,c.owed||0):0),0));audit.imports=[];audit.cashReserve=reserve;const buy=(t,n,price)=>{if(pending(t)||eco.funds-reserve<n*price)return false;fin('Supplies',-n*price);(eco.orders||(eco.orders=[])).push({t,n});audit.imports.push({t,n,cost:n*price});return true};const food=foodDays();const trees=obj.filter(o=>o?.t==='tree').length;audit.foodDays=food;audit.localTrees=trees;if(food<4)buy('meal',Math.min(40,Math.ceil((4-food)*pop*1.3)),4);if(trees<60&&(S.wood||0)<80+fuelWoodReserve(S))buy('wood',60,1.5);if(food>=1&&(S.planks||0)<8&&!(S.wood>=40))buy('planks',40,3);const budget={...S};for(const b of st)if(b&&!b.built&&!b.paid&&DEF[b.t])for(const [t,q] of Object.entries(structureCost(b)))budget[t]=(budget[t]||0)-q;
+function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=cols.filter(c=>c.alive).length;if(!pop)return;const hub=stockCenter(),dist=i=>Math.hypot(X(i)-X(hub),Y(i)-Y(hub)),S=stock();const clear=i=>i>=0&&i<N&&ter[i]<2&&!st[i]&&!obj[i]&&!items[i]&&!zone[i]&&!plotAt(i)&&!cols.some(c=>c.alive&&tileOf(c)===i);const land=Array.from({length:N},(_,i)=>i).filter(i=>clear(i)&&dist(i)<18);const near=land.slice().sort((a,b)=>dist(a)-dist(b));const audit={day:dayCount,orders:[],farms:0,trees:0,bushes:0,rock:0};
+ if(!clearanceOnly)eco.labDevelopment=audit;
+ const pending=t=>(eco.orders||[]).filter(o=>o.t===t).reduce((n,o)=>n+o.n,0);const reserve=Math.max(200,3*Math.max(0,-(eco.ledY.Wages||0))+cols.reduce((n,c)=>n+(c.alive?Math.max(0,c.owed||0):0),0));audit.imports=[];audit.cashReserve=reserve;const buy=(t,n,price)=>{if(pending(t)||eco.funds-reserve<n*price)return false;fin('Supplies',-n*price);(eco.orders||(eco.orders=[])).push({t,n});audit.imports.push({t,n,cost:n*price});return true};const food=foodDays();const trees=obj.filter(o=>o?.t==='tree').length;audit.foodDays=food;audit.localTrees=trees;if(!clearanceOnly){if(food<4)buy('meal',Math.min(40,Math.ceil((4-food)*pop*1.3)),4);if(trees<60&&(S.wood||0)<80+fuelWoodReserve(S))buy('wood',60,1.5);if(food>=1&&(S.planks||0)<8&&!(S.wood>=40))buy('planks',40,3)}const budget={...S};for(const b of st)if(b&&!b.built&&!b.paid&&DEF[b.t])for(const [t,q] of Object.entries(structureCost(b)))budget[t]=(budget[t]||0)-q;
  const build=(t,n)=>{let count=st.filter(b=>b?.t===t).length;while(count<n){const i=near.find(i=>clear(i)&&footprint(t,i,0).every(clear));if(i==null)break;const cost=structureCost({t,material:'wood'});if(Object.entries(cost).some(([k,q])=>(budget[k]||0)<q))break;placeBP(i,t,'wood');if(!st[i])break;for(const [k,q] of Object.entries(cost))budget[k]-=q;audit.orders.push(t);count++}};
- build('campfire',1);build('bench',1);
+ if(!clearanceOnly){build('campfire',1);build('bench',1)}
  // A compact shelter is a normal paid construction project, not a spawned building.
  const shelters=eco.labShelters||(eco.labShelters=eco.labShelter?[eco.labShelter]:[]);
  // Rebuild missing perimeter segments through ordinary paid construction.
@@ -1614,7 +1616,11 @@ function labDevelop(){if(!eco.labFounding)return;const pop=cols.filter(c=>c.aliv
   for(const i of site.cells)if(needsChop(i))des[i]='chop';
   audit.clearanceRemaining=site.cells.filter(needsChop).length;
  }}}if(p&&(budget.wood||0)>=49+Math.min(fuelWoodReserve(S),season().g>0?0:12)&&(budget.planks||0)>=8){const orders=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(x===0||x===4||y===0||y===4)orders.push([idx(X(p.i)+x,Y(p.i)+y),x===2&&y===4?'door':'wall']);for(const [i,t] of orders){placeBP(i,t,'wood');budget.wood-=t==='door'?4:3;audit.orders.push(t)}shelters.push({origin:p.i,cells:p.cells});eco.labShelter=shelters[0];}}
- for(const shelter of shelters){const p=shelter.origin;for(const i of shelter.cells)if(obj[i]?.t==='tree')des[i]='chop';for(const x of [1,3]){const i=idx(X(p)+x,Y(p)+1);if(!st[i]&&footprint('bed',i,0).every(k=>!st[k]&&!zone[k]&&!items[k]&&ter[k]<2&&(!obj[k]||obj[k].t==='plant'))&&(budget.planks||0)>=4){placeBP(i,'bed','planks');budget.planks-=4;audit.orders.push('shelter bed')}}}
+ for(const shelter of shelters){const p=shelter.origin;for(const i of shelter.cells)if(obj[i]?.t==='tree')des[i]='chop';for(const x of [1,3]){const i=idx(X(p)+x,Y(p)+1);if(!st[i]&&footprint('bed',i,0).every(k=>!st[k]&&!zone[k]&&!items[k]&&ter[k]<2&&(!obj[k]||obj[k].t==='plant'))&&(budget.planks||0)>=4){placeBP(i,'bed','planks');if(st[i]){budget.planks-=4;audit.orders.push('shelter bed')}}}}
+ if(clearanceOnly){
+  eco.labDevelopment.middayOrders=audit.orders;
+  return;
+ }
  // Reserve an enclosed storage tile only after the room is complete; hauling uses ordinary stockpile rules.
  for(const shelter of shelters){const p=shelter.origin,i=idx(X(p)+1,Y(p)+3);if(!zone[i]&&clear(i)&&rooms[roomId[i]]&&!rooms[roomId[i]].out){zone[i]=1;audit.orders.push('covered storage');stockDirty=true;}}
  // Commission one ordinary corporate container at a time, outside private homes.
@@ -1755,7 +1761,10 @@ function weatherGround(dt){bsT-=dt;if(bsT<=0){bsT=5;rebuildBS()}const w=eco.weat
  if(w==='snow'&&!noSnow&&T<3)sg+=dt/110;else if(T>1)sg-=dt*(T-0.5)/(w==='rain'||w==='storm'?120:500);
  if(w==='rain'&&T>1)sg-=dt/200;eco.wetG=clamp(wg,0,1);eco.snowG=clamp(sg,0,1);
  trafT+=dt;if(trafT>10){trafT=0;for(let i=0;i<N;i++)if(traf[i])traf[i]--}}
-function step(dt){const pd=Math.floor(time-0.25);time+=dt/DAY;if(Math.floor(time-0.25)>pd){dawn();labRecord();}weatherGround(dt);
+function step(dt){
+ // Recheck a pending site at midday, without repeating the daily purchases.
+ if(labFast&&labAutoManagement&&eco.labFounding&&eco.labClearance&&time%1<0.5&&time%1+dt/DAY>=0.5)labDevelop(true);
+ const pd=Math.floor(time-0.25);time+=dt/DAY;if(Math.floor(time-0.25)>pd){dawn();labRecord();}weatherGround(dt);
  if(time>=(eco.nextEvent||2.3)){eco.nextEvent=time+(1.3+R()*2.2)/Math.sqrt(B_().danger||1);storyEvent()}
  if(eco.shipUntil<0&&time>=eco.nextShip)shipArrives();
  if(eco.shipUntil>0&&time>eco.shipUntil){eco.shipUntil=-1;eco.nextShip=time+1.15;log('The trade ship left.')}
