@@ -38,3 +38,6 @@ Keep personal saves, raw chats and private links outside the public repository. 
 **Fresh conversation prompt**
 
 > Continue Kirid420/Colony. Read AGENTS.md and PROJECT_STATE.md, check the branch against GitHub, then resume the next experiment. Preserve the v1.50 recovery point and report measured results.
+
+## Download channels
+Continue game changes on develop, initially based on the f298704 stability candidate. See [publishing instructions](DOWNLOADS.md). The working dev download follows development publishes. Play Colony and Play Colony (with Lab) move together at tested milestones. The initial preview is available for testing while housing remains under investigation.

@@ -1,5 +1,17 @@
 # Colony v1.50 — Logistics Optimization
 
+## ▶ Play Colony
+
+Each ZIP contains **one HTML file**. Extract it and open the file in your browser.
+
+| Download | What opens | Updates |
+| --- | --- | --- |
+| [Play Colony](https://github.com/Kirid420/Colony/archive/refs/heads/play.zip) | Choose a landing site and tap **Land** | At tested milestones |
+| [Play Colony (with Lab)](https://github.com/Kirid420/Colony/archive/refs/heads/play-lab.zip) | Paused Lab diagnostics on seed 4242. Choose a fast run or close the panel to play. | Alongside Play Colony |
+| [Working dev version](https://github.com/Kirid420/Colony/archive/refs/heads/play-dev.zip) | Latest development build with landing and Lab options. Expect experimental changes. | Each development publish |
+
+For a different test world, enter a **Lab seed** on the normal or dev start screen and tap **Open Lab**. Bookmark these links and download again for updates. Existing downloads stay unchanged.
+
 **Start here for development** — [Colony project memory](PROJECT_STATE.md)
 
 The v1.50 tag preserves the supplied Colony-v1.50-Logistics-Optimization.html byte for byte as index.html. The development branch includes subsequent fixes.
