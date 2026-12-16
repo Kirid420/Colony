@@ -112,6 +112,13 @@ with sync_playwright() as playwright:
         const j=idx(x,y);
         ter[j]=zone[j]=0;items[j]=obj[j]=st[j]=des[j]=null;
       }
+      const worker=cols.find(c=>c.alive),lot={i,cells};
+      if(!labAccessibleLot(lot,worker))throw Error('Open approach rejected');
+      // Only exit from the doorstep would be through the planned wall.
+      const blocked=[idx(5,9),idx(7,9),idx(6,10)];
+      for(const j of blocked)ter[j]=2;
+      if(labAccessibleLot(lot,worker))throw Error('Trapped approach accepted');
+      for(const j of blocked)ter[j]=0;
       eco.labClearance={i,cells};
       labDevelop();
       for(const j of cells)if(st[j])st[j].built=true;

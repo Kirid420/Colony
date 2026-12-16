@@ -1,0 +1,22 @@
+seed,climate,day,population,unhoused,barracksBeds,annexesPlanned,bedShortfall,woodBudget,inaccessibleLots,blockedAnnexes
+4242,mountain,2,10,9,1,0,9,82,[],"[{""origin"": 2849, ""tile"": 3252, ""reason"": ""plant""}]"
+4242,mountain,3,9,5,4,0,5,74,[],"[{""origin"": 2849, ""tile"": 3252, ""reason"": ""plant""}, {""origin"": 1801, ""tile"": 2523, ""reason"": ""table""}]"
+4242,mountain,4,9,5,4,0,2,60,[],"[{""origin"": 2849, ""tile"": 3252, ""reason"": ""plant""}, {""origin"": 1801, ""tile"": 2523, ""reason"": ""table""}]"
+4242,mountain,5,9,2,7,0,2,66,[],"[{""origin"": 2849, ""tile"": 3252, ""reason"": ""plant""}, {""origin"": 1801, ""tile"": 2523, ""reason"": ""table""}, {""origin"": 2840, ""tile"": 3562, ""reason"": ""tree""}]"
+4242,mountain,6,9,1,8,0,1,39,"[3242, 3241]","[{""origin"": 2849, ""tile"": 3252, ""reason"": ""plant""}, {""origin"": 1801, ""tile"": 2523, ""reason"": ""table""}, {""origin"": 2840, ""tile"": 3562, ""reason"": ""tree""}, {""origin"": 2287, ""tile"": 3009, ""reason"": ""wall""}]"
+4242,mountain,7,9,0,9,0,0,,[],[]
+4242,mountain,8,9,0,9,0,0,,[],[]
+8127,mountain,2,10,8,2,0,5,67,[],"[{""origin"": 1882, ""tile"": 2284, ""reason"": ""occupied""}]"
+8127,mountain,3,10,5,5,0,2,86,[],"[{""origin"": 1882, ""tile"": 2604, ""reason"": ""wall""}, {""origin"": 2602, ""tile"": 3083, ""reason"": ""plant""}]"
+8127,mountain,4,10,2,8,0,0,60,[],"[{""origin"": 1882, ""tile"": 2604, ""reason"": ""wall""}, {""origin"": 2602, ""tile"": 3083, ""reason"": ""plant""}, {""origin"": 1797, ""tile"": 2519, ""reason"": ""zone""}]"
+8127,mountain,5,10,0,10,0,0,,[],[]
+8127,mountain,6,10,0,10,0,0,,[],[]
+8127,mountain,7,10,0,10,0,0,,[],[]
+8127,mountain,8,10,0,10,0,0,,[],[]
+13337,mountain,2,10,7,3,0,7,41,[],"[{""origin"": 2043, ""tile"": 2523, ""reason"": ""chest""}]"
+13337,mountain,3,10,7,3,0,4,92,[],"[{""origin"": 2043, ""tile"": 2443, ""reason"": ""occupied""}]"
+13337,mountain,4,10,4,6,0,2,60,"[1979, 1899]","[{""origin"": 2043, ""tile"": 2444, ""reason"": ""zone""}, {""origin"": 2112, ""tile"": 2752, ""reason"": ""bush""}]"
+13337,mountain,5,10,2,8,0,2,14,"[1979, 1899]","[{""origin"": 2043, ""tile"": 2765, ""reason"": ""bed""}, {""origin"": 2112, ""tile"": 2513, ""reason"": ""occupied""}, {""origin"": 2683, ""tile"": 3405, ""reason"": ""terrain""}]"
+13337,mountain,6,10,2,8,0,2,24,"[1979, 1899]","[{""origin"": 2043, ""tile"": 2765, ""reason"": ""bed""}, {""origin"": 2112, ""tile"": 2752, ""reason"": ""bush""}, {""origin"": 2683, ""tile"": 3405, ""reason"": ""terrain""}]"
+13337,mountain,7,10,2,8,0,2,24,"[1979, 1899]","[{""origin"": 2043, ""tile"": 2765, ""reason"": ""bed""}, {""origin"": 2112, ""tile"": 2516, ""reason"": ""occupied""}, {""origin"": 2683, ""tile"": 3405, ""reason"": ""terrain""}]"
+13337,mountain,8,10,2,8,0,2,24,"[1979, 1899]","[{""origin"": 2043, ""tile"": 2765, ""reason"": ""bed""}, {""origin"": 2112, ""tile"": 2752, ""reason"": ""bush""}, {""origin"": 2683, ""tile"": 3405, ""reason"": ""terrain""}]"

@@ -50,3 +50,9 @@ Compare [earlier daily results](climate-week.csv) with [the same seeds after the
 | 13337 | 10 / 2 | 10 / 0 | 8 / 6 | 10 / 4 |
 
 None of these six runs planned a wing. Shared beds saw use, so evaluate expansion separately. The sample covers one week and cannot establish long-term viability or explain individual deaths.
+
+## Mountain access replay
+
+Compare [daily housing decisions](housing-access.csv) with [the previous week](barracks-week.csv). On day 4 of seed 13337 the old manager chose lot 1979. A worker could not reach its entrance and all 19 pieces remained unfinished through day 8. The access check skipped 1979 and 1899. The replacement shelter brought housing from six to eight by day 5. All ten survived the week. On day 8 the remaining wood budget was 24, below even the 34 needed for a wing. A bed, bush and terrain obstructed the three possible extensions.
+
+Day 8 housing on seeds 4242 and 8127 remained 9 of 9 and 10 of 10 survivors respectively. One death on 4242 persisted. No mountain colony built a wing. See the [replay instructions and limitations](LAB.md#housing-access-replay).

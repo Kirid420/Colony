@@ -1,5 +1,9 @@
 # Development history
 
+## Working development — housing access
+
+Check routes before ordering a shelter, resuming clearance or adding a wing. Record rejected lots and blocked expansion tiles in the Lab development audit. Added an isolated doorstep regression and a seven-day housing replay.
+
 ## Working development build
 
 Added climate selection, exposure diagnostics and demand-based shared beds and barracks extensions. See [Lab evidence](LAB.md).

@@ -91,3 +91,9 @@ Run `python regression.py` to check a controlled site with a private-room reject
 Run `python barracks.py` for a controlled expansion on a cleared lot with ordinary workers and supplies. On seed 4242 nine people already had beds when the wing was ordered on day 4. Workers completed ten walls, a door and one bed by day 5 and the last citizen moved in. The regression fixture separately checks two-bed geometry, private housing and blocked access.
 
 All three standard seven-day runs ended with ten housed survivors each. See [climate comparisons](CLIMATE.md#first-week-with-adaptive-barracks) for the six harsher starts.
+
+## Housing access replay
+
+Run `python housing_week.py > housing-access.csv` from the repository root for the three mountain seeds. Use `python housing_week.py --climate standard 4242` for one standard start. Each row pairs the dawn housing snapshot with the planner's decision that morning. A pending bed reduces the shortfall before a citizen can move in. Blank wood budgets mean the planner did not reach lot selection.
+
+The manager tests the doorstep from the first living, conscious surface colonist, excluding the entire proposed footprint. This conservative test can miss routes through tunnels or access available to another worker. It cannot guarantee future access as buildings change. The audit lists rejected lot origins in search order and the first obstructing tile per blocked wing. Empty lists can also mean the search never ran.
