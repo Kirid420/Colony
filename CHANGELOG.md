@@ -1,0 +1,25 @@
+# Development history
+
+## Repository memory pass
+
+Added the [primary guide](PROJECT_STATE.md), contributor instructions, design notes, roadmap, investigation list and [Lab results](LAB.md). Gameplay and the existing smoke runner are unchanged. The previous two-case smoke check used different seeds for each policy, so it cannot establish the effect of adaptive management.
+
+## Verified recovery — v1.50
+
+- 76732f5 preserved the supplied Logistics Optimization file unchanged. The SHA-256 is in [README.md](README.md).
+- a084106 added recovery instructions and smoke.py. Chromium completed seven days with 4242 (adaptive off) and 1234 (adaptive on), including JSON export. GitHub main and the recovery tag were verified at publication.
+- Local HTTP plus Chromium restored browser testing. The need for a separate Node runner is now conditional on performance or portability.
+
+## Earlier history recovered from “Continue Colony Development”
+
+These entries summarize a shared development discussion. Earlier binaries and raw reports were unavailable for direct comparison. Treat the following as historical claims, not results for the tagged file.
+
+| Stage | Evidence and remaining question |
+| --- | --- |
+| Storage Controls and Logistics Reliability | Earlier notes reported successful 75-unit wood insertion, corporate accounting, save restoration and filter/priority persistence. Worker relocation remained unverified. A reported 41.5% spoilage reduction lacks a recoverable comparison dataset. |
+| Recovery R01 | A simplified reconstruction was set aside when original source became available. Keep it out of the main lineage. The original Reliability candidate was unavailable at that recovery step. |
+| Lab Recovery | Restored work from Storage Controls with configurable seeds and seven-day runs. An earlier 4242 report described 10/10 survivors, 2,573 delivered units matching pickups, four food-days remaining and zero physical relocations. The test may never have required relocation. |
+| Logistics Safeguards and Storage Efficiency | Reported ownership checks, alternative destinations, persisted origins, higher-priority redistribution and fallback counters. Browser validation was blocked. Recheck behavior in the tagged build. |
+| Optimization and headless testing | Search cost, workload distribution and failed retries remained concerns. A reported Node extraction timed out with zero of three runs complete. That runner is absent from this repository. |
+
+Several candidates shared the v1.50 name. The available history cannot prove that every Reliability change survived recovery. Compare individual behaviors using [the regression scenarios](KNOWN_ISSUES.md) before declaring parity.

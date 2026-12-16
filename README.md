@@ -1,5 +1,7 @@
 # Colony v1.50 — Logistics Optimization
 
+**Start here for development** — [Colony project memory](PROJECT_STATE.md)
+
 The supplied Colony-v1.50-Logistics-Optimization.html is preserved byte for byte as index.html.
 SHA-256 `0bb679bdb1ea7a945a2d44fae4eb7b0cf267b01ac653e4d5f72849e9b04c36d8`
 

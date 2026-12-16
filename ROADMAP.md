@@ -1,0 +1,17 @@
+# Development priorities
+
+## Proposed v1.50.1 infrastructure milestone
+
+- [x] Preserve the original game and publish recovery instructions.
+- [x] Recover development history, Lab protocol, design goals and open concerns.
+- [ ] Validate physical relocation and conservation using [controlled scenarios](KNOWN_ISSUES.md). Record which historical safeguards work in this file.
+- [ ] Make the standard three-seed run selectable in smoke.py, retaining the original quick check. Preserve comparable summaries and report early exits.
+- [ ] Establish repeatability, a seasonal baseline and longer endurance results. Consider GitHub Actions for short tests after runtime and dependencies are predictable.
+
+## After logistics validation
+
+1. Review food reserves, spoilage, housing and seasonal agriculture against worker availability. Compare corporate and household outcomes, including wages, purchasing power, healthcare and family continuity.
+2. Revisit employment, adaptive land use, maintenance and sustainable production under population growth. Use measured regressions to set the order.
+3. If maintenance becomes difficult, extract small modules behind tests. Start with reporting, then consider simulation, AI, logistics, economy, world generation, rendering, UI and assets. Retain a single downloadable HTML build and check mobile behavior.
+
+These are proposed priorities. No v1.50.1 release has been promoted. The earlier 32- and 64-day stress runs and eight-seed sustainability report remain useful comparison targets if their setup can be recovered.
