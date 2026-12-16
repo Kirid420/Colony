@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Colony-Dev · 628a6c4</title>
+<title>Colony-Dev · cc791c9</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#e4e4e4;font:13px/1.35 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -131,7 +131,7 @@ details summary{cursor:pointer;color:var(--brass2);font-family:var(--disp)}
 #vig{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(20,12,4,.25) 80%,rgba(10,6,2,.5) 100%)}
 </style>
 <style>button.x{position:relative;z-index:20;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}</style>
-<meta name='colony-revision' content='628a6c45d8afea580102de6f787f04fdbf27530e'></head><body>
+<meta name='colony-revision' content='cc791c9c44b916829022cc2c6159cf38e1c417ec'></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 
 <div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Mine</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show roofed areas">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0">⏸</button><button data-sp="1">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
@@ -857,6 +857,7 @@ function upd(c,dt){if(!c.alive)return;const d=dt/DAY;if(c.jail){if(c.job&&c.job.
  if(c.drafted){c.thoughts=c.thoughts.filter(t=>t.exp>time);c.mood=calcMood(c);if(c.path.length){const n=c.path[0];if(!allowed(n,c)){c.path=[]}else{if(Z(n)!==(c.z||0)){c.z=Z(n);c.x=X(n)+.5;c.y=Y(n)+.5;c.path.shift()}else{const tx=X(n)+.5,ty=Y(n)+.5,dx=tx-c.x,dy=ty-c.y,dd=Math.hypot(dx,dy),sp=3.4*(c.moveMul||1)*groundMul(n)*dt;if(Math.abs(dx)>0.01)c.face=dx>0?1:-1;c.walkDistance=(c.walkDistance||0)+Math.min(dd,sp);if(dd<=sp){c.x=tx;c.y=ty;c.path.shift();recordFootfall(n)}else{c.x+=dx/dd*sp;c.y+=dy/dd*sp}c.walkT=(c.walkT||0)+dt}}}draftedCombat(c,dt);return}
  c.eatCD-=dt;c.thinkT-=dt;c.warmCD=(c.warmCD||0)-dt;c.drinkCD-=dt;if(c.sulk>0)c.sulk-=dt;
  c.tmpT=(c.tmpT||0)-dt;if(c.tmpT<=0){c.tmpT=2;const tt=tileTemp(tileOf(c))+((c.warmUntil||0)>time?(c.warmth||8):0)+(c.sleeping&&c.job&&c.job.bed>=0?6:0);c.temp=tt;const SPT={lizard:[7,12],stout:[-5,-3],beast:[-6,-4],tall:[0,0],human:[0,0]}[c.sp||'human']||[0,0];const tc=tt-SPT[0],thh=tt-SPT[1];
+  if(eco.labFounding)recordClimate(c,tc,thh);
   if(tc<0){addThought(c,'temp','Freezing',-10,0.1);if(tc<-5){c.health-=0.35;if(c.health<=0){die(c,'froze to death');return}}if(!c.sleeping&&(!c.job||c.job.type!=='Warm')&&c.warmCD<=0&&(!(c.job&&c.job.type==='Eat')||tc<-12&&c.food>20)){c.warmCD=20;const r=seekOn(c,i=>i<N&&tileTemp(i)>=8,80);if(r){endJob(c);startJob(c,{type:'Warm',wait:25},r.path);pop(c,'🥶','#9fd8ff')}}}else if(tc<8)addThought(c,'temp','Cold',c.sp==='lizard'?-7:-4,0.1);else if(thh>32)addThought(c,'temp','Too hot',-3,0.1);else if(c.sp==='lizard'&&tt>24&&outdoorTile(tileOf(c))&&dayLight())addThought(c,'temp','Basking in the warmth',4,0.1);
   if(outdoorTile(tileOf(c))&&!c.sleeping){if(eco.weather==='rain'||eco.weather==='storm'){if(hasQ('toxic')){addThought(c,'wet','Toxic rain!',-6,0.2);c.health-=0.25}else addThought(c,'wet','Soaked by rain',-2,0.1)}if(eco.weather==='snow')addThought(c,'wet','Snow',0,0.1)}}
  c.thoughts=c.thoughts.filter(t=>t.exp>time);c.mood=calcMood(c);
@@ -1428,7 +1429,7 @@ function startColony(cfg){resetLab();const oldR=R;R=mulberry32(cfg.seed);const s
  genStart(cfg.crew||[]);R=oldR;log(`🌍 Landed at ${world.name} on ${world.planet}. ${world.env.quirks.map(q=>QUIRKS[q].n).join(' · ')}`)}
 function quickStart(seed,size){const P=genPlanet(seed||Math.floor(Math.random()*1e9));const s=P.sites.slice().sort((a,b)=>Math.abs(a.env.summer-26)-Math.abs(b.env.summer-26))[0];const crew=[];for(let k=0;k<5;k++)crew.push(genCandidate(crew.map(c=>c.name)));startColony({seed:s.seed,size:size||'medium',env:s.env,name:s.name,crew,sites:P.facs.slice().sort((a,b)=>cellDist(P,a.i,s.i)-cellDist(P,b.i,s.i)).slice(0,6)})}
 function blob(cx,cy,r,f){for(let y=cy-r;y<=cy+r;y++)for(let x=cx-r;x<=cx+r;x++)if(inb(x,y)&&Math.hypot(x-cx,y-cy)<=r+R()*0.8-0.4)f(idx(x,y))}
-function resetLab(){labPeaceful=false;labAutoManagement=false;labRows.length=0;labEvents.length=0;labStart=labTarget=null;labPolicy.accepted=labPolicy.refused=0;}
+function resetLab(){labExposure={};labPeaceful=false;labAutoManagement=false;labRows.length=0;labEvents.length=0;labStart=labTarget=null;labPolicy.accepted=labPolicy.refused=0;}
 function resetWorld(){ter.fill(0);soil.fill(0);rockT.fill(0);for(let i=0;i<NN;i++)shade[i]=R();lit.fill(0);zcrop.fill(null);VL=0;obj.fill(null);crop.fill(null);ore.fill(0);st.fill(null);floors.fill(null);items.fill(null);zone.fill(0);des.fill(null);cols.length=0;prisoners.length=0;awayCols.length=0;animals.length=0;res.clear();LOG.length=0;fx.length=0;
  homes=[];homeOf=new Int32Array(NN).fill(-1);homeSeq=0;time=0.29;dayCount=1;eco=mkEco();sel=null;baseDirty=true;stockDirty=true}
 function blobU(cx,cy,r,f){blob(cx,cy,r,i=>f(i+N))}
@@ -1586,7 +1587,57 @@ function genBlank(){resetWorld();genTerrain(10);const cx=W/2|0,cy=H/2|0;
  const put=(x,y,t,q)=>{items[idx(x,y)]={t,q}};put(cx-3,cy-2,'wood',50);put(cx-2,cy-2,'wood',30);put(cx-1,cy-2,'stone',30);put(cx,cy-2,'planks',20);put(cx+1,cy-2,'meal',15);put(cx-3,cy-1,'berries',10);
  for(let k=0;k<5;k++)mkCol(cx-2+k,cy+2);const a=cols[0],b=cols[1];a.spouse=b.id;b.spouse=a.id;a.op[b.id]=60;b.op[a.id]=55;a.role='manager';for(const c of cols)hire(c,true);
  recalcRooms();log(`Blank colony founded. ${a.name} is the Manager.`);cam={x:cx+.5,y:cy+.5,z:26}}
+const labClimates={standard:'Standard',desert:'Hot desert',mountain:'Cold mountains'};
+function climateOptions(selected){
+ return Object.entries(labClimates).map(([key,label])=>`<option value="${key}" ${key===selected?'selected':''}>${label}</option>`).join('');
+}
+function labSite(P,climate){
+ if(climate==='standard')return P.sites.slice().sort((a,b)=>Math.abs(a.env.summer-26)-Math.abs(b.env.summer-26))[0];
+ // Select genuine land cells. Keep the first match in map order on ties.
+ let best=-1,score=Infinity;
+ P.cells.forEach((c,i)=>{
+  if(!c.land)return;
+  const desert=climate==='desert';
+  if(desert?c.b!=='desert'||c.t<20:c.hill!==3||c.t>=5)return;
+  const delta=Math.abs(c.t-(desert?26:-3));
+  if(delta<score){score=delta;best=i}
+ });
+ return best<0?null:cellSite(P,best);
+}
+let labExposure={};
+function recordClimate(c,tc,thh){
+ const a=labExposure[c.id]??={checks:0,cold:0,hot:0,indoorCold:0};
+ a.checks++;
+ if(tc<-5){
+  const i=tileOf(c),room=rooms[roomId[i]],inside=!!room&&!room.out,f=room?.f||{};
+  a.cold++;if(inside)a.indoorCold++;
+  a.lastCold={day:dayCount,hour:hour(),tile:i,inside,sleeping:!!c.sleeping,job:c.job?.type||'Idle',
+   outsideC:outTemp(),tileC:tileTemp(i),effectiveC:tc,healthBefore:c.health,
+   fireHeat:inside&&!!(f.hearth||f.stove||f.campfire),fuelAvailable:eco.fuelOk!==false,
+   poweredHeat:inside&&!!room.pwH};
+ }else if(thh>32)a.hot++;
+}
 function labFound(){resetLab();resetWorld();genTerrain(10);const cx=W/2|0,cy=H/2|0;const free=[];for(let i=0;i<N;i++)if(ter[i]<2&&!obj[i]&&Math.hypot(X(i)-cx,Y(i)-cy)<9)free.push(i);free.sort((a,b)=>Math.hypot(X(a)-cx,Y(a)-cy)-Math.hypot(X(b)-cx,Y(b)-cy));const supplies=[['wood',50],['wood',30],['stone',30],['planks',30],['medicine',6],...Array.from({length:3},()=>['meal',25]),['meal',15]];for(let k=0;k<supplies.length;k++){const i=free[k];zone[i]=1;items[i]={t:supplies[k][0],q:supplies[k][1]}}for(let k=supplies.length;k<supplies.length+12;k++)zone[free[k]]=1;for(let k=0;k<10;k++){const i=free[supplies.length+12+k];mkCol(X(i),Y(i))}cols[0].role='manager';for(const c of cols)hire(c,true);eco.companyRetail=true;eco.labFounding=true;recalcRooms();cam={x:cx,y:cy,z:26};log('Adaptive founding: no buildings, seven days of food at the reserve accounting rate.');}
+// Attach a second room across a finished barracks entrance. Leave the old door in
+// service throughout construction and preserve an aisle to the new exterior door.
+function labAnnexSite(shelters,shared,clear){
+ for(const parent of shelters){
+  if(parent.annex||!shared(parent))continue;
+  const x=X(parent.origin),y=Y(parent.origin)+4;
+  if(y+5>=H)continue;
+  const wall=parent.cells.slice(20);
+  if(!wall.every((i,k)=>st[i]?.built&&st[i].t===(k===2?'door':'wall')))continue;
+  const h=homes[homeOf[parent.cells[7]]];
+  if(h?.mode!=='barracks'||h.owner!=='company'||!homeStats(h).beds)continue;
+  const cells=Array.from({length:25},(_,k)=>idx(x+k%5,y+Math.floor(k/5)));
+  const outside=idx(x+2,y+5);
+  const open=i=>clear(i)&&!floors[i]&&!planMode.has(i)&&!des[i]&&!shelters.some(s=>s.cells.includes(i));
+  if(!open(outside)||!cells.slice(5).every(open))continue;
+  if(!D4.some(([dx,dy])=>dy>=0&&inb(x+2+dx,y+5+dy)&&!solid(idx(x+2+dx,y+5+dy))))continue;
+  return {i:cells[0],cells,annex:true};
+ }
+ return null;
+}
 function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=cols.filter(c=>c.alive).length;if(!pop)return;const hub=stockCenter(),dist=i=>Math.hypot(X(i)-X(hub),Y(i)-Y(hub)),S=stock();const clear=i=>i>=0&&i<N&&ter[i]<2&&!st[i]&&!obj[i]&&!items[i]&&!zone[i]&&!plotAt(i)&&!cols.some(c=>c.alive&&tileOf(c)===i);const land=Array.from({length:N},(_,i)=>i).filter(i=>clear(i)&&dist(i)<18);const near=land.slice().sort((a,b)=>dist(a)-dist(b));const audit={day:dayCount,orders:[],farms:0,trees:0,bushes:0,rock:0};
  if(!clearanceOnly)eco.labDevelopment=audit;
  const pending=t=>(eco.orders||[]).filter(o=>o.t===t).reduce((n,o)=>n+o.n,0);const reserve=Math.max(200,3*Math.max(0,-(eco.ledY.Wages||0))+cols.reduce((n,c)=>n+(c.alive?Math.max(0,c.owed||0):0),0));audit.imports=[];audit.cashReserve=reserve;const buy=(t,n,price)=>{if(pending(t)||eco.funds-reserve<n*price)return false;fin('Supplies',-n*price);(eco.orders||(eco.orders=[])).push({t,n});audit.imports.push({t,n,cost:n*price});return true};const food=foodDays();const trees=obj.filter(o=>o?.t==='tree').length;audit.foodDays=food;audit.localTrees=trees;if(!clearanceOnly){if(food<4)buy('meal',Math.min(40,Math.ceil((4-food)*pop*1.3)),4);if(trees<60&&(S.wood||0)<80+fuelWoodReserve(S))buy('wood',60,1.5);if(food>=1&&(S.planks||0)<8&&!(S.wood>=40))buy('planks',40,3)}const budget={...S};for(const b of st)if(b&&!b.built&&!b.paid&&DEF[b.t])for(const [t,q] of Object.entries(structureCost(b)))budget[t]=(budget[t]||0)-q;
@@ -1597,6 +1648,7 @@ function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=co
  // Rebuild missing perimeter segments through ordinary paid construction.
  for(const shelter of shelters){
   shelter.cells.forEach((i,k)=>{
+   if(shelter.annex&&k<5)return;
    if(k>=5&&k<20&&k%5!==0&&k%5!==4)return;
    const door=k===22,cost=door?4:3;
    if(clear(i)&&(budget.wood||0)>=cost){
@@ -1605,18 +1657,56 @@ function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=co
    }
   })
  }
- if((food>=1||shelters.length===0)&&shelters.length<Math.ceil(pop/2)&&shelters.every(p=>p.cells.filter(i=>st[i]&&['wall','door'].includes(st[i].t)).every(i=>st[i].built))){const candidates=Array.from({length:N},(_,i)=>i).filter(i=>clear(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)cells.push(idx(X(i)+x,Y(i)+y));return {i,cells,score:cells.reduce((n,k)=>n+localFertility(k),0)+dist(i)*2}}).filter(p=>p.cells.every(i=>clear(i)&&!shelters.some(q=>q.cells.includes(i)))&&clear(idx(X(p.i)+2,Y(p.i)+5))).sort((a,b)=>a.score-b.score);audit.shelterCandidates=candidates.length;audit.shelterBudget={wood:budget.wood||0,planks:budget.planks||0};let p=candidates[0];// Ordinary blueprints replace ground cover. Workers must clear trees and stumps.
+ // Count actual and pending beds. Fill shared rooms before buying another perimeter.
+ const shared=shelter=>shelter.cells.every(i=>{
+  const h=homes[homeOf[i]];
+  return !plotAt(i)&&!planMode.has(i)&&(!h||h.mode==='barracks'||h.mode==='public');
+ });
+ const bedCount=s=>s.cells.filter(i=>st[i]?.t==='bed'&&!st[i].medical).length;
+ const housedElsewhere=cols.filter(c=>c.alive&&c.homeId!=null&&homeById(c.homeId)?.mode!=='barracks').length;
+ const spareShared=homes.filter(h=>h.mode==='barracks'&&!shelters.some(s=>s.cells.some(i=>homes[homeOf[i]]===h)))
+  .reduce((n,h)=>n+homeStats(h).beds,0);
+ let gap=Math.max(0,pop-housedElsewhere-spareShared-shelters.filter(shared).reduce((n,s)=>n+bedCount(s),0));
+ const furnish=s=>{
+  if(!shared(s))return;
+  for(const i of s.cells)if(obj[i]?.t==='tree')des[i]='chop';
+  for(const x of s.annex?[1,3]:[1,3,2]){
+   if(!gap||(budget.planks||0)<4)break;
+   const i=idx(X(s.origin)+x,Y(s.origin)+1);
+   if(!footprintClear('bed',i,0))continue;
+   placeBP(i,'bed','planks');
+   if(st[i]?.t!=='bed')continue;
+   budget.planks-=4;gap--;audit.orders.push('shelter bed');
+  }
+ };
+ for(const s of shelters)furnish(s);
+ if(!gap)delete eco.labClearance;
+ if((food>=1||shelters.length===0)&&gap>0&&shelters.length<Math.ceil(pop/2)&&shelters.every(p=>p.cells.filter(i=>st[i]&&['wall','door'].includes(st[i].t)).every(i=>st[i].built))){const candidates=Array.from({length:N},(_,i)=>i).filter(i=>clear(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)cells.push(idx(X(i)+x,Y(i)+y));return {i,cells,score:cells.reduce((n,k)=>n+localFertility(k),0)+dist(i)*2}}).filter(p=>p.cells.every(i=>clear(i)&&!shelters.some(q=>q.cells.includes(i)))&&clear(idx(X(p.i)+2,Y(p.i)+5))).sort((a,b)=>a.score-b.score);audit.shelterCandidates=candidates.length;audit.shelterBudget={wood:budget.wood||0,planks:budget.planks||0};const extension=labAnnexSite(shelters,shared,clear);
+ let p=extension||candidates[0];
+ // Ordinary blueprints replace ground cover. Workers must clear trees and stumps.
  const ready=i=>clear(i)||(obj[i]?.t==='plant'&&!isStump(obj[i])&&ter[i]<2&&!st[i]&&!items[i]&&!zone[i]&&!plotAt(i)&&!cols.some(c=>c.alive&&tileOf(c)===i));
  const needsChop=i=>obj[i]?.t==='tree'||isStump(obj[i]);
  const prep=i=>ready(i)||(ter[i]<2&&!st[i]&&needsChop(i)&&!items[i]&&!zone[i]&&!plotAt(i));
- if(eco.labClearance){const q=eco.labClearance;if(q.cells.every(ready)){p=q;delete eco.labClearance}else if(q.cells.every(prep)){p=null;for(const i of q.cells)if(needsChop(i))des[i]='chop';audit.clearanceRemaining=q.cells.filter(needsChop).length;}else delete eco.labClearance;}else if(!p){const sites=Array.from({length:N},(_,i)=>i).filter(i=>prep(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=Array.from({length:25},(_,k)=>idx(X(i)+k%5,Y(i)+Math.floor(k/5)));return {i,cells,score:dist(i)*2+cells.filter(k=>obj[k]).length*10}}).filter(q=>q.cells.every(i=>prep(i)&&!shelters.some(h=>h.cells.includes(i)))&&clear(idx(X(q.i)+2,Y(q.i)+5))&&trees-q.cells.filter(i=>obj[i]).length>=pop*2).sort((a,b)=>a.score-b.score);if(sites.length){const site=sites[0];
+ if(extension)delete eco.labClearance;
+ else if(eco.labClearance){const q=eco.labClearance;if(q.cells.every(ready)){p=q;delete eco.labClearance}else if(q.cells.every(prep)){p=null;for(const i of q.cells)if(needsChop(i))des[i]='chop';audit.clearanceRemaining=q.cells.filter(needsChop).length;}else delete eco.labClearance;}else if(!p){const sites=Array.from({length:N},(_,i)=>i).filter(i=>prep(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=Array.from({length:25},(_,k)=>idx(X(i)+k%5,Y(i)+Math.floor(k/5)));return {i,cells,score:dist(i)*2+cells.filter(k=>obj[k]).length*10}}).filter(q=>q.cells.every(i=>prep(i)&&!shelters.some(h=>h.cells.includes(i)))&&clear(idx(X(q.i)+2,Y(q.i)+5))&&trees-q.cells.filter(i=>obj[i]).length>=pop*2).sort((a,b)=>a.score-b.score);if(sites.length){const site=sites[0];
  if(site.cells.every(ready))p=site;
  else{
   eco.labClearance=site;p=null;
   for(const i of site.cells)if(needsChop(i))des[i]='chop';
   audit.clearanceRemaining=site.cells.filter(needsChop).length;
- }}}if(p&&(budget.wood||0)>=49+Math.min(fuelWoodReserve(S),season().g>0?0:12)&&(budget.planks||0)>=8){const orders=[];for(let y=0;y<5;y++)for(let x=0;x<5;x++)if(x===0||x===4||y===0||y===4)orders.push([idx(X(p.i)+x,Y(p.i)+y),x===2&&y===4?'door':'wall']);for(const [i,t] of orders){placeBP(i,t,'wood');budget.wood-=t==='door'?4:3;audit.orders.push(t)}shelters.push({origin:p.i,cells:p.cells});eco.labShelter=shelters[0];}}
- for(const shelter of shelters){const p=shelter.origin;for(const i of shelter.cells)if(obj[i]?.t==='tree')des[i]='chop';for(const x of [1,3]){const i=idx(X(p)+x,Y(p)+1);if(!st[i]&&footprint('bed',i,0).every(k=>!st[k]&&!zone[k]&&!items[k]&&ter[k]<2&&(!obj[k]||obj[k].t==='plant'))&&(budget.planks||0)>=4){placeBP(i,'bed','planks');if(st[i]){budget.planks-=4;audit.orders.push('shelter bed')}}}}
+ }}}
+ const woodCost=p?.annex?34:49;
+ if(p&&(budget.wood||0)>=woodCost+Math.min(fuelWoodReserve(S),season().g>0?0:12)&&(budget.planks||0)>=4*Math.min(gap,2)){
+  for(let k=p.annex?5:0;k<25;k++){
+   if(k>=5&&k<20&&k%5!==0&&k%5!==4)continue;
+   const t=k===22?'door':'wall';
+   placeBP(p.cells[k],t,'wood');
+   budget.wood-=t==='door'?4:3;
+   audit.orders.push(t);
+  }
+  const shelter={origin:p.i,cells:p.cells,annex:!!p.annex};
+  shelters.push(shelter);eco.labShelter=shelters[0];furnish(shelter);}}
+ audit.bedShortfall=gap;
  if(clearanceOnly){
   eco.labDevelopment.middayOrders=audit.orders;
   return;
@@ -1630,6 +1720,7 @@ function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=co
  if(i!=null){placeBP(i,'chest','planks');if(st[i]?.t==='chest'){zone[i]=1;budget.planks-=3;audit.orders.push('corporate chest');stockDirty=true;}}}
  audit.plannedShelters=shelters.length;
  audit.shelters=shelters.filter(p=>p.cells.every((i,k)=>{
+  if(p.annex&&k===2)return st[i]?.built&&st[i].t==='door';
   if(k>=5&&k<20&&k%5!==0&&k%5!==4)return true;
   return st[i]?.built&&st[i].t===(k===22?'door':'wall')
  })).length;audit.indoorBeds=st.filter((b,i)=>b?.t==='bed'&&b.built&&rooms[roomId[i]]&&!rooms[roomId[i]].out).length;
@@ -3629,6 +3720,7 @@ function renderNG(){setTimeout(drawNGPortraits,0);const el=$('ng');if(!NG){el.st
  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h2 style="margin:4px 0 0;font-size:30px">${P.name}</h2><div class="dim">Choose where your crew lands.</div></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button data-ng="planet">🎲 New planet</button><input id="ngseed" style="width:110px" value="${P.seed}"><button data-ng="seed">Use seed</button>
   ${cols.length?'':`<label>Lab seed <input id="labseed" type="number" required min="1" max="9007199254740991" value="4242" style="width:94px"></label>
+  <select id="labClimate" aria-label="Lab climate">${climateOptions('standard')}</select>
   <button data-ng="lab">Open Lab</button>`}${slotMeta('auto')?'<button data-ng="continue">▶ Continue</button>':''}${cols.length?'<button data-ng="close">✕ Back</button>':''}</div></div>
  <div class="nggrid">
   <div class="card" style="padding:10px"><div id="globeslot"></div>
@@ -3652,7 +3744,7 @@ function ngAct(a,v){const P=NG.P;
  if(a==='lab'){
   const seed=$('labseed').valueAsNumber;
   if(!Number.isSafeInteger(seed)||seed<1){$('labseed').reportValidity();return}
-  location.search='?seed='+seed;return
+  location.search='?seed='+seed+'&climate='+$('labClimate').value;return
  }
  if(a==='planet'||a==='seed'){NG.seed=a==='seed'?(+$('ngseed').value||NG.seed):Math.floor(Math.random()*1e9);NG.P=genPlanet(NG.seed);NG.scout={};const i=ngRandomSite(true);ngSelectCell(i);globeFocus(i);GLOBE.spin=true}
  if(a==='gmode'){GLOBE.mode=v;GLOBE.dirty=true}
@@ -3875,18 +3967,34 @@ function labWealth(a=cols.filter(c=>c.alive)){
 }
 function cashFlow(c,k,n){c.cashFlow??={};c.cashFlow[k]=(c.cashFlow[k]||0)+n;}
 function labCashFlow(a){const totals={};const citizens=a.map(c=>{const flow={...c.cashFlow};for(const [k,v] of Object.entries(flow))totals[k]=(totals[k]||0)+v;return {id:c.id,flow,wageAudit:{...c.wageAudit}};});return {totals,citizens};}
-function labSample(){const a=cols.filter(c=>c.alive),S=stock();return {adaptive:labAutoManagement,peaceful:labPeaceful,storageRelocatedUnits:eco.storageRelocatedUnits||0,relocationFallbacks:eco.relocationFallbacks||0,labDevelopment:eco.labDevelopment||null,agricultureAudit:eco.agricultureAudit||null,ingredientDemand:ingredientDemand(S),capacityAudit:JSON.parse(JSON.stringify(eco.capacityAudit||{})),employment:JSON.parse(JSON.stringify(eco.employmentAudit||{})),cashFlow:labCashFlow(a),wealth:labWealth(a),woodOrdered:eco.woodOrdered||0,woodHarvested:eco.woodHarvested||0,maintenanceWoodNeed:maintenanceWoodNeed(),familyAudit:familyAudit(),coordinatedRestOrders:eco.coordinatedRestOrders||0,familyMoves:eco.familyMoves||0,roadOrders:eco.roadOrders||0,buildingInspection:inspectPrivateBuildings(),repairScheduling:eco.repairScheduling||{},repairRejections:JSON.parse(JSON.stringify(eco.repairRejections||{})),repairAudit:{autoRelocationOrders:eco.autoRelocationOrders||0,relocationsCompleted:eco.relocationsCompleted||0,maintenanceCompleted:eco.maintenanceCompleted||0,pending:repairOrders().length,completed:eco.repairCompleted||0,cancelled:eco.repairCancelled||0},medicalAudit:{...(eco.medAudit||{})},diagnostics:labDetail(a,S),transportEquipped:eco.transportEquipped||0,transportActive:a.filter(c=>c.transport).length,transportCapacity:a.reduce((n,c)=>n+cargoCapacity(c),0),fishCaught:eco.fishCaught||0,cookCycles:eco.cookCycles||0,craftCycles:eco.craftCycles||0,digCycles:eco.digCycles||0,cookRefunds:eco.cookRefunds||0,productionContinues:eco.productionContinues||0,fuelTarget:fuelTarget(),fuelStockEquivalent:(S.wood||0)+2*(S.coal||0),fuelShortDays:eco.fuelShortDays||0,fuelWoodUsed:eco.fuelWoodUsed||0,fuelCoalUsed:eco.fuelCoalUsed||0,fuelExportProtected:eco.fuelExportProtected||0,provisionsBought:eco.provisionsBought||0,foodCollections:eco.foodCollections||0,foodCollectionFailures:eco.foodCollectionFailures||0,portableFoodNutrition:a.reduce((n,c)=>n+provisionNutrition(c),0),haulCombined:eco.haulCombined||0,haulCollectionSteps:eco.haulCollectionSteps||0,haulDeliverySteps:eco.haulDeliverySteps||0,haulPicked:eco.haulPicked||0,haulDelivered:eco.haulDelivered||0,haulLoads:eco.haulLoads||0,haulLoadUnits:eco.haulLoadUnits||0,cargoInTransit:a.reduce((n,c)=>n+cargoCount(c),0),reservationCleanup:eco.reservationCleanup||0,activeReservations:res.size,foodExports:{...(eco.foodExports||{})},foodExportProtected:eco.foodExportProtected||0,foodReserveTarget:foodReserveTarget(),foodProduction:{...(eco.foodProduction||{})},day:dayCount,time,autoManagement:labAutoManagement,policy:{...labPolicy},ledgerYesterday:{...eco.ledY},ledgerToday:{...eco.led},livingCostAudit:eco.livingCostAudit||null,renewalHistory:(eco.renewalHistory||[]).filter(r=>r.day===dayCount),renewalTotals:{...(eco.renewalTotals||{})},contracted:a.filter(c=>c.contract).length,strikeActive:time<eco.strikeUntil,events:labEvents.slice(),meanHunger:a.length?a.reduce((n,c)=>n+c.food,0)/a.length:null,meanHealth:a.length?a.reduce((n,c)=>n+c.health,0)/a.length:null,unpaidWages:a.reduce((n,c)=>n+(c.owed||0),0),managerPresent:!!manager(),fuelAvailable:eco.fuelOk??null,population:a.length,awayPopulation:awayCols.length,captivePopulation:awayCols.filter(c=>c.away&&c.away.captive).length,children:a.filter(c=>c.kid).length,treasury:eco.funds,citizenCash:a.reduce((n,c)=>n+(c.money||0),0),unhoused:a.filter(c=>c.homeId==null).length,beds:homes.reduce((n,h)=>n+homeStats(h).beds,0),retailers:a.filter(c=>c.role==='storekeeper').length,manufacturers:a.filter(c=>c.role==='manufacturer').length,privateEmployees:a.filter(c=>c.employer!=null).length,foodDays:foodDays(),foodSpoiledToday:eco.foodSpoiledToday||0,foodSpoiledTotal:eco.foodSpoiledTotal||0,stock:Object.fromEntries(['meal','bread','veg','berries','meat','wood','planks'].map(k=>[k,S[k]||0])),plots:eco.plots.map(p=>({id:p.id,kind:p.kind,stage:p.stage,owner:p.owner,status:p.productionStatus||null}))};}
+function labSample(){const a=cols.filter(c=>c.alive),S=stock();return {annexesPlanned:(eco.labShelters||[]).filter(s=>s.annex).length,barracksBeds:homes.filter(h=>h.mode==='barracks').reduce((n,h)=>n+homeStats(h).beds,0),
+ barracksResidents:cols.filter(c=>c.alive&&c.homeId!=null&&homeById(c.homeId)?.mode==='barracks').length,
+ climate:world.labClimate||'standard',site:world.labSite,biome:world.env?.biome,terrain:world.env?.hill,outsideC:outTemp(),
+ exposure:JSON.parse(JSON.stringify(labExposure)),adaptive:labAutoManagement,peaceful:labPeaceful,storageRelocatedUnits:eco.storageRelocatedUnits||0,relocationFallbacks:eco.relocationFallbacks||0,labDevelopment:eco.labDevelopment||null,agricultureAudit:eco.agricultureAudit||null,ingredientDemand:ingredientDemand(S),capacityAudit:JSON.parse(JSON.stringify(eco.capacityAudit||{})),employment:JSON.parse(JSON.stringify(eco.employmentAudit||{})),cashFlow:labCashFlow(a),wealth:labWealth(a),woodOrdered:eco.woodOrdered||0,woodHarvested:eco.woodHarvested||0,maintenanceWoodNeed:maintenanceWoodNeed(),familyAudit:familyAudit(),coordinatedRestOrders:eco.coordinatedRestOrders||0,familyMoves:eco.familyMoves||0,roadOrders:eco.roadOrders||0,buildingInspection:inspectPrivateBuildings(),repairScheduling:eco.repairScheduling||{},repairRejections:JSON.parse(JSON.stringify(eco.repairRejections||{})),repairAudit:{autoRelocationOrders:eco.autoRelocationOrders||0,relocationsCompleted:eco.relocationsCompleted||0,maintenanceCompleted:eco.maintenanceCompleted||0,pending:repairOrders().length,completed:eco.repairCompleted||0,cancelled:eco.repairCancelled||0},medicalAudit:{...(eco.medAudit||{})},diagnostics:labDetail(a,S),transportEquipped:eco.transportEquipped||0,transportActive:a.filter(c=>c.transport).length,transportCapacity:a.reduce((n,c)=>n+cargoCapacity(c),0),fishCaught:eco.fishCaught||0,cookCycles:eco.cookCycles||0,craftCycles:eco.craftCycles||0,digCycles:eco.digCycles||0,cookRefunds:eco.cookRefunds||0,productionContinues:eco.productionContinues||0,fuelTarget:fuelTarget(),fuelStockEquivalent:(S.wood||0)+2*(S.coal||0),fuelShortDays:eco.fuelShortDays||0,fuelWoodUsed:eco.fuelWoodUsed||0,fuelCoalUsed:eco.fuelCoalUsed||0,fuelExportProtected:eco.fuelExportProtected||0,provisionsBought:eco.provisionsBought||0,foodCollections:eco.foodCollections||0,foodCollectionFailures:eco.foodCollectionFailures||0,portableFoodNutrition:a.reduce((n,c)=>n+provisionNutrition(c),0),haulCombined:eco.haulCombined||0,haulCollectionSteps:eco.haulCollectionSteps||0,haulDeliverySteps:eco.haulDeliverySteps||0,haulPicked:eco.haulPicked||0,haulDelivered:eco.haulDelivered||0,haulLoads:eco.haulLoads||0,haulLoadUnits:eco.haulLoadUnits||0,cargoInTransit:a.reduce((n,c)=>n+cargoCount(c),0),reservationCleanup:eco.reservationCleanup||0,activeReservations:res.size,foodExports:{...(eco.foodExports||{})},foodExportProtected:eco.foodExportProtected||0,foodReserveTarget:foodReserveTarget(),foodProduction:{...(eco.foodProduction||{})},day:dayCount,time,autoManagement:labAutoManagement,policy:{...labPolicy},ledgerYesterday:{...eco.ledY},ledgerToday:{...eco.led},livingCostAudit:eco.livingCostAudit||null,renewalHistory:(eco.renewalHistory||[]).filter(r=>r.day===dayCount),renewalTotals:{...(eco.renewalTotals||{})},contracted:a.filter(c=>c.contract).length,strikeActive:time<eco.strikeUntil,events:labEvents.slice(),meanHunger:a.length?a.reduce((n,c)=>n+c.food,0)/a.length:null,meanHealth:a.length?a.reduce((n,c)=>n+c.health,0)/a.length:null,unpaidWages:a.reduce((n,c)=>n+(c.owed||0),0),managerPresent:!!manager(),fuelAvailable:eco.fuelOk??null,population:a.length,awayPopulation:awayCols.length,captivePopulation:awayCols.filter(c=>c.away&&c.away.captive).length,children:a.filter(c=>c.kid).length,treasury:eco.funds,citizenCash:a.reduce((n,c)=>n+(c.money||0),0),unhoused:a.filter(c=>c.homeId==null).length,beds:homes.reduce((n,h)=>n+homeStats(h).beds,0),retailers:a.filter(c=>c.role==='storekeeper').length,manufacturers:a.filter(c=>c.role==='manufacturer').length,privateEmployees:a.filter(c=>c.employer!=null).length,foodDays:foodDays(),foodSpoiledToday:eco.foodSpoiledToday||0,foodSpoiledTotal:eco.foodSpoiledTotal||0,stock:Object.fromEntries(['meal','bread','veg','berries','meat','wood','planks'].map(k=>[k,S[k]||0])),plots:eco.plots.map(p=>({id:p.id,kind:p.kind,stage:p.stage,owner:p.owner,status:p.productionStatus||null}))};}
 function labRecord(){try{labRows.push(labSample());if(labRows.length>10000)labRows.shift();if(labTarget!==null&&(dayCount>=labTarget||!cols.some(c=>c.alive))){labTarget=null;setSpeed(0);log('Lab run stopped at day '+dayCount)}}catch(e){console.warn('Lab sample failed',e)}}
-function labUI(){setSpeed(0);const d=document.createElement('dialog');d.style.cssText='max-width:90vw;max-height:80vh;background:#20252d;color:white;border:1px solid #888;padding:16px';const h=document.createElement('h3');h.textContent='Colony Lab — diagnostics';d.append(h);const policyLabel=document.createElement('label'),policyToggle=document.createElement('input');policyToggle.type='checkbox';policyToggle.checked=labAutoManagement;policyToggle.onchange=()=>{labAutoManagement=policyToggle.checked;refresh()};policyLabel.append(policyToggle,document.createTextNode(' Adaptive development and wage negotiations (fast runs only)'));d.append(policyLabel);
+function labUI(){setSpeed(0);const d=document.createElement('dialog');d.style.cssText='max-width:90vw;max-height:80vh;background:#20252d;color:white;border:1px solid #888;padding:16px';const h=document.createElement('h3');h.textContent='Colony Lab — diagnostics';d.append(h);
+ const form=document.createElement('form');
+ form.innerHTML=`<label>Seed <input required type="number" min="1" max="9007199254740991" value="${Number(world.seed)}" style="width:100px"></label>
+ <select aria-label="Climate">${climateOptions(world.labClimate||'standard')}</select> <button>New Lab run</button>`;
+ form.onsubmit=e=>{
+  e.preventDefault();
+  if(!confirm('Start a new colony? Export any results you want to keep first.'))return;
+  location.search='?seed='+form.querySelector('input').value+'&climate='+form.querySelector('select').value;
+ };
+ d.append(form);
+ const policyLabel=document.createElement('label'),policyToggle=document.createElement('input');policyToggle.type='checkbox';policyToggle.checked=labAutoManagement;policyToggle.onchange=()=>{labAutoManagement=policyToggle.checked;refresh()};policyLabel.append(policyToggle,document.createTextNode(' Adaptive development and wage negotiations (fast runs only)'));d.append(policyLabel);
  const peaceful=document.createElement('input'),label=document.createElement('label');
  peaceful.type='checkbox';peaceful.checked=labPeaceful;
  peaceful.onchange=()=>{labPeaceful=peaceful.checked;refresh()};
  label.style.display='block';label.append(peaceful,' Suppress new raids and manhunter packs');
- const summary=document.createElement('p');
- d.append(label,summary);
- const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow:auto;max-height:45vh';d.append(pre);const refresh=()=>{try{const current=labSample();
- summary.textContent='Seed '+world.seed+' · Day '+current.day+' · Population '+current.population+' · Unhoused '+current.unhoused+' · Food '+Number(current.foodDays).toFixed(1)+' days · Treasury '+current.treasury+'c';
- pre.textContent=JSON.stringify({recordedDays:labRows.length,runStart:labStart,target:labTarget,annual:labAnnual(),current},null,2)}catch(e){pre.textContent=String(e)}};refresh();for(const [label,fn] of [['Refresh',refresh],['Fast run 7 days',()=>{d.close();labRun(7)}],...[1,5,10,25].map(y=>[y,y*SEASON_LEN*4]).map(([y,days])=>['Fast run '+y+' year'+(y===1?'':'s'),()=>{d.close();labRun(days)}]),['Clear records',()=>{labRows.length=0;labEvents.length=0;labPolicy.accepted=0;labPolicy.refused=0;labTarget=null;labStart=null;labRecord();refresh()}],['Export JSON',()=>{const blob=new Blob([JSON.stringify({scenario:world.name,seed:world.seed,adaptive:labAutoManagement,peaceful:labPeaceful,records:labRows,annual:labAnnual(),runStart:labStart,target:labTarget,current:labSample()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='colony-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}],['Close',()=>d.close()]]){const b=document.createElement('button');b.textContent=label;b.style.margin='4px';b.onclick=fn;d.append(b)}d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
+ const summary=document.createElement('p'),exposureSummary=document.createElement('p');
+ d.append(label,summary,exposureSummary);
+ const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow:auto;max-height:28vh';d.append(pre);const refresh=()=>{try{const current=labSample();
+ summary.textContent=labClimates[current.climate]+' · '+world.env.n+' · Seed '+world.seed+' · Day '+current.day+' · Population '+current.population+' · Barracks '+current.barracksResidents+'/'+current.barracksBeds+' · Unhoused '+current.unhoused+' · Food '+Number(current.foodDays).toFixed(1)+' days · Treasury '+current.treasury+'c';
+ const readings=Object.values(current.exposure);
+ const total=k=>readings.reduce((sum,a)=>sum+a[k],0);
+ exposureSummary.textContent='All citizens · '+total('checks')+' samples · '+total('cold')+' cold damage ('+total('indoorCold')+' indoors) · '+total('hot')+' heat discomfort';
+ pre.textContent=JSON.stringify({recordedDays:labRows.length,runStart:labStart,target:labTarget,annual:labAnnual(),current},null,2)}catch(e){pre.textContent=String(e)}};refresh();for(const [label,fn] of [['Refresh',refresh],['Fast run 7 days',()=>{d.close();labRun(7)}],...[1,5,10,25].map(y=>[y,y*SEASON_LEN*4]).map(([y,days])=>['Fast run '+y+' year'+(y===1?'':'s'),()=>{d.close();labRun(days)}]),['Clear records',()=>{labRows.length=0;labEvents.length=0;labExposure={};labPolicy.accepted=0;labPolicy.refused=0;labTarget=null;labStart=null;labRecord();refresh()}],['Export JSON',()=>{const blob=new Blob([JSON.stringify({scenario:world.name,seed:world.seed,adaptive:labAutoManagement,peaceful:labPeaceful,records:labRows,annual:labAnnual(),runStart:labStart,target:labTarget,current:labSample()},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='colony-lab-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}],['Close',()=>d.close()]]){const b=document.createElement('button');b.textContent=label;b.style.margin='4px';b.onclick=fn;d.append(b)}d.onclose=()=>d.remove();document.body.append(d);d.showModal()}
 
 
 document.addEventListener('pointerdown',e=>{const b=e.target.closest?.('button.x[data-a="close"],button.x[data-a="tabclose"]');if(!b||e.button!==0)return;e.preventDefault();e.stopImmediatePropagation();act(b)},true);
@@ -3898,5 +4006,8 @@ labButton.onclick=labUI;
 document.querySelector('[data-sp="0"]').parentElement.prepend(labButton);
 (function(){
  if(!new URLSearchParams(location.search).has('seed')){openNG();return}
- const requested=Number(new URLSearchParams(location.search).get('seed')||4242);const seed=Number.isSafeInteger(requested)&&requested>0?requested:4242;const P=genPlanet(seed);const site=P.sites.slice().sort((a,b)=>Math.abs(a.env.summer-26)-Math.abs(b.env.summer-26))[0];R=mulberry32(seed);allocWorld(80,60);world={name:'Colony Lab — Adaptive Founding',biome:'custom',size:'small',seed:seed,start:'test',env:site.env,planet:site.env.planet,factions:mkFactions(P.facs.slice(0,6))};labFound();setSpeed(0);$('ng').style.display='none';log('Adaptive founding scenario. Enable Lab management for automated development.');renderCBar();renderRes();labRecord();})();requestAnimationFrame(frame);
+ const requested=Number(new URLSearchParams(location.search).get('seed')||4242);const seed=Number.isSafeInteger(requested)&&requested>0?requested:4242;const P=genPlanet(seed);const climate=new URLSearchParams(location.search).get('climate')||'standard';
+ const site=Object.hasOwn(labClimates,climate)&&labSite(P,climate);
+ if(!site){openNG();$('labseed').value=seed;alert('This seed has no matching Lab site. Choose another seed or climate.');return}
+ R=mulberry32(seed);allocWorld(80,60);world={labClimate:climate,labSite:site.i,name:'Colony Lab — Adaptive Founding',biome:'custom',size:'small',seed:seed,start:'test',env:site.env,planet:site.env.planet,factions:mkFactions(P.facs.slice(0,6))};labFound();setSpeed(0);$('ng').style.display='none';log('Adaptive founding scenario. Enable Lab management for automated development.');renderCBar();renderRes();labRecord();})();requestAnimationFrame(frame);
 </script></body></html>
