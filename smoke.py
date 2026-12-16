@@ -37,6 +37,10 @@ with sync_playwright() as playwright:
         assert report["target"] is None and not errors, errors
         assert page.evaluate("localStorage.getItem('colony_auto')") == "sentinel"
         assert report["adaptive"] == adaptive
-        print(seed, adaptive, days, {k:report["records"][-1][k] for k in ("population","foodDays","unhoused","treasury","storageRelocatedUnits")})
+        for row in report["records"]:
+            assert 0 <= row["barracksResidents"] <= row["population"]
+            assert 0 <= row["barracksBeds"] <= row["beds"]
+        print("Unhoused", [row["unhoused"] for row in report["records"]])
+        print(seed, adaptive, days, {k:report["records"][-1][k] for k in ("population","foodDays","unhoused","treasury","barracksBeds","barracksResidents","storageRelocatedUnits")})
         page.close()
     browser.close()

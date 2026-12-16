@@ -72,6 +72,12 @@ with sync_playwright() as playwright:
       obj[i]=null;des[i]=null;
       labDevelop();
       if(!st[i]||eco.labClearance)throw Error('No shelter order');
+      const beds=()=>cells.filter(j=>st[j]?.t==='bed');
+      if(beds().length!==3||beds().some(j=>st[j].built)||st[cells[17]])
+        throw Error('Expected three pending beds and a clear approach to the door');
+      labDevelop();
+      if(beds().length!==3||eco.labDevelopment.orders.includes('shelter bed'))
+        throw Error('Repeated pending orders');
       st[i]=null;
       labDevelop();
       if(st[i]?.t!=='wall'||st[i].built||!eco.labDevelopment.orders.includes('rebuild wall'))
