@@ -47,10 +47,10 @@ with sync_playwright() as playwright:
           step(.05);ticks++
         }
         if(dayCount!==d+1||labRows.at(-1).day!==dayCount)throw Error("Missing daily sample");
-        const {barracksBeds,barracksResidents,climate,site,biome,exposure,ledgerYesterday,ledgerToday,population,foodDays,unhoused,treasury,beds,events,storageRelocatedUnits}=labRows.at(-1);
+        const {annexesPlanned,barracksBeds,barracksResidents,climate,site,biome,exposure,ledgerYesterday,ledgerToday,population,foodDays,unhoused,treasury,beds,events,storageRelocatedUnits}=labRows.at(-1);
         const a=eco.labDevelopment;
         return {
-          barracksBeds, barracksResidents, climate, site, biome, exposure, ledgerYesterday, ledgerToday, seed:world.seed, peaceful:labPeaceful, dayCount, population, foodDays,
+          annexesPlanned, barracksBeds, barracksResidents, climate, site, biome, exposure, ledgerYesterday, ledgerToday, seed:world.seed, peaceful:labPeaceful, dayCount, population, foodDays,
           unhoused, treasury, beds, storageRelocatedUnits,
           ms:Math.round(performance.now()-start), ticks, events, raids:raidSizes.splice(0),
           plans:a.plannedShelters, done:a.shelters, waiting:a.clearanceRemaining,

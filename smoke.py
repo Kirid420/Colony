@@ -41,6 +41,6 @@ with sync_playwright() as playwright:
             assert 0 <= row["barracksResidents"] <= row["population"]
             assert 0 <= row["barracksBeds"] <= row["beds"]
         print("Unhoused", [row["unhoused"] for row in report["records"]])
-        print(seed, adaptive, days, {k:report["records"][-1][k] for k in ("population","foodDays","unhoused","treasury","barracksBeds","barracksResidents","storageRelocatedUnits")})
+        print(seed, adaptive, days, {k:report["records"][-1][k] for k in ("population","foodDays","unhoused","treasury","barracksBeds","barracksResidents","annexesPlanned","storageRelocatedUnits")})
         page.close()
     browser.close()

@@ -104,4 +104,40 @@ with sync_playwright() as playwright:
     assert data["current"]["exposure"] == {}
     assert not errors, errors
     print("Desert launch, mountain restart and climate export passed")
+    # Create an isolated empty lot. Use instant completion only to check the resulting room geometry.
+    page.goto(url+"?seed=4242")
+    page.evaluate("""() => {
+      const i=idx(4,4),cells=Array.from({length:25},(_,k)=>idx(4+k%5,4+Math.floor(k/5)));
+      for(let y=3;y<=14;y++)for(let x=3;x<=9;x++){
+        const j=idx(x,y);
+        ter[j]=zone[j]=0;items[j]=obj[j]=st[j]=des[j]=null;
+      }
+      eco.labClearance={i,cells};
+      labDevelop();
+      for(const j of cells)if(st[j])st[j].built=true;
+      recalcRooms();refreshHomes();
+      const wall=cells.slice(20).map(j=>st[j]);
+      const h=homes[homeOf[cells[7]]];
+      if(h?.mode!=='barracks')throw Error('No shared room');
+      const prior=h.mode;
+      h.mode='owned';
+      if(labAnnexSite(eco.labShelters,()=>true,()=>true))throw Error('Private conversion');
+      h.mode=prior;
+      const occupied=idx(6,9);
+      if(labAnnexSite(eco.labShelters,()=>true,j=>j!==occupied))throw Error('Blocked approach');
+      labDevelop();
+      const wing=eco.labShelters.find(s=>s.annex);
+      if(!wing)throw Error('Expected annex '+JSON.stringify(eco.labDevelopment));
+      if(wall.some((b,k)=>b!==st[wing.cells[k]]||!b.built))throw Error('Changed original wall');
+      const fresh=wing.cells.slice(5).map(j=>st[j]).filter(Boolean);
+      if(fresh.filter(b=>b.t==='wall').length!==10||fresh.filter(b=>b.t==='door').length!==1||
+         fresh.filter(b=>b.t==='bed').length!==2||fresh.some(b=>b.t!=='bedfoot'&&(b.built||b.paid)))
+        throw Error('Incorrect annex cost or construction state');
+      if([7,12,17].some(k=>st[wing.cells[k]]))throw Error('Blocked aisle');
+      for(const b of fresh)b.built=true;
+      recalcRooms();refreshHomes();
+      if(homes[homeOf[wing.cells[7]]]?.mode!=='barracks'||homes[homeOf[cells[7]]]?.mode!=='barracks')
+        throw Error('Failed to enclose both rooms');
+    }""")
+    print("Barracks extension, original wall, aisle and private room checks passed")
     browser.close()
