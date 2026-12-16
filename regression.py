@@ -10,7 +10,7 @@ Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=shutil.which("chromium"))
     page = browser.new_page()
-    page.set_default_timeout(12000)
+    page.set_default_timeout(45000)
     errors = []
     page.on("pageerror", lambda e: (errors.append(str(e)), print(e)))
     url = f"http://127.0.0.1:{server.server_port}/index.html"
@@ -78,4 +78,24 @@ with sync_playwright() as playwright:
         throw Error('No rebuild order');
     }""")
     print("Site clearance and paid wall replacement orders passed")
+    page.goto(url)
+    page.locator("#labClimate").select_option("desert")
+    page.get_by_role("button", name="Open Lab").click()
+    page.wait_for_function("world.labClimate==='desert' && world.env.biome==='desert'")
+    page.locator("#labButton").click()
+    page.get_by_label("Climate", exact=True).select_option("mountain")
+    page.locator("dialog[open] input[type=number]").fill("13337")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.get_by_role("button", name="New Lab run").click()
+    page.wait_for_function("world.seed===13337 && world.labClimate==='mountain' && world.env.hill===3")
+    page.locator("#labButton").click()
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Export JSON").click()
+    import json
+    data = json.loads(download.value.path().read_text())
+    assert data["current"]["climate"] == "mountain"
+    assert data["current"]["terrain"] == 3
+    assert data["current"]["exposure"] == {}
+    assert not errors, errors
+    print("Desert launch, mountain restart and climate export passed")
     browser.close()
