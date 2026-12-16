@@ -44,3 +44,6 @@ Keep personal saves, raw chats and private links outside the public repository. 
 Continue on [fix/stability](https://github.com/Kirid420/Colony/tree/fix/stability) for the crash, save, startup and Lab fixes. The [candidate review](https://github.com/Kirid420/Colony/blob/fix/stability/KNOWN_ISSUES.md) records the 17 findings, including the correction that two people froze and six were kidnapped. See [candidate tests](https://github.com/Kirid420/Colony/blob/fix/stability/LAB.md) for measured results.
 
 **Before promotion**, investigate seed 4242. The adaptive candidate ended day 8 with two unhoused citizens versus zero in the tagged run. Compare clearance, construction orders and finished beds. Preserve the separate physical relocation experiment. The default branch still runs the original Lab-first HTML.
+
+## Download channels
+Continue game changes on develop, initially based on the f298704 stability candidate. See [publishing instructions](DOWNLOADS.md). The working dev download follows development publishes. Play Colony and Play Colony (with Lab) move together at tested milestones. The initial preview is available for testing while housing remains under investigation.
