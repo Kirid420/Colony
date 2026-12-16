@@ -1,5 +1,13 @@
 # Colony v1.50 — Logistics Optimization
 
+## ▶ Play Colony
+
+[Download the game ZIP](https://github.com/Kirid420/Colony/archive/f2987046a5aa2cc5a224a6a28b431b658003c5ed.zip), extract it, then double-click **index.html** to open it in your browser. Choose a landing site and click **Land**.
+
+Prefer a single file? Right-click [index.html](https://raw.githubusercontent.com/Kirid420/Colony/f2987046a5aa2cc5a224a6a28b431b658003c5ed/index.html), choose **Save link as**, and open the saved file. Keep the `.html` extension.
+
+Both links use the stability preview with the new-game screen. **Open Lab** is for simulations.
+
 **Start here for development** — [Colony project memory](PROJECT_STATE.md)
 
 The supplied Colony-v1.50-Logistics-Optimization.html is preserved byte for byte as index.html.
