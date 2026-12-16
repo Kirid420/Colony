@@ -10,6 +10,8 @@ Each ZIP contains **one HTML file**. Extract it and open the file in your browse
 | [Play Colony (with Lab)](https://github.com/Kirid420/Colony/archive/refs/heads/play-lab.zip) | Paused Lab diagnostics on seed 4242. Choose a fast run or close the panel to play. | Alongside Play Colony |
 | [Working dev version](https://github.com/Kirid420/Colony/archive/refs/heads/play-dev.zip) | Latest development build with landing and Lab options. Expect experimental changes. | Each development publish |
 
+**Climate testing in the working dev version** — Select Standard, Hot desert or Cold mountains next to Lab seed, then tap **Open Lab**. Use **Lab** beside the speed controls to run a simulation. Export your results before choosing **New Lab run**.
+
 For a different test world, enter a **Lab seed** on the normal or dev start screen and tap **Open Lab**. Bookmark these links and download again for updates. Existing downloads stay unchanged.
 
 **Start here for development** — [Colony project memory](PROJECT_STATE.md)

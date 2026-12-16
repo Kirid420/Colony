@@ -23,3 +23,9 @@ The v0.89 visual plan predates the logistics work. Keep it visible alongside sim
 ## Simulation runtime
 
 Use Git and Python for development and headless Chromium for end-to-end checks. Fast Lab skips normal frame drawing. Profile initialization, simulation ticks, pathfinding, daily sampling and export separately before moving code. If tick cost warrants it, extract a shared JavaScript simulation module and benchmark it under Node against the browser on matching seeds and policies. Verify daily outcomes and event counts before trusting a second runner. Keep browser coverage for saves, controls, rendering and downloads.
+
+## Long-term settlement viability
+
+1. Compare standard, hot desert and cold mountain starts using the same seed list. Record the actual site, threat settings, seasonal extremes, food, housing, cash, losses and cumulative exposure.
+2. On each challenging map, compare baseline decisions with one paid intervention at a time. Separate missing capabilities in the manager from mechanical bottlenecks. Check what the UI tells a player before the critical decision.
+3. Repeat across several full winters and summers. Track the distribution of outcomes, time to failure, recovery after losses and recurring costs. Keep unlucky outcomes in the sample. Avoid tuning one seed to a perfect survival rate.

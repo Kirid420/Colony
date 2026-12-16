@@ -2,6 +2,15 @@
 
 The recovered design goal is a settlement that can sustain decades of emergent play. Citizens make independent decisions about work, property, household needs and trade. Player choices should matter even when workers manage routine logistics autonomously.
 
+## Survival and player agency
+
+The design goal is a viable strategy in harsh conditions, with genuine uncertainty about the outcome. A death, disaster or colony collapse can be a legitimate consequence of play. Investigate whether the player could see a risk, had time and resources to respond, and could carry out a sensible response through the actual game systems. Preserve rare, overwhelming events.
+
+- **Hot deserts.** Test whether shade, cooling, compact housing, trade and careful use of scarce wood and food can sustain settlement through repeated summers.
+- **Cold mountains.** Test whether shelter siting, insulation, fuel reserves, heated sleeping space and scheduling can sustain settlement through repeated winters.
+
+These are long-term design targets. Confirm which interventions exist and work before crediting them. A Lab manager that never takes an available action can conceal a viable player strategy. Test preparation choices against the same starting conditions, across multiple seeds, with ordinary costs. Record failures as well as successes.
+
 ## What to preserve
 
 - Follow goods from production through collection, transit, storage, sale and consumption. Keep corporate inventory distinct from private property. Reconcile changes against real sources and sinks.

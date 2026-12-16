@@ -75,3 +75,7 @@ Both samples reported 75 relocated units. The ordinary week-long runs recorded z
 | Threats suppressed | 10 | 20,589c | 15.01 | 719,520 | 159.6 s |
 
 The standard run recorded a raid death on day 44, two freezing deaths on day 46 and a fire death on day 52. No losses were recorded with threats suppressed. [Daily samples](annual-v1.50.1.csv) show that treasury growth persisted in both settings. No pricing or threat scaling changes were made. The timings establish a browser baseline. They do not compare Node performance.
+
+## Climate experiments on develop
+
+[Climate testing](CLIMATE.md) includes a three-seed desert and mountain comparison, a repeat of the standard annual run and instructions for changing the environment. Track both the outcomes and the decisions available to the player. An early colony loss is a simulation outcome. Missing samples, an exception or a mislabeled climate are test failures.

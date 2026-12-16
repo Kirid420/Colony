@@ -39,3 +39,7 @@ Updated index.html, expanded smoke.py and added regression.py. [Review findings]
 ## v1.50.1 — Stability and housing
 
 Promotes the stability fixes after a midday shelter clearance check resolved the 4242 housing delay. The three adaptive runs ended with everyone housed. Browser regression checks and both controlled wood transfers passed. [Annual results](LAB.md) show winter losses and substantial treasury growth. Investigate winter exposure next. [Feedback](FEEDBACK.md) tracks remaining concerns.
+
+## Development — climate diagnostics
+
+df91a8a adds site selection, per-citizen exposure records and restart controls. No survival thresholds, baseline resources, manager decisions or market prices changed. The [first experiments](CLIMATE.md) point to outdoor sleep as the next investigation.

@@ -4,7 +4,9 @@
 
 **Evidence** — [Lab results](LAB.md) cover the seven-day suite, controlled hauling and two year-long scenarios. Track unresolved items in [the feedback register](FEEDBACK.md).
 
-**Next experiment** — Investigate winter deaths. Record indoor temperature, heat sources, fuel, exposure time and citizen location at each cold injury. Compare matched seeds with and without hostile story events. Review income and spending separately before changing market prices.
+**Development investigation** — [Climate testing](CLIMATE.md) is available in the working dev download. The long-term goal is viable settlement through informed choices across multiple climates, while retaining randomness and the possibility of failure. Measure risk, preparation, trade-offs and recovery across seeds.
+
+**Next experiment** — Trace why the two citizens who froze on day 46 were sleeping outdoors. Record their bed assignment, occupancy, reservations, route, job transitions and injury state when sleep started. Check if reachable safe shelter existed. Compare the impact of seeking an available indoor floor with the original behavior, including travel, fatigue, private access and food costs. Avoid guaranteed survival, free heating or fewer threats.
 
 **Recovered long-term goal** — The [graphical overhaul](GAME_DESIGN.md) remains a parallel design track. Capture real gameplay, compare terrain, buildings, connections, lighting and animation, and verify older saves before declaring it complete.
 

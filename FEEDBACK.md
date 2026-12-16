@@ -11,6 +11,7 @@ Use reported, confirmed, implemented, validated, deferred or rejected. Link evid
 | Limited adaptive policy (12) | Confirmed | Investigate winter heating first. Separate test management from player choices. |
 | Replacement walls and site clearing (13–14) | Validated for the tested cases | A replacement order passed. All three colonies housed ten by day eight. Test severe damage separately. |
 | Peaceful, seed and diagnostics controls (15–17) | Implemented | Browser controls and annual runs tested. Suppressing hostile events still allows weather, fire and illness. |
+| Outdoor sleep during freezing conditions | Confirmed in five deaths | [Exposure findings](CLIMATE.md). Verify bed access and the cost of moving before changing the response. |
 | Physical wood relocation | Validated for two cases | relocation.py checks competing claims, movement and an interrupted job. Full destinations and in-transit save restoration remain open. |
 
 See [historical reports](KNOWN_ISSUES.md) and [measured results](LAB.md). Keep the prior account of two freezing deaths and six kidnappings distinct from new runs.

@@ -1,0 +1,40 @@
+# Climate investigation
+
+## How to test
+
+Use the [working development download](https://github.com/Kirid420/Colony/archive/refs/heads/play-dev.zip). Select a Lab seed and climate on the landing screen, tap **Open Lab**, then **Lab** beside the speed controls. Choose your management policy and threat setting. Export JSON before restarting. The previous benchmark downloads remain available for comparison.
+
+For automation on develop, run `python profile_lab.py 4242 7 --climate desert`. Substitute `mountain` or `standard`, vary the seed and change 7 to 60 for a full year. Add `--peaceful` to suppress new raids and manhunter packs. Weather and illness still apply.
+
+## What the settings mean
+
+- Standard keeps the previous selection nearest a projected 26°C summer.
+- Hot desert selects a desert cell with map temperature at least 20°C, closest to 26°C.
+- Cold mountains selects a mountainous cell (hill class 3) below 5°C, closest to −3°C.
+
+These are site-selection criteria. Actual outdoor temperatures depend on season, weather and time. The Lab uses the generated environment and the same founding rules. A missing climate prompts a different selection. Changing the site also changes resources and terrain, so this is a comparison of starting conditions.
+
+Exposure counters aggregate each citizen's periodic temperature checks. Cold counts checks that applied damage. Heat counts checks that triggered discomfort. Compare fractions of samples because deaths and other changes affect sample counts. The latest cold sample includes time, location, temperature, job, sleep state and heating context. A fuel flag alone cannot establish access to heat.
+
+## First-week observations
+
+Adaptive management, normal threats, one run per combination. [Measurements](climate-week.csv) include site IDs and exposure counts. These runs cover the start of spring. They cannot establish long-term viability in either climate.
+
+| Seed | Climate | Population | Unhoused | Food days | Cold damage checks | Heat discomfort checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4242 | desert | 10 | 6 | 4.60 | 0 | 3854 |
+| 4242 | mountain | 9 | 4 | 4.40 | 3057 | 0 |
+| 8127 | desert | 10 | 4 | 5.42 | 0 | 2269 |
+| 8127 | mountain | 10 | 0 | 7.36 | 2304 | 0 |
+| 13337 | desert | 10 | 2 | 5.77 | 0 | 3169 |
+| 13337 | mountain | 8 | 6 | 11.02 | 3722 | 0 |
+
+All three mountain deaths were freezing deaths during outdoor sleep, on day 3 for seed 4242 and days 4 and 5 for seed 13337. The desert colonies all kept their starting population but had two to six unhoused citizens. A high food-days figure can reflect fewer consumers.
+
+## Annual replay and outstanding questions
+
+The standard 4242 replay matched the [v1.50.1 daily observations](annual-v1.50.1.csv) on population, treasury, beds, unhoused count and food days at all 60 dawns. On day 46, citizens 5 and 1 died during outdoor sleep at tile temperatures of −7°C and −8°C. Both lacked local heating. The colony fuel flag was enabled. Their effective cold readings were −7°C and −15°C after species and warmth adjustments.
+
+All five observed freezing deaths occurred while sleeping outside. In index.html, planSleep falls back to sleeping in place when no qualifying bed is reachable. The cold-response branch of upd excludes sleeping citizens from seeking warmth. We do not yet know which beds were accessible when these jobs began, or whether other injuries made travel impossible. Trace those decisions before intervening.
+
+The replay logged actual raid groups of 1, 6, 7, 6 and 4 on days 4, 24, 29, 43 and 49. This run did not reproduce an eight-person raid. The 60 closed ledgers recorded 23,343c in exports, 2,824c in store sales, 1,292c in income tax, 12,601c in wages and 402c in supplies. Exports dominated revenue. The net of 14,456c differs by 186c from the treasury increase of 14,270c. The ledger rolls over before dawn payroll. Capture both the closed and current ledgers to reconcile the boundary before diagnosing an accounting error.
