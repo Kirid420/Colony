@@ -2578,8 +2578,8 @@ function paintRockMass(b,set,L,RT){const off=L?N:0;let x0=1e9,y0=1e9,x1=-1,y1=-1
  const sd=(gx,gy)=>{const wb=(sn(gx*1.15+9,gy*1.15+yo)-.42)*.40+(sn(gx*4.3,gy*4.3+yo)-.5)*.16,tx=Math.floor(gx)-x0+M,ty=Math.floor(gy)-y0+M,fx=gx-Math.floor(gx),fy=gy-Math.floor(gy);if(tx<1||ty<1||tx>=gw-1||ty>=gh-1)return G[clamp(ty,0,gh-1)*gw+clamp(tx,0,gw-1)]?-.5:.5;
   const g=(a,c)=>G[(ty+c)*gw+tx+a],self=g(0,0);let d=.75;
   for(let c=-1;c<=1;c++)for(let a=-1;a<=1;a++){if(g(a,c)===self)continue;const ex=a<0?fx:a>0?1-fx:0,ey=c<0?fy:c>0?1-fy:0;const q=a&&c?Math.hypot(ex,ey):ex+ey;if(q<d)d=q}
-  // round convex corners
-  if(self){const n=g(0,-1),s=g(0,1),e=g(1,0),W0=g(-1,0),r=.5;for(const [p,q,cx0,cy0] of [[n,W0,fx,fy],[n,e,1-fx,fy],[s,W0,fx,1-fy],[s,e,1-fx,1-fy]])if(!p&&!q&&cx0<r&&cy0<r)d=Math.min(d,r-Math.hypot(r-cx0,r-cy0));return -(d)+wb*.62+.02}
+  // Chamfer exposed corners so single rock cells retain broken faces.
+  if(self){const n=g(0,-1),s=g(0,1),e=g(1,0),W0=g(-1,0),r=.31;for(const [p,q,cx0,cy0] of [[n,W0,fx,fy],[n,e,1-fx,fy],[s,W0,fx,1-fy],[s,e,1-fx,1-fy]])if(!p&&!q&&cx0<r&&cy0<r)d=Math.min(d,(cx0+cy0-r*.78)*.707);return -(d)+wb*.62+.02}
   return d+wb*.5+.03};
  const dep=(gx,gy)=>{const u=gx-.5-x0+M,v=gy-.5-y0+M,a=Math.floor(u),c=Math.floor(v),fu=u-a,fv=v-c,q=(i,j)=>DP[clamp(j,0,gh-1)*gw+clamp(i,0,gw-1)];return (q(a,c)*(1-fu)+q(a+1,c)*fu)*(1-fv)+(q(a,c+1)*(1-fu)+q(a+1,c+1)*fu)*fv};
  const face=Math.round(FACE*R),over=Math.round(OVER*R),led=Math.max(2,Math.round(.27*R)),h1=h+face+1;
@@ -3196,7 +3196,12 @@ function drawPlant(o,px,py,z,x,y){if(isStump(o)){drawStump(o,px,py,z,x,y);return
  else if(k==='tallgrass'){cx.strokeStyle=si===2||snow?'#a8955a':'#8a9a48';cx.lineWidth=Math.max(1,z*.03);for(let q=0;q<7;q++){const bx0=px+z*(0.15+q*0.11);cx.beginPath();cx.moveTo(bx0,py+z*.88);cx.quadraticCurveTo(bx0+sw*0.6,py+z*.5,bx0+sw*1.5,py+z*(.25+(q%3)*0.1));cx.stroke()}}
  else if(k==='flowers'){const cols=['#f6e05e','#f78fb3','#c39bf0','#ffffff','#ff9a5a'];cx.strokeStyle='#4a7a3a';cx.lineWidth=Math.max(1,z*.025);for(let q=0;q<5;q++){const fx=px+z*(0.2+((q*37+v*100)%60)/100),fy=py+z*(0.35+((q*53)%40)/100);cx.beginPath();cx.moveTo(fx,fy+z*.2);cx.lineTo(fx+sw*0.6,fy);cx.stroke();if(si<2){cx.fillStyle=cols[(q+Math.floor(v*5))%5];cx.beginPath();cx.arc(fx+sw*0.6,fy,z*.05,0,7);cx.fill();cx.fillStyle='#ffe066';cx.beginPath();cx.arc(fx+sw*0.6,fy,z*.018,0,7);cx.fill()}}}
  else if(k==='scactus'){cx.fillStyle='rgba(0,0,0,.2)';cx.beginPath();cx.ellipse(px+z*.5,py+z*.82,z*.2,z*.06,0,0,7);cx.fill();cx.fillStyle='#5a9a4a';rr(px+z*.38,py+z*.35,z*.24,z*.48,z*.11);cx.fill();rr(px+z*.22,py+z*.48,z*.14,z*.2,z*.06);cx.fill();cx.fillStyle='rgba(255,255,255,.2)';cx.fillRect(px+z*.45,py+z*.4,z*.03,z*.38)}
- else if(k==='boulder'){cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(px+z*.52,py+z*.8,z*.32,z*.09,0,0,7);cx.fill();const rk=ROCKS[(world.rocks&&ROCKS.findIndex(q=>q.n===world.rocks[0]))||0]||ROCKS[0];cx.fillStyle=`hsl(${rk.h},${rk.s}%,${rk.l-4}%)`;cx.beginPath();cx.ellipse(px+z*.5,py+z*.62,z*.3,z*.22,0,0,7);cx.fill();cx.fillStyle=`hsl(${rk.h},${rk.s}%,${rk.l+10}%)`;cx.beginPath();cx.ellipse(px+z*.44,py+z*.54,z*.16,z*.1,0,0,7);cx.fill();if(snow){cx.fillStyle='rgba(245,250,255,.85)';cx.beginPath();cx.ellipse(px+z*.5,py+z*.46,z*.2,z*.07,0,0,7);cx.fill()}}
+ else if(k==='boulder'){
+  cx.save();cx.translate(px,py);cx.scale(z,z);
+  for(const [c,d] of [['#30271e','M.05 .76L.18 .32L.52 .15L.83 .24L.97 .69L.75 .92L.22 .95Z'],['#807970','M.09 .75L.21 .35L.51 .19L.8 .27L.72 .6L.25 .9Z'],[snow?'#e7e7db':'#b7ac99','M.21 .35L.52 .19L.8 .27L.54 .46Z'],['#534d48','M.55 .49L.8 .28L.93 .68L.73 .87L.29 .91Z']]){
+   cx.fillStyle=c;cx.fill(new Path2D(d))
+  }cx.restore()
+ }
  else if(k==='toadstool'){for(let q=0;q<3;q++){const fx=px+z*(0.3+q*0.2),fy=py+z*(0.6+(q%2)*0.12);cx.fillStyle='#eee2cc';cx.fillRect(fx-z*.025,fy,z*.05,z*.14);cx.fillStyle=q===1?'#c8302a':'#b8502a';cx.beginPath();cx.arc(fx,fy,z*.09,Math.PI,0);cx.fill();cx.fillStyle='#fff';cx.fillRect(fx-z*.04,fy-z*.05,z*.02,z*.02)}}
  else if(k==='glowmoss'){const gl=0.6+0.4*Math.sin(ANIM/900+v*20);for(let q=0;q<7;q++){const fx=px+z*(0.15+((q*37+v*90)%70)/100),fy=py+z*(0.3+((q*53+v*40)%60)/100);cx.fillStyle=`hsla(${150+v*60},90%,${55+gl*20}%,${0.5+gl*0.4})`;cx.beginPath();cx.arc(fx,fy,z*.035,0,7);cx.fill()}}
  else if(k==='bones'){cx.strokeStyle='#e8dcc0';cx.lineWidth=Math.max(1.5,z*.05);cx.beginPath();cx.moveTo(px+z*.2,py+z*.7);cx.lineTo(px+z*.7,py+z*.55);cx.moveTo(px+z*.3,py+z*.45);cx.lineTo(px+z*.6,py+z*.8);cx.stroke();cx.fillStyle='#e8dcc0';cx.beginPath();cx.arc(px+z*.72,py+z*.4,z*.1,0,7);cx.fill();cx.fillStyle='#222';cx.fillRect(px+z*.68,py+z*.38,z*.03,z*.03);cx.fillRect(px+z*.74,py+z*.38,z*.03,z*.03)}
@@ -3224,9 +3229,17 @@ function treeImg(kind,v,si){if(!TIMG[kind])return null;const Bv=B_(),snowy=si===
  const fl=(k==='bare_tree'||k==='bare_birch')&&v%2===1;const key=k+'|'+vi+'|'+mode+(mode==='a'?v%3:'')+'|'+(th||'')+(fl?'f':'');let c=TIMGC.get(key);if(c)return c;
  if(mode==='a'){const P=kind==='maple'?[[6,1.25],[14,1.2],[2,1.1]]:kind==='birch'?[[46,1.05],[42,1.1],[48,1]]:kind==='willow'?[[52,0.9],[46,0.95],[56,0.85]]:[[40,1.05],[30,1.1],[22,1.0]];const q=P[v%3];c=autumnize(im,q[0],q[1])}
  else{c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const cg=c.getContext('2d');if(fl){cg.translate(c.width,0);cg.scale(-1,1)}cg.drawImage(im,0,0);if(mode==='s')c=snowSprite(c)}
- const T=th||TTH[k]||TTH[k.replace(/_[aw]$/,'')]||2.6;c=worldSprite(c,T,WORLD_ART.detail);TIMGC.set(key,c);return c}
+ // Grade once per cached tree. Preserve the darkest bark and snow highlights.
+ const brush=c.getContext('2d');brush.save();brush.resetTransform();
+ brush.globalCompositeOperation='source-atop';
+ const tint=brush.createLinearGradient(0,0,c.width*.42,c.height);
+ tint.addColorStop(0,'#ffda8820');tint.addColorStop(.54,'#83572906');tint.addColorStop(1,'#26190f35');
+ brush.fillStyle=tint;brush.fillRect(0,0,c.width,c.height);brush.restore();
+ const T=th||TTH[k]||TTH[k.replace(/_[aw]$/,'')]||2.6;
+ c=worldSprite(c,T,/^(cactus|shroomtree|burnt)$/.test(k)?WORLD_ART.outline:WORLD_ART.detail);
+ c._snow=mode==='s'||k==='pine_w'||k.startsWith('bare_');TIMGC.set(key,c);return c}
 // Stable tree dimensions shared by canopy rendering and projected shadows.
-function treeDimensions(sp,i,x,y,kind){const base=sp._th?(0.9+((x*7+y*13)%5)*0.05):kind==='pine'?1.3:(kind==='birch'?1.1:1.28)*(0.9+((x*7+y*13)%5)*0.05);const scale=.90+h2(i*173+29)*.22,wide=.91+h2(i*179+31)*.18;return [(sp._tw||2)*base*scale*wide,(sp._th||2.5)*base*scale]}
+function treeDimensions(sp,i,x,y,kind){const base=sp._th?(0.9+((x*7+y*13)%5)*0.05):kind==='pine'?1.3:(kind==='birch'?1.1:1.28)*(0.9+((x*7+y*13)%5)*0.05);const scale=.94+h2(i*173+29)*.14,wide=.95+h2(i*179+31)*.10;return [(sp._tw||2)*base*scale*wide,(sp._th||2.5)*base*scale]}
 const PSPR={fern:['fern',0],tallgrass:[o=>(o.v||0)<0.35?'tallgrass_s':'tallgrass',0],reeds:['reeds',0],flowers:[o=>{const si=seasonIdx(),Bv=B_();return si===2&&!Bv.snowless?'leaves':si===3&&!Bv.snowless?null:'flowers'},0],scactus:['scactus',0],toadstool:['toadstool',0],thorn:['thorn',0],twigs:['twigs',0],flatstones:['flatstones',0],boulder:[null,1.0],stump:['stump',0.72],stump_p:['stump_p',0.72],stump_b:['stump_b',0.72],log:['log',0.62],pebbles:['pebbles',0.42],stalag:['stalag',1.55],bones:['bones',0.5],glowmoss:['glowmoss',0.95],fossil:['fossil',0.9]};
 const PIMGC=new Map();
 function boulderKey(){const n=(world&&world.rocks&&world.rocks[0])||'Granite';return /Sandstone|Limestone/.test(n)?'boulder_s':/Slate|Basalt/.test(n)?'boulder_d':/Marble/.test(n)?'boulder_m':'boulder_g'}
@@ -4146,7 +4159,7 @@ function draw(){if(baseDirty)drawBase();const SK=shakeOff();cx.setTransform(dpr,
  // Merge sorted animals into the foliage pass by ground contact.
  if(!far)for(let y=y0;y<=Math.min(H-1,y1+3);y++){animalsThrough(y+.94);for(let x=Math.max(0,x0-1);x<=Math.min(W-1,x1+1);x++){const i=idv(x,y),o=obj[i];if(!o)continue;const px=sx(x),py=sy(y);
   if(o.t==='crystal'){const hu=o.h||200,gl=0.5+0.5*Math.sin(ANIM/700+i);const g2=cx.createRadialGradient(px+z*.5,py+z*.5,0,px+z*.5,py+z*.5,z*1.6);g2.addColorStop(0,`hsla(${hu},90%,70%,${0.18+gl*0.1})`);g2.addColorStop(1,`hsla(${hu},90%,70%,0)`);cx.fillStyle=g2;cx.fillRect(px-z,py-z,z*3,z*3);{const ci=crystalImg(hu);if(ci){const sc=o.ber<2?0.75:1;cx.save();cx.translate(px+z*.5,py+z*.95);cx.scale(sc,sc);cx.drawImage(ci,-z*ci._tw/2,-z*ci._th,z*ci._tw,z*ci._th);cx.restore();if(des[i]==='forage')emoji('⛏️',px+z*.5,py+z*.1,z*.3);continue}}const sh=[[0.5,0.9,0.12,0.6],[0.32,0.92,0.08,0.38],[0.68,0.9,0.09,0.44],[0.42,0.95,0.06,0.25]];for(let q=0;q<sh.length-(o.ber<2?1:0);q++){const [bx0,by0,w0,h0]=sh[q];cx.fillStyle=`hsl(${hu},70%,${45+q*8}%)`;cx.beginPath();cx.moveTo(px+z*(bx0-w0),py+z*by0);cx.lineTo(px+z*bx0,py+z*(by0-h0));cx.lineTo(px+z*(bx0+w0),py+z*by0);cx.fill();cx.fillStyle=`hsla(${hu},90%,92%,.7)`;cx.beginPath();cx.moveTo(px+z*(bx0-w0*0.3),py+z*by0);cx.lineTo(px+z*bx0,py+z*(by0-h0));cx.lineTo(px+z*bx0,py+z*by0);cx.fill()}if(des[i]==='forage')emoji('⛏️',px+z*.5,py+z*.1,z*.3);continue}
-  if(o.t==='tree'){let sp=treeSprite(o.k||B_().treeKind||'oak',Math.floor((o.v||0)*20),seasonIdx());if(sp&&(eco.snowG||0)>0.3&&!B_().snowless)sp=snowSprite(sp);if(sp&&sp.width){const k=sway(x,y,0.045);const [tw,th]=treeDimensions(sp,i,x,y,o.k);const scale=.90+h2(i*173+29)*.22;
+  if(o.t==='tree'){let sp=treeSprite(o.k||B_().treeKind||'oak',Math.floor((o.v||0)*20),seasonIdx());if(sp&&!sp._snow&&(eco.snowG||0)>0.3&&!B_().snowless)sp=snowSprite(sp);if(sp&&sp.width){const k=sway(x,y,0.045);const [tw,th]=treeDimensions(sp,i,x,y,o.k);const scale=.90+h2(i*173+29)*.22;
  cx.save();cx.translate(px+z*.5,py+z*1.05);cx.transform(1,0,k,1,0,0);cx.drawImage(sp,-z*tw/2,-z*th,z*tw,z*th);cx.restore()}else{cx.fillStyle='#2f5e2a';cx.beginPath();cx.arc(px+z*.5,py+z*.38,z*.44,0,7);cx.fill()}}
   else if((o.t==='bush'||o.t==='shroom')&&drawBushArt(o,i,px,py,z,x,y)){}
   else if(o.t==='plant'||o.kind==='herb')drawPlant(o,px,py,z,x,y);

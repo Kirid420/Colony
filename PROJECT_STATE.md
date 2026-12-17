@@ -82,3 +82,7 @@ Keep personal saves, raw chats and private links outside the public repository. 
 
 ## Download channels
 Continue game changes on develop, initially based on the f298704 stability candidate. See [publishing instructions](DOWNLOADS.md). The working dev download follows development publishes. Play Colony and Play Colony (with Lab) move together at tested milestones. The initial preview is available for testing while housing remains under investigation.
+
+## Tree and stone graphics review
+Reviewed 56 distinct cached renders from 12 families across four seasons and 20 seeds per family. See [tree sheet](docs/graphics/trees.jpg). Adjusted lighting, scale variation and snow handling. Chamfered rock terrain and replaced elliptical fallback stones with facets.
+Captured the standard house in a staged clearing at fixed camera and time with construction completed for inspection, [open](docs/graphics/house-open.jpg) and [roofed](docs/graphics/house-roof.jpg). Next check roof joins over interior doors and grass showing inside the default plan.
