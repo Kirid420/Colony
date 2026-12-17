@@ -63,6 +63,25 @@ with sync_playwright() as pw:
     for name in ("hall", "coverage", "interior"):
         page.locator("#roofb").click(timeout=4000)
         page.evaluate("()=>{for(let n=0;n<12;n++)draw()}")
+        if name == "hall":
+            page.evaluate("""() => {
+              const roof=drawRoofTile,door=tileDoor,pane=drawWindowPane;
+              const areas=[],doors=[],windows=[];
+              try {
+                drawRoofTile=(i,s,...args)=>{areas.push(s.area);roof(i,s,...args)};
+                tileDoor=(b,i,...args)=>{doors.push(i);door(b,i,...args)};
+                drawWindowPane=(i,d)=>{windows.push(i);pane(i,d)};
+                drawArchitecture(0,10,35,13,31,cam.z);
+              } finally {
+                drawRoofTile=roof;tileDoor=door;drawWindowPane=pane;
+              }
+              if(areas.length!==237||areas.some((a,i)=>i&&a<areas[i-1]))
+                throw Error('Large roof must cover smaller extensions');
+              const at=(x,y)=>idx(10+x,13+y);
+              if(doors.join()!==[at(12,9),at(6,18)].join()||
+                 windows.join()!==[at(15,16),at(4,18)].join())
+                throw Error('Expected only south exterior openings');
+            }""")
         page.screenshot(path=f"docs/graphics/{name}.jpg", quality=92)
     assert not errors, errors
     browser.close()

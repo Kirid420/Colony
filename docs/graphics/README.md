@@ -54,3 +54,16 @@ Run `python roof_regression.py` to recreate the current three views in Chromium.
 All 494 tile classifications matched the footprint, including 237 indoor tiles. Opening the west wall exposed the main room while the annex stayed covered. Repair restored coverage. Closing the two-tile courtyard gap made the courtyard an indoor room under existing rules. Reopening it restored the original footprint.
 
 One ridge for the entire room put the crossing wing's ridge at its eave. Each continuous north-south span now gets a centered ridge. A one-tile step can still produce a narrow roof strip beside the annex. Test grouping those strips visually before changing room detection. A permanently open-air enclosed courtyard would need separate gameplay support.
+
+## Overlapping roof sections
+
+| Before | After |
+| --- | --- |
+| ![Exposed posts and side windows](previous-hall.jpg) | ![Large pitches over smaller wings](hall.jpg) |
+| ![Previous barracks](fitted12touch.jpg) | ![Covered barracks](eaves12touch.jpg) |
+
+[Desktop noon](eaves12.jpg) · [Desktop dusk](eaves20.jpg) · [Touch dusk](eaves20touch.jpg)
+
+The roof renderer groups matching north–south spans and paints smaller footprints first. A larger pitch overlaps its neighbors and casts a short shadow. North and side eaves extend one tile over the wall, with a half-tile eave above the south facade. Only exterior openings with indoor space directly north and no indoor space directly south are redrawn on top. Open and Map still reveal all windows.
+
+The 26 × 19 hall test checks the draw order of all 237 roof tiles and expects exactly two south windows and two south doors. The barracks comparison uses the same day-four scene as the alignment test. Its openings along the shared wall are hidden. The phone panel still obscures part of the bottom facade. Warm median draw times at noon and dusk were 25.3 and 16.5 ms on desktop, 17.4 and 14.6 ms in touch emulation. Profile larger settlements before adding further layers.

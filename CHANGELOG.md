@@ -1,4 +1,8 @@
 # Development history
+## Working development — overlapping eaves
+
+Larger pitches cover smaller wings. Extended north and side eaves and kept only south-facing exterior openings in roof view. [Comparison](docs/graphics/README.md#overlapping-roof-sections)
+
 ## Working development — irregular rooms
 
 Centered ridges over continuous roof spans. Added a [repeatable stepped hall test](docs/graphics/README.md#stepped-hall-stress-test).

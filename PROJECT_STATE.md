@@ -1,4 +1,6 @@
 # Colony project memory
+**Roof overlaps** — [Updated hall and barracks](docs/graphics/README.md#overlapping-roof-sections) show larger sections above extensions and south-only openings. Next profile roof view on a dense settlement.
+
 **Stepped hall** — [Stress test and screenshots](docs/graphics/README.md#stepped-hall-stress-test) cover 237 indoor tiles, breaches and the enclosed courtyard rule. Next review narrow roof strips.
 
 **Roof alignment** — [Touch comparison](docs/graphics/README.md#roof-alignment-corrections) records the corrected corner posts, windows and eaves. Check irregular shared roofs next.

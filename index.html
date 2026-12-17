@@ -2322,15 +2322,16 @@ function tileWall(b,i,x,y,T,s){if(['mwall','steelwall','glasswall','bwall','wind
   b.restore();
  }
  {const lw=Math.max(1.1,T*0.045);b.fillStyle='#1d140d';if(!n)b.fillRect(x,y,T,lw);if(!w)b.fillRect(x,y,lw,T);if(!e)b.fillRect(x+T-lw,y,lw,T);if(!so){b.fillRect(x,y+T-lw,T,lw);b.fillStyle='rgba(29,20,13,.7)';if(stone||!post)b.fillRect(x,y+topH-lw*0.5,T,lw*0.7)}}}
-function tileDoor(b,i,x,y,T,s){tilePlanks(b,i,x,y,T,30,34,34);const horizontal=(X(i)>0&&isWall(i-1))||(X(i)<W-1&&isWall(i+1));
+function tileDoor(b,i,x,y,T,s,front=false){if(!front)tilePlanks(b,i,x,y,T,30,34,34);const horizontal=front||(X(i)>0&&isWall(i-1))||(X(i)<W-1&&isWall(i+1));
  const metal=s.material==='iron',stone=s.material==='blocks',p=metal?['#293946','#7893a5','#c1d0d6']:stone?['#454641','#92958b','#c8c9bb']:['#432819','#a36c39','#dfb77a'];
- b.save();b.translate(x+T/2,y+T/2);if(!horizontal)b.rotate(Math.PI/2);b.scale(T/32,T/32);
+ b.save();b.translate(x+T/2,y+T/2);if(!horizontal)b.rotate(Math.PI/2);b.scale(T/32,T/(front?22:32));
  b.fillStyle='rgba(20,15,10,.38)';b.fillRect(-16,-11,32,23);b.fillStyle=p[0];b.fillRect(-16,-10,32,20);
  const g=b.createLinearGradient(0,-8,0,8);g.addColorStop(0,p[2]);g.addColorStop(.25,p[1]);g.addColorStop(1,p[0]);b.fillStyle=g;b.fillRect(-13,-8,26,16);
  for(let k=0;k<4;k++){const xx=-12+k*6.5;b.fillStyle=p[0];b.fillRect(xx,-7,.65,14);b.fillStyle='rgba(255,255,255,.18)';b.fillRect(xx+.8,-7,.7,14);if(!metal&&!stone){b.strokeStyle='rgba(70,38,17,.28)';b.lineWidth=.55;b.beginPath();b.moveTo(xx+3,-6);b.lineTo(xx+2.5,0);b.lineTo(xx+4,6);b.stroke()}}
  for(const yy of [-6,5]){b.fillStyle=metal?'#425b6b':stone?'#666a61':'#69492e';b.fillRect(-12,yy,24,2);b.fillStyle=p[2];b.fillRect(-12,yy,24,.55);for(const xx of [-10,10])dot(b,xx,yy+1,.65,p[0]);}
  for(const xx of [-16,13]){b.fillStyle=p[0];b.fillRect(xx,-11,3,22);b.fillStyle=p[2];b.fillRect(xx+.5,-10,.7,19);}
  b.fillStyle='#292b29';b.fillRect(7,-2,4,5);dot(b,9,0,1.5,metal?'#d3dce0':'#e8c060');b.restore();
+ if(front)return;
  b.fillStyle=(DT[s.dtype]||DT.front).c;b.globalAlpha=.85;dot(b,x+T*.5,y+T*.5,T*.045,b.fillStyle);b.globalAlpha=1}
 function shadowPass(b,L,only){const T=TS;const occ=i=>{if(L){return ter[i]===3}return isWall(i)||ter[i]===3};
  for(let k=0;k<N;k++){if(only&&!only.has(k))continue;const i=k+(L?N:0);if(occ(i)||ter[i]===2)continue;const x=X(k)*T,y=Y(k)*T;const up=Y(k)>0&&occ(i-W),lf=X(k)>0&&occ(i-1),rt=X(k)<W-1&&occ(i+1),ul=X(k)>0&&Y(k)>0&&occ(i-W-1);
@@ -3451,27 +3452,32 @@ function roofProfile(room){
  let p=roofProfiles.get(room);
  if(p)return p;
  // Each uninterrupted north-south run has its own center. Never bridge open air.
- const ridges=new Map();
- for(const i of room.tiles){
+ const sections=new Map();
+ // Group adjacent columns with identical endpoints into rectangular pitches.
+ for(const i of room.tiles.slice().sort((a,b)=>a-b)){
   if(Y(i)&&roomId[i-W]===room.id)continue;
   let last=i;
   while(Y(last)<H-1&&roomId[last+W]===room.id)last+=W;
-  const ridge=(Y(i)+Y(last)+1)/2;
-  for(let k=i;k<=last;k+=W)ridges.set(k,ridge);
+  const prior=X(i)&&sections.get(i-1);
+  const section=prior&&prior.top===Y(i)&&prior.bottom===Y(last)?prior:
+   {top:Y(i),bottom:Y(last),center:(Y(i)+Y(last)+1)/2,area:0,id:i};
+  section.area+=Y(last)-Y(i)+1;
+  for(let k=i;k<=last;k+=W)sections.set(k,section);
  }
- p={ridges,slate:hx(room.tiles[0],81)>.55};
+ p={sections,slate:hx(room.tiles[0],81)>.55};
  roofProfiles.set(room,p);return p;
 }
-function drawRoofTile(i,x,y,z,dark){
- const room=rooms[roomId[i]],p=roofProfile(room);
- const west=!x||roomId[i-1]!==room.id,east=x===W-1||roomId[i+1]!==room.id;
- const north=!y||roomId[i-W]!==room.id,south=y===H-1||roomId[i+W]!==room.id;
- // Half a wall from each room meets at the shared centerline.
- const left=x-(west ? .5:0),right=x+1+(east ? .5:0);
+function roofOrder(a,b){return a.area-b.area||a.id-b.id}
+function drawRoofTile(i,section,z,dark){
+ const x=X(i),y=Y(i),p=roofProfile(rooms[roomId[i]]);
+ const west=!x||p.sections.get(i-1)!==section,east=x===W-1||p.sections.get(i+1)!==section;
+ const north=y===section.top,south=y===section.bottom;
+ // Cover the outer wall. At a join the larger pitch laps over its neighbor.
+ const left=x-(west?1:0),right=x+1+(east?1:0);
  const a=Math.round(sx(left)),b=Math.round(sx(right));
- const first=y*4-(north?2:0),last=y*4+4+(south?2:0);
+ const first=y*4-(north?4:0),last=y*4+4+(south?2:0);
  const top=Math.round(sy(first/4)),end=Math.round(sy(last/4));
- const center=p.ridges.get(i),ridge=Math.round(sy(center)),width=b-a;
+ const center=section.center,ridge=Math.round(sy(center)),width=b-a;
  const hue=p.slate?'207,22%':'16,54%';
  const tone=v=>'hsl('+hue+','+v*(1-dark*.82)+'%)';
  cx.fillStyle=tone(19);cx.fillRect(a,top,width,end-top);
@@ -3506,12 +3512,11 @@ function drawRoofTile(i,x,y,z,dark){
  }
  const trim=Math.max(1,z*.075);
  cx.fillStyle=tone(19);
- // Flashing where two pitches meet along an internal edge.
- if(!west&&p.ridges.get(i-1)!==center){
-  cx.fillRect(a,top,trim*1.6,end-top);
-  cx.fillStyle=tone(65);cx.fillRect(a+trim,top,1,end-top);
-  cx.fillStyle=tone(19);
- }
+ // Cast a narrow shadow on the lower shingles.
+ cx.fillStyle='rgba(34,15,8,.38)';
+ if(west&&p.sections.has(i-1))cx.fillRect(a-2*trim,top,2*trim,end-top);
+ if(east&&p.sections.has(i+1))cx.fillRect(b,top,2*trim,end-top);
+ cx.fillStyle=tone(19);
  if(west)cx.fillRect(a,top,trim,end-top);
  if(east)cx.fillRect(b-trim,top,trim,end-top);
  if(north)cx.fillRect(a,top,width,trim);
@@ -3548,28 +3553,32 @@ function drawWindowPane(i,dark){
 }
 function drawArchitecture(dark,x0,x1,y0,y1,z){
  if(!roofView&&z<12)return;
- const windows=[],posts=[];
+ const windows=[],doors=[],layers=new Map();
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
   if(!inb(x,y))continue;
   const i=idx(x,y);
-  if(z>=12&&st[i]?.built&&st[i].t==='window')windows.push(i);
-  if(roofView===1&&z>=11&&st[i]?.built&&st[i].t==='wall'&&
-     ((y&&conn(i-W))||(y<H-1&&isWall(i+W)))&&
-     ((x&&conn(i-1))||(x<W-1&&conn(i+1)))&&
-     ((x&&y&&indoorT(i-W-1))||(x<W-1&&y&&indoorT(i-W+1))||
-      (x&&y<H-1&&indoorT(i+W-1))||(x<W-1&&y<H-1&&indoorT(i+W+1))))posts.push(i);
+  if(z>=12&&st[i]?.built){
+   const facade=roofView===1&&y>0&&indoorT(i-W)&&(y===H-1||!indoorT(i+W));
+   if(st[i].t==='window'&&(roofView!==1||facade))windows.push(i);
+   if(st[i].t==='door'&&facade)doors.push(i);
+  }
   if(!roofView||!indoorT(i))continue;
-  if(roofView===1)drawRoofTile(i,x,y,z,dark);
-  else{cx.fillStyle='rgba(120,170,255,.32)';cx.fillRect(sx(x),sy(y),z+.5,z+.5)}
+  if(roofView===1){
+   const section=roofProfile(rooms[roomId[i]]).sections.get(i);
+   if(!layers.has(section))layers.set(section,[]);
+   layers.get(section).push(i);
+  }else{cx.fillStyle='rgba(120,170,255,.32)';cx.fillRect(sx(x),sy(y),z+.5,z+.5)}
  }
- // The eaves meet at the post centers. Keep the whole cap visible.
- for(const i of posts){
-  cx.save();cx.translate(sx(X(i)+.5),sy(Y(i)+.5));cx.scale(z/TS,z/TS);
-  timberCap(cx,TS);
-  cx.fillStyle='rgba(17,22,42,'+dark+')';cx.fillRect(-TS*.45,-TS*.45,TS*.9,TS*.9+2);
+ for(const section of [...layers.keys()].sort(roofOrder)){
+  for(const i of layers.get(section))drawRoofTile(i,section,z,dark);
+ }
+ for(const i of doors){
+  cx.save();
+  const x=sx(X(i)),y=sy(Y(i));
+  tileDoor(cx,i,x,y,z,st[i],true);
+  cx.fillStyle='rgba(17,22,42,'+dark+')';cx.fillRect(x,y,z,z);
   cx.restore();
  }
- // Keep panes above both neighboring slopes regardless of scan direction.
  for(const i of windows)drawWindowPane(i,dark);
 }
 function roofAt(px,py){const x=Math.floor(wx(px)),y=Math.floor(wy(py));if(!inb(x,y))return false;const i=idx(x,y);return indoorT(i)||(st[i]&&st[i].built&&DEF[st[i].t].solid&&roomAdj(i))}
