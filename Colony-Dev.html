@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Colony-Dev · 71440e2</title>
+<title>Colony-Dev · fc12986</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#e4e4e4;font:13px/1.35 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -131,10 +131,10 @@ details summary{cursor:pointer;color:var(--brass2);font-family:var(--disp)}
 #vig{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(20,12,4,.25) 80%,rgba(10,6,2,.5) 100%)}
 </style>
 <style>button.x{position:relative;z-index:20;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}</style>
-<meta name='colony-revision' content='71440e262b85c977799bc4948183be9e8eba7ea6'></head><body>
+<meta name='colony-revision' content='fc129862a0e27d5f0d4846e05661adbb8e77a713'></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 
-<div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Mine</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show roofed areas">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0">⏸</button><button data-sp="1">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
+<div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Mine</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show rooftops">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0">⏸</button><button data-sp="1">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
 <div id="bar"><div class="row" id="tools"></div><div class="row" id="mrow"><span id="cats"></span><span class="vsep"></span><div id="top"><button data-tab="jobs">Work</button><button data-tab="sched">Schedule</button><button data-tab="work">Contracts</button><button data-tab="col">People</button><button data-tab="eco">Economy</button><button data-tab="res">Research</button><button data-tab="world">World</button><button data-tab="req">Requests</button><button data-tab="homes">Property</button><button data-tab="log">Log</button><button data-tab="help">Help</button><button data-tab="dev">Dev</button><button id="draftall">⚔️ Draft</button></div></div></div>
 <div id="tut" style="display:none;position:fixed;left:6px;bottom:calc(var(--bh,80px) + 10px);width:230px;z-index:9;box-shadow:0 4px 14px #0008;background:#1d2a3a;border:1px solid #4a7ab8;border-radius:6px;padding:6px 8px;font-size:12px"></div>
 <script>
@@ -3291,7 +3291,7 @@ function draw(){if(baseDirty)drawBase();const SK=shakeOff();cx.setTransform(dpr,
   if(!far)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=idx(x,y);if(lit[k])continue;cx.fillStyle=near.has(k)?'rgba(0,0,0,.25)':'rgba(0,0,0,.45)';const ax=Math.round(sx(x)),ay=Math.round(sy(y));cx.fillRect(ax,ay,Math.round(sx(x+1))-ax,Math.round(sy(y+1))-ay)}}
   {const h=hour();let dark=0,warm=0;if(h<5)dark=.66;else if(h<7)dark=.66*(7-h)/2;else if(h<18.5)dark=0;else if(h<21)dark=.66*(h-18.5)/2.5;else dark=.66;if(h>=5&&h<7.5)warm=1-Math.abs(h-6.2)/1.3;if(h>=17.5&&h<20.5)warm=1-Math.abs(h-19)/1.5;
    if(!VL&&warm>0){cx.fillStyle=`rgba(255,120,40,${0.13*Math.max(0,warm)})`;cx.fillRect(0,0,innerWidth,innerHeight)}
-   if(!VL)drawLightTiles(dark,x0,x1,y0,y1,z);else if(AMB.ff.length)AMB.ff.length=0}
+   if(!VL){drawLightTiles(dark,x0,x1,y0,y1,z);drawArchitecture(dark,x0,x1,y0,y1,z)}else if(AMB.ff.length)AMB.ff.length=0}
  drawEmissive(z);
  // home labels
  if(ov&&!VL&&z>=11)for(const h of homes){const t=h.name+' · '+modeName[h.mode]+(h.mode==='rent'||h.mode==='sale'?` ${h.price}c`:'');label(t,sx(h.lx)+cx.measureText(t).width/2+6,sy(h.ly)-z*.5,Math.max(9,z*.32),h.color+'dd','#111')}
@@ -3431,7 +3431,99 @@ function drawFace(c,px,hy,z,dir,f,blink,hair){const m=moodFace(c),talk=c.emo&&AN
   if(m==='cry'&&z>=12){const tp=(ANIM/1100+(c.id||0))%1;cx.fillStyle='rgba(120,190,255,.9)';cx.beginPath();cx.arc(ex,hy-z*.29+tp*z*.12,z*.018,0,7);cx.fill()}}
  cx.lineCap='butt'}
 // ================= LIGHT + GROUND =================
-let LMC=null,GLC=null,GRC=null,lmT=0,grT=0,lmKey='',grKey='',roofView=false,LMbox=null,GRbox=null;
+let LMC=null,GLC=null,GRC=null,lmT=0,grT=0,lmKey='',grKey='',roofView=0,LMbox=null,GRbox=null;
+// Room objects are replaced by recalcRooms, including after a breach.
+const roofProfiles=new WeakMap();
+function roofProfile(room){
+ let p=roofProfiles.get(room);
+ if(p)return p;
+ let north=H,south=0;
+ for(const i of room.tiles){north=Math.min(north,Y(i));south=Math.max(south,Y(i))}
+ p={ridge:(north+south+1)/2,slate:hx(room.tiles[0],81)>.55};
+ roofProfiles.set(room,p);return p;
+}
+function drawRoofTile(i,x,y,z,dark){
+ const room=rooms[roomId[i]],p=roofProfile(room);
+ const west=!x||roomId[i-1]!==room.id,east=x===W-1||roomId[i+1]!==room.id;
+ const north=!y||roomId[i-W]!==room.id,south=y===H-1||roomId[i+W]!==room.id;
+ const a=Math.round(sx(x-(west ? .18:0))),b=Math.round(sx(x+1+(east ? .18:0)));
+ const top=Math.round(sy(y-(north ? .18:0))),end=Math.round(sy(y+1+(south ? .18:0)));
+ const ridge=Math.round(sy(p.ridge)),width=b-a;
+ const hue=p.slate?'207,22%':'16,54%';
+ const tone=v=>'hsl('+hue+','+v*(1-dark*.82)+'%)';
+ cx.fillStyle=tone(19);cx.fillRect(a,top,width,end-top);
+ if(z>=11){
+  for(let k=0;k<4;k++){
+   const t=k?Math.round(sy(y+k/4)):top,u=k===3?end:Math.round(sy(y+(k+1)/4));
+   const sun=t<ridge,light=(sun?45:27)+8*(1-Math.min(1,Math.abs(t-ridge)/(2*z)));
+   for(let j=0;j<3;j++){
+    const left=j?Math.round(sx(x+(j-(k%2)*.5)/2)):a;
+    const right=j===2?b:Math.round(sx(x+(j+1-(k%2)*.5)/2));
+    if(right<=left)continue;
+    cx.fillStyle=tone(light+hx(i,k*3+j)*10);
+    cx.fillRect(left,t,right-left-1,u-t-1);
+   }
+   cx.fillStyle=tone(light+18);cx.fillRect(a,sun?t:u-2,width,1);
+  }
+ }else{cx.fillStyle=tone(y+.5<p.ridge?55:36);cx.fillRect(a,top,width,end-top)}
+ if(z>=16){
+  const wash=cx.createLinearGradient(0,top,0,end);
+  wash.addColorStop(0,north?'#220e0444':'#220e0400');
+  wash.addColorStop(.5,'#220e0400');
+  wash.addColorStop(1,south?'#220e0477':'#220e0400');
+  cx.fillStyle=wash;cx.fillRect(a,top,width,end-top);
+ }
+ if(top<=ridge&&ridge<end){
+  // The next row also owns the ridge when it falls on a tile boundary.
+  const offset=ridge===top?0:z*.08;
+  cx.fillStyle=tone(16);cx.fillRect(a,ridge-offset,width,z*.22);
+  cx.fillStyle=tone(63);cx.fillRect(a,ridge-offset,width-1,z*.14);
+  cx.fillStyle=tone(77);cx.fillRect(a,ridge-offset,width,1);
+ }
+ const trim=Math.max(1,z*.075);
+ cx.fillStyle=tone(19);
+ if(west)cx.fillRect(a,top,trim,end-top);
+ if(east)cx.fillRect(b-trim,top,trim,end-top);
+ if(north)cx.fillRect(a,top,width,trim);
+ if(south)cx.fillRect(a,end-trim,width,trim*1.6);
+ cx.fillStyle=tone(69);
+ if(west)cx.fillRect(a+trim,top,1,end-top);
+ if(east)cx.fillRect(b-trim-1,top,1,end-top);
+}
+function drawWindowPane(i,z,dark){
+ cx.save();cx.translate(sx(X(i)+.5),sy(Y(i)+.5));
+ if(Y(i)>0&&conn(i-W)&&Y(i)<H-1&&conn(i+W))cx.rotate(Math.PI/2);
+ cx.scale(z,z);
+ const rect=(color,x,y,w,h)=>{cx.fillStyle=color;cx.fillRect(x,y,w,h)};
+ rect('#342115',-.5,-.5,1,1);
+ rect('#966238',-.48,-.46,.96,.86);
+ rect('#f5c384',-.48,-.46,.96,.055);
+ rect('#392c22',-.42,-.36,.84,.72);
+ const glass=cx.createLinearGradient(0,-.32,0,.32);
+ glass.addColorStop(0,'#428299');glass.addColorStop(1,'#d7f6f2');
+ rect(glass,-.38,-.32,.76,.64);
+ if(dark>0){
+  cx.globalAlpha=Math.min(1,dark*2.3);
+  rect('#ffbc56',-.38,-.32,.76,.64);
+  rect('#ffe7a0',-.38,.06,.76,.26);
+  cx.globalAlpha=1;
+ }
+ cx.fillStyle='#ffffff70';cx.beginPath();cx.moveTo(-.36,.12);cx.lineTo(-.15,-.31);cx.lineTo(-.03,-.31);cx.lineTo(-.34,.31);cx.fill();
+ rect('#513626',-.035,-.34,.07,.68);rect('#513626',-.4,-.035,.8,.07);
+ rect('#e2ac67',-.49,.37,.98,.07);
+ cx.restore();
+}
+function drawArchitecture(dark,x0,x1,y0,y1,z){
+ if(!roofView&&z<12)return;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+  if(!inb(x,y))continue;
+  const i=idx(x,y);
+  if(z>=12&&st[i]?.built&&st[i].t==='window')drawWindowPane(i,z,dark);
+  if(!roofView||!indoorT(i))continue;
+  if(roofView===1)drawRoofTile(i,x,y,z,dark);
+  else{cx.fillStyle='rgba(120,170,255,.32)';cx.fillRect(sx(x),sy(y),z+.5,z+.5)}
+ }
+}
 function roofAt(px,py){const x=Math.floor(wx(px)),y=Math.floor(wy(py));if(!inb(x,y))return false;const i=idx(x,y);return indoorT(i)||(st[i]&&st[i].built&&DEF[st[i].t].solid&&roomAdj(i))}
 function roomAdj(i){const x=X(i),y=Y(i);for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){if(inb(x+a,y+b)&&indoorT(idx(x+a,y+b)))return true}return false}
 function blocksLight(i){const s0=st[i];if(ter[i]===3)return true;return !!(s0&&s0.built&&(DEF[s0.t].solid||s0.t==='door'))}
@@ -3457,7 +3549,7 @@ let lmUse=true;function drawLightTiles(dark,x0,x1,y0,y1,z){const now=performance
  cx.imageSmoothingEnabled=true;cx.drawImage(LMC,sx(X0),sy(Y0),w*z,h*z);cx.globalCompositeOperation='lighter';cx.globalAlpha=0.92+0.08*Math.sin(ANIM/110);cx.drawImage(GLC,sx(X0),sy(Y0),w*z,h*z);cx.globalAlpha=1;
  if(AMB.ff.length&&dark>0.2){for(const b of AMB.ff){const gl=Math.max(0,Math.sin(b.s*2.1))**3;if(gl<0.05)continue;const px=sx(b.x),py=sy(b.y),r=z*0.25;const gr=cx.createRadialGradient(px,py,0,px,py,r);gr.addColorStop(0,`rgba(220,255,120,${0.9*gl})`);gr.addColorStop(1,'rgba(220,255,120,0)');cx.fillStyle=gr;cx.fillRect(px-r,py-r,r*2,r*2)}}
  cx.globalCompositeOperation='source-over';
- if(roofView){cx.fillStyle='rgba(120,170,255,.22)';for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){if(inb(x,y)&&indoorT(idx(x,y)))cx.fillRect(sx(x),sy(y),z+0.5,z+0.5)}}}
+}
 function buildGround(x0,y0,x1,y1){const X0=Math.max(0,x0-1),Y0=Math.max(0,y0-1),X1=Math.min(W-1,x1+1),Y1=Math.min(H-1,y1+1),w=X1-X0+1,h=Y1-Y0+1;
  if(!GRC)GRC=document.createElement('canvas');if(GRC.width!==w||GRC.height!==h){GRC.width=w;GRC.height=h}const g=GRC.getContext('2d');if(!g||!g.createImageData)return;const A=g.createImageData(w,h);
  const sg=B_().snowless?0:(eco.snowG||0),wg=eco.wetG||0;
@@ -3712,7 +3804,7 @@ let tab=null;
 const topClick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sp!=null)setSpeed(+b.dataset.sp);if(b.dataset.tab){tab=tab===b.dataset.tab?null:b.dataset.tab;renderPanel()}
  if(b.id==='draftall'){const any=cols.some(c=>c.alive&&c.drafted);for(const c of cols)if(c.alive&&!c.kid)setDraft(c,!any);b.classList.toggle('on',!any);log(any?'Colonists undrafted.':'⚔️ All adults drafted. Tap the ground to move them, tap an enemy to attack.');renderInfo()}
  if(b.id==='ov'){ov=!ov;b.classList.toggle('on',ov)}if(b.id==='hd'){eco.hires=eco.hires===false;b.classList.toggle('on',eco.hires!==false)}
- if(b.id==='lay'){VL=VL?0:1;b.textContent=VL?'⬆️ Surface':'⬇️ Mine';b.classList.toggle('on',!!VL);if(VL&&!anyOf(i=>i<N&&st[i]&&st[i].t==='shaft'))log('⛏️ No mine shaft yet. Build one on the surface (Build → Mine shaft).');renderBar();sel=null;renderInfo()}if(b.id==='zi')cam.z=clamp(cam.z*1.25,3,80);if(b.id==='zo')cam.z=clamp(cam.z/1.25,3,80);if(b.id==='aub'){auInit();auPanel()}if(b.id==='roofb'){roofView=!roofView;b.classList.toggle('on',roofView)}};$('top').addEventListener('click',topClick);$('stat').addEventListener('click',topClick);$('stat').addEventListener('pointerdown',e=>e.stopPropagation());
+ if(b.id==='lay'){VL=VL?0:1;b.textContent=VL?'⬆️ Surface':'⬇️ Mine';b.classList.toggle('on',!!VL);if(VL&&!anyOf(i=>i<N&&st[i]&&st[i].t==='shaft'))log('⛏️ No mine shaft yet. Build one on the surface (Build → Mine shaft).');renderBar();sel=null;renderInfo()}if(b.id==='zi')cam.z=clamp(cam.z*1.25,3,80);if(b.id==='zo')cam.z=clamp(cam.z/1.25,3,80);if(b.id==='aub'){auInit();auPanel()}if(b.id==='roofb'){roofView=(roofView+1)%3;b.classList.toggle('on',!!roofView);b.textContent=['Roof','Map','Open'][roofView];b.title=['Show rooftops','Show roof coverage','Show interiors'][roofView]}};$('top').addEventListener('click',topClick);$('stat').addEventListener('click',topClick);$('stat').addEventListener('pointerdown',e=>e.stopPropagation());
 const bar=(v,c)=>`<div class="bw"><div style="width:${clamp(v,0,100)}%;background:${c}"></div></div>`;
 const PC=['#555','#ff6b6b','#ffd166','#9ad17b','#7fb2e5'];
 const invTxt=o=>Object.entries(o||{}).filter(e=>e[1]>0).map(([k,v])=>`${IT[k]?ic(k):''}${v}`).join(' ')||'empty';
