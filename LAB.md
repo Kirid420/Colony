@@ -109,3 +109,13 @@ Run `python housing_week.py --climate desert 2 9` and `python housing_week.py --
 Compare [housing decisions](housing-choice.csv) with the rows marked frontage in [the previous runs](frontage-week.csv). Use `python housing_week.py --climate desert 2 9` and repeat with the standard, desert and mountain defaults. Each row records a dawn snapshot. A blank decision means the manager did not reach a wing comparison at dawn. When a wing is possible, housingChoice reports demand after pending beds, available resources after reserves, useful bed counts, project costs and the decision. A room with zero usable beds cannot compete. Work is construction effort, not elapsed time.
 
 The first trial always preferred a funded three-bed room over a wing at four missing beds when food covered three days. On desert 2 it left one citizen unhoused on day 8, with 32–33 wood available on days 5–7 against a 34 wood minimum. Replaying with a wing at four missing beds housed everyone by day 7. The final evidence uses the revised desert pair. Earlier runs without an eligible wing never reached the changed condition.
+
+## Isolating the desert 9 zoning conflict
+
+Run `python zoning_trial.py > zoning-trial.csv` on the development branch from the repository root. [Daily readings](zoning-trial.csv) cover three fresh seven-day runs at the same landing site. The script instruments the HTML in memory and checks the first shelter origin. If an assertion about a source marker fails after an engine change, review the intervention before comparing results.
+
+- **baseline** retains normal decisions and records both farm planners.
+- **farms_only** ranks the first barracks' 20 potential wing tiles and future doorstep last for new crops. It also excludes this parent from wing selection, preserving the baseline's unavailable wing while changing farm positions.
+- **farms_and_wing** uses the same crop preference and lets the manager build the wing.
+
+Both experimental runs retain the farm target and fallback to the original tiles if needed. The script counts cumulative crop units from Farm jobs and cumulative goods delivered across the colony. Delivery volume and loads reflect demand as well as transport. Neither measures walking distance. Food-days also reflect purchases, consumption, spoilage and sales. See [interpretation](CLIMATE.md#desert-9-zoning-trial).

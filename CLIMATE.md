@@ -82,3 +82,19 @@ Compare the [new decisions](housing-choice.csv) with [9bc9dcc](frontage-week.csv
 | Desert 9 | 18 → 18 | 7 → 8 | 5.20 → 4.60 | 957 → 1125 |
 
 Desert 9 housed more people early but finished later. On day 4 the original wing space was obstructed. Test whether placing storage elsewhere preserves expansion choices without lengthening supply trips. The paired cases were selected for relevant decisions and cannot establish a general survival benefit.
+
+## Desert 9 zoning trial
+
+The founding manager assigned vegetable plots on day 3 at tiles 3160, 3159 and 3161. Tile 3160 is directly outside the first door. The others occupy the proposed wing's bed positions. The day 4 audit reports only the first conflicting tile in its scan. The trace confirms farming caused this conflict. It does not establish that zoning blocked travel.
+
+[Three replays](zoning-trial.csv) with the [test harness](LAB.md#isolating-the-desert-9-zoning-conflict) reproduced the original housing, population, wing orders, food and cash history in the baseline. All ten survived each run. Farm areas reached 40 tiles by day 3 in every run. Totals below are through dawn on day 8.
+
+| Desert 9 policy | First fully housed | Crops harvested | Goods delivered | Food days | Cash |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current game | Day 8 | 263 | 1618 | 4.60 | 1125 |
+| Move crops, keep first wing unavailable | Day 7 | 262 | 1541 | 6.17 | 945 |
+| Move crops, allow first wing | Day 8 | 256 | 1553 | 3.95 | 1527 |
+
+With the first lot clear, the manager ordered a two-bed wing on day 4. Two people lacked housing on days 5–7. With the same farm preference and the wing disabled, one person lacked housing on days 5–6 and everyone was housed on day 7. The wing run finished with the most cash and least food.
+
+Keep the current rules pending a broader comparison. A clear frontage enables expansion but did not accelerate housing here. Next test a preference for keeping just the entrance clear, independently of the remaining wing tiles. Compare travel time, goods delivered, crop output and nights slept outdoors across several climates before reserving land.
