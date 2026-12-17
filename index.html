@@ -805,7 +805,7 @@ function tryJobCore(c,type,a,emergencyPatient=null){const S=stock();let r;
  case 'Build':{const p=j=>{const s=st[j];return s&&!s.built&&constructionReady(j)&&occupiedFoot(j).every(k=>!clearKind(k))&&!isRes('b'+j,c)&&(s.paid||canAfford(structureCost(s),S))};if(anyOf(p,tilesOf('st'))){const essential=j=>p(j)&&['door','bed','campfire','stove','hearth'].includes(st[j].t);r=anyOf(essential,tilesOf('st'))?seekAdj(c,essential):null;if(!r)r=seekAdj(c,p);if(r){reserve(c,'b'+r.tgt);startJob(c,{type,tgt:r.tgt},r.path);return true}}{const cl=k=>(st[k]||floors[k])&&bpAt(k)&&!!clearKind(k)&&!isRes(clearRes(k,clearKind(k)),c);if(anyOf(cl,tilesOf('st'))||anyOf(cl,tilesOf('fl'))){r=seekAdj(c,cl);if(r){reserve(c,clearRes(r.tgt,clearKind(r.tgt)));startJob(c,{type,tgt:r.tgt,clear:true,w:0},r.path);return true}}}const fp=i=>{const f=floors[i];return f&&!f.built&&!clearKind(i)&&!isRes('fl'+i,c)&&(f.paid||canAfford(structureCost(f),S))};if(!anyOf(fp,tilesOf('fl')))return false;r=seekAdj(c,fp);if(!r)return capacityFail(a,"noRoute");reserve(c,'fl'+r.tgt);startJob(c,{type,tgt:r.tgt,floor:true},r.path);return true}
  case 'Chop':{const auto=eco.autoGather&&(stockAll.wood||0)<Math.max(eco.keep.wood+30,fuelWoodReserve(S)+30),sc=auto?stockCenter():0,scx=X(sc),scy=Y(sc);const p=j=>obj[j]&&(des[j]==='cut'?['plant','bush'].includes(clearKind(j))&&!isRes('f'+j,c):!isRes('c'+j,c))&&((des[j]==='cut'&&obj[j].t!=='tree')||(isStump(obj[j])&&des[j]==='chop')||(obj[j].t==='tree'&&(des[j]==='chop'||(auto&&Math.abs(X(j)-scx)<((S.wood||0)<12?W:32)&&Math.abs(Y(j)-scy)<((S.wood||0)<12?H:32)&&!plotAt(j)))));if(!anyOf(p,auto?null:tilesOf('des')))return capacityFail(a,"noEligibleTarget");r=seekAdj(c,p);if(!r)return capacityFail(a,"noRoute");{const cut=des[r.tgt]==='cut';reserve(c,(cut?'f':'c')+r.tgt);startJob(c,{type,tgt:r.tgt,w:0,cut},r.path)}return true}
  case 'Mine':{{const pd=j=>des[j]==='dig'&&!isRes('m'+j,c);if(anyOf(pd,tilesOf('des'))){const r0=seekOn(c,pd,300);if(r0){reserve(c,'m'+r0.tgt);startJob(c,{type,tgt:r0.tgt,w:0,dig:true},r0.path);return true}}}
- const auto=eco.autoGather&&(stockAll.stone||0)<eco.keep.stone+20,sc=stockCenter(),scx=X(sc),scy=Y(sc);const autoO=eco.autoGather&&techDone('smelting')&&(stockAll.ore||0)<eco.keep.ore+10;const p=j=>(des[j]==='cut'&&ter[j]!==3)?['stones','crystal'].includes(clearKind(j))&&!isRes('f'+j,c):ter[j]===3&&!isRes('m'+j,c)&&(des[j]==='mine'||(autoO&&j<N&&ore[j]&&Math.abs(X(j)-scx)<30&&Math.abs(Y(j)-scy)<30)||(auto&&j<N&&Math.abs(X(j)-scx)<22&&Math.abs(Y(j)-scy)<22));if(!anyOf(p,auto||autoO?null:tilesOf('des')))return capacityFail(a,"noEligibleTarget");r=seekAdj(c,p);if(!r)return capacityFail(a,"noRoute");{const cut=ter[r.tgt]!==3;reserve(c,(cut?'f':'m')+r.tgt);startJob(c,{type,tgt:r.tgt,w:0,cut},r.path)}return true}
+ const auto=eco.autoGather&&(stockAll.stone||0)<eco.keep.stone+20,sc=stockCenter(),scx=X(sc),scy=Y(sc);const autoO=eco.autoGather&&techDone('smelting')&&(stockAll.ore||0)<eco.keep.ore+10;const p=j=>(des[j]==='cut'&&ter[j]!==3)?['stones','crystal'].includes(clearKind(j))&&!isRes('f'+j,c):ter[j]===3&&!isRes('m'+j,c)&&(des[j]==='mine'||(autoO&&j<N&&visibleOre(j)&&Math.abs(X(j)-scx)<30&&Math.abs(Y(j)-scy)<30)||(auto&&j<N&&Math.abs(X(j)-scx)<22&&Math.abs(Y(j)-scy)<22));if(!anyOf(p,auto||autoO?null:tilesOf('des')))return capacityFail(a,"noEligibleTarget");r=seekAdj(c,p);if(!r)return capacityFail(a,"noRoute");{const cut=ter[r.tgt]!==3;reserve(c,(cut?'f':'m')+r.tgt);startJob(c,{type,tgt:r.tgt,w:0,cut},r.path)}return true}
  case 'Forage':{if(eco.autoGather&&!c.z&&seasonIdx()!==3&&(S.fish||0)<8){const shore=i=>i<N&&!solid(i)&&!st[i]&&nb4(i).some(j=>j<N&&ter[j]===2)&&!isRes('fish'+i,c)&&Math.abs(X(i)-c.x)<18&&Math.abs(Y(i)-c.y)<18;if(anyOf(shore)){r=seekOn(c,shore);if(r){reserve(c,'fish'+r.tgt);startJob(c,{type,tgt:r.tgt,w:0,fish:true},r.path);return true}}}const auto=eco.autoGather&&((stockAll.berries||0)+(stockAll.veg||0)+(S.meal||0)*3<Math.max(eco.keep.berries+30,cols.filter(c=>c.alive).length*8)||(ingredientDemand(S).shortfall>0&&hasSpace("berries"))),sc=auto?stockCenter():0,scx=X(sc),scy=Y(sc);const p=j=>obj[j]&&(obj[j].t==='bush'||obj[j].t==='shroom'||(obj[j].t==='crystal'&&obj[j].ber>=1&&des[j]==='forage'))&&(obj[j].ber>=3||obj[j].t==='crystal')&&!isRes('f'+j,c)&&(des[j]==='forage'||(auto&&j<N&&Math.abs(X(j)-scx)<24&&Math.abs(Y(j)-scy)<24));if(!anyOf(p,auto?null:tilesOf('des')))return capacityFail(a,"noEligibleTarget");r=seekAdj(c,p);if(!r)return capacityFail(a,"noRoute");reserve(c,'f'+r.tgt);startJob(c,{type,tgt:r.tgt,w:0},r.path);return true}
  case 'Warden':{const pb=i=>st[i]&&st[i].built&&st[i].t==='pbed'&&st[i].pocc==null&&!isRes('pb'+i,c);const dr=animals.filter(a=>a.alive&&a.t==='raider'&&a.downed&&a.capture&&!(a.z||0)&&!isRes('cap'+a.id,c));
   if(dr.length&&!c.z&&anyOf(pb)){dr.sort((a,b)=>Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));const a=dr[0];r=seekOn(c,i=>i<N&&(X(i)+.5-a.x)**2+(Y(i)+.5-a.y)**2<=2.3,400);if(r){reserve(c,'cap'+a.id);startJob(c,{type,k:'cap',a:a.id,stage:0},r.path);return true}}
@@ -2327,7 +2327,7 @@ function scoutSites(cfg){const snap=serialize();const out=[];const base0=cfg.see
   out.push({seed,img:minimap(),traits:siteTraits(),river:world.river});world=w0}
  deserialize(snap);scout={cfg,sites:out}}
 function minimap(){try{const c=document.createElement('canvas');const k=Math.max(2,Math.floor(216/W));c.width=W*k;c.height=H*k;const g=c.getContext('2d');
- for(let i=0;i<N;i++){const t=ter[i],o=obj[i];g.fillStyle=t===2?'#2d5a8a':t===3?(ore[i]?'#8a6a50':'#77736e'):o&&o.t==='tree'?'#2f5e2a':o&&o.t==='bush'?'#4f8a3a':`hsl(${B_().grass[0]},${B_().grass[1]}%,${B_().grass[2]+8}%)`;g.fillRect(X(i)*k,Y(i)*k,k,k)}
+ for(let i=0;i<N;i++){const t=ter[i],o=obj[i];g.fillStyle=t===2?'#2d5a8a':t===3?(visibleOre(i)?'#8a6a50':'#77736e'):o&&o.t==='tree'?'#2f5e2a':o&&o.t==='bush'?'#4f8a3a':`hsl(${B_().grass[0]},${B_().grass[1]}%,${B_().grass[2]+8}%)`;g.fillRect(X(i)*k,Y(i)*k,k,k)}
  g.strokeStyle='#ffd166';g.lineWidth=2;g.strokeRect((W/2-4)*k,(H/2-3)*k,8*k,6*k);return c.toDataURL()}catch(e){return ''}}
 function siteTraits(){let tr=0,rk=0,wa=0,oreU=0,gems=0,cave=0;for(let i=0;i<N;i++){if(obj[i]&&obj[i].t==='tree')tr++;if(ter[i]===3)rk++;if(ter[i]===2)wa++;const u=i+N;if(ore[u]===1)oreU++;if(ore[u]===2)gems++;if(ter[u]===1)cave++}
  const p=v=>v/N*100,L=[];if(p(tr)>18)L.push('🌲 dense forest');else if(p(tr)<5)L.push('few trees');if(p(rk)>14)L.push('⛰️ mountainous');if(world.river)L.push('🏞️ river');if(p(wa)>5)L.push('💧 lots of water');
@@ -2713,15 +2713,15 @@ function tileRock(b,i,x,y,T,under,overlay=false){const R_=(dx,dy)=>{const t=tAt(
  }
  if(!overlay&&!under&&rockT[i]!==6){b.save();rockShape(b,x,y,T,topH,!n&&!w?T*.30:0,!n&&!e?T*.30:0,!s&&!e?T*.12:0,!s&&!w?T*.12:0);b.clip();const rt=rockT[i];
  // Moss gathers on exposed, vegetated edges rather than covering mineral interiors.
- if(!ore[i]&&rt!==4&&rt!==5){for(const [dx,dy,edge] of [[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]]){if(tAt(i,dx,dy)!==0)continue;for(let k=0;k<7;k++){const q=hx(i,190+edge*13+k);if(q<.42)continue;const along=(k+.5)/7*T, inset=T*(.035+q*.07);const px=edge===1?x+T-inset:edge===3?x+inset:x+along,py=edge===0?y+inset:edge===2?y+topH-inset:y+along;b.fillStyle='rgba(65,108,48,.38)';b.beginPath();b.ellipse(px,py,T*.075,T*.035,0,0,7);b.fill();b.fillStyle='rgba(139,169,77,.38)';b.beginPath();b.ellipse(px-T*.015,py-T*.015,T*.045,T*.022,0,0,7);b.fill()}}}b.restore()}
+ if(!visibleOre(i)&&rt!==4&&rt!==5){for(const [dx,dy,edge] of [[0,-1,0],[1,0,1],[0,1,2],[-1,0,3]]){if(tAt(i,dx,dy)!==0)continue;for(let k=0;k<7;k++){const q=hx(i,190+edge*13+k);if(q<.42)continue;const along=(k+.5)/7*T, inset=T*(.035+q*.07);const px=edge===1?x+T-inset:edge===3?x+inset:x+along,py=edge===0?y+inset:edge===2?y+topH-inset:y+along;b.fillStyle='rgba(65,108,48,.38)';b.beginPath();b.ellipse(px,py,T*.075,T*.035,0,0,7);b.fill();b.fillStyle='rgba(139,169,77,.38)';b.beginPath();b.ellipse(px-T*.015,py-T*.015,T*.045,T*.022,0,0,7);b.fill()}}}b.restore()}
 
- const og=ore[i];if(og){const H_=Math.max(6,topH-4);const blob=(cxx,cyy,r,seed,fill,rim,hl)=>{b.beginPath();const n=7;for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,rr=r*(0.65+hx(i,seed+k)*0.55);const px_=cxx+Math.cos(a)*rr,py_=cyy+Math.sin(a)*rr*0.8;k?b.lineTo(px_,py_):b.moveTo(px_,py_)}b.closePath();b.fillStyle=rim;b.save();b.translate(0.8,1);b.fill();b.restore();b.fillStyle=fill;b.fill();b.strokeStyle='rgba(20,12,6,.55)';b.lineWidth=Math.max(0.8,T*0.025);b.stroke();if(hl){b.fillStyle=hl;b.beginPath();b.ellipse(cxx-r*0.3,cyy-r*0.3,r*0.32,r*0.2,-0.5,0,7);b.fill()}};
+ const og=visibleOre(i);if(og){const H_=Math.max(6,topH-4);const blob=(cxx,cyy,r,seed,fill,rim,hl)=>{b.beginPath();const n=7;for(let k=0;k<=n;k++){const a=k/n*Math.PI*2,rr=r*(0.65+hx(i,seed+k)*0.55);const px_=cxx+Math.cos(a)*rr,py_=cyy+Math.sin(a)*rr*0.8;k?b.lineTo(px_,py_):b.moveTo(px_,py_)}b.closePath();b.fillStyle=rim;b.save();b.translate(0.8,1);b.fill();b.restore();b.fillStyle=fill;b.fill();b.strokeStyle='rgba(20,12,6,.55)';b.lineWidth=Math.max(0.8,T*0.025);b.stroke();if(hl){b.fillStyle=hl;b.beginPath();b.ellipse(cxx-r*0.3,cyy-r*0.3,r*0.32,r*0.2,-0.5,0,7);b.fill()}};
   const P=(k)=>[x+T*0.15+hx(i,k+60)*T*0.7,y+T*0.12+hx(i,k+65)*H_*0.78];
   if(og===1){for(let k=0;k<4;k++){const [ox,oy]=P(k);blob(ox,oy,T*(0.08+hx(i,k+70)*0.07),k*9,'#b5602c','rgba(60,25,10,.6)','rgba(240,170,110,.55)')}}
   else if(og===3){for(let k=0;k<4;k++){const [ox,oy]=P(k);blob(ox,oy,T*(0.07+hx(i,k+70)*0.06),k*11,'#222126','rgba(0,0,0,.6)','rgba(200,210,230,.55)')}}
   else if(og===4){for(let k=0;k<6;k++){const [ox,oy]=P(k);blob(ox,oy,T*(0.04+hx(i,k+70)*0.05),k*7,'#e2b23a','rgba(90,60,10,.6)','rgba(255,245,190,.9)')}}
   else if(og===2){for(let k=0;k<3;k++){const [ox,oy]=P(k);const h=T*(0.14+hx(i,k+70)*0.1),w2=T*0.06,a=(hx(i,k+75)-0.5)*0.8;b.save();b.translate(ox,oy);b.rotate(a);b.beginPath();b.moveTo(0,-h);b.lineTo(w2,-h*0.7);b.lineTo(w2,h*0.2);b.lineTo(-w2,h*0.2);b.lineTo(-w2,-h*0.7);b.closePath();b.fillStyle='#3fa8b0';b.fill();b.strokeStyle='rgba(10,30,35,.8)';b.lineWidth=Math.max(0.8,T*0.025);b.stroke();b.fillStyle='rgba(210,250,255,.75)';b.beginPath();b.moveTo(0,-h);b.lineTo(-w2,-h*0.7);b.lineTo(-w2*0.2,h*0.1);b.lineTo(0,-h*0.6);b.fill();b.restore()}}
-  else if(og===5){const [ox,oy]=P(0);b.fillStyle='rgba(210,195,160,.55)';b.beginPath();b.arc(ox,oy,T*0.17,0,7);b.fill();b.strokeStyle='rgba(60,45,25,.75)';b.lineWidth=Math.max(0.8,T*0.03);b.beginPath();for(let a=0;a<12;a+=0.2){const r=T*0.16*Math.exp(-a*0.16);const px_=ox+Math.cos(a)*r,py_=oy+Math.sin(a)*r;a?b.lineTo(px_,py_):b.moveTo(px_,py_)}b.stroke()}}
+ }
  b.restore()}
 const conn=i=>{const s=st[i];return !!(s&&s.built&&(DEF[s.t].solid||s.t==='door'))};
 function timberCap(b,T){
@@ -2837,7 +2837,7 @@ function waterPass(b,L,only,mode,RT){RT=RT||TS;const LV=mode==='lava';const T=TS
      if(v<0.6){const f=Math.exp(-Math.pow((v-.53)/.028,2))*(.12+.45*Math.pow(vn(gx/7,gy/7),2));r+=(FO[0]-r)*f;gg+=(FO[1]-gg)*f;bb+=(FO[2]-bb)*f}else if(v<0.66){const f=.12*(.66-v)/.06;r+=(SH[0]+30-r)*f;gg+=(SH[1]+30-gg)*f;bb+=(SH[2]+20-bb)*f}}
     D[o]=r;D[o+1]=gg;D[o+2]=bb;D[o+3]=a*255}}
   if(any){g.putImageData(im,0,0);b.drawImage(wScr,x*T,y*T,T,T)}}}
-function tKey(i){const s=st[i%N],L=i>=N;let k=ter[i]*4+(indoorT(i)?1:0)+ore[i]*40;
+function tKey(i){const s=st[i%N],L=i>=N;let k=ter[i]*4+(indoorT(i)?1:0)+visibleOre(i)*40;
  k+=(rockT[i]||0)*100000+(soil[i]||0)*1000000;
  if(!L&&obj[i]?.t==='tree')k+=100000000;if(!L&&bare[i])k+=(bare[i]>>5)*200000000;
  if(!L&&s&&s.built){if(DEF[s.t].solid)k+=1000+['swall','wall','bwall','window','mwall','steelwall','glasswall'].indexOf(s.t)*1000;else if(s.t==='door')k+=3000+(['wood','blocks','iron'].indexOf(s.material||'wood')+1)*10000+['front','back','interior','unit'].indexOf(s.dtype)*100}else if(L&&s&&s.built&&s.t==='shaft')k+=5000;return k}
@@ -3042,7 +3042,17 @@ function icoU(t){if(ICU[t]!=null)return ICU[t];let u='';try{const s=icoC(t),c2=d
 const ic=(t,s)=>{if(!IT[t])return '';const u=icoU(t);return u?`<img class="ic" src="${u}" title="${IT[t].n}"${s?` style="width:${s}px;height:${s}px"`:''}>`:IT[t].e};
 // Goods on the ground: one, two or three heaps depending on how full the stack is.
 const HEAPS=[[[.5,.52,.74]],[[.34,.4,.6],[.63,.62,.64]],[[.5,.3,.58],[.3,.58,.6],[.7,.64,.62]]];
-function drawPile(t,q,px,py,z,stump){const lim=stackLimit(t),f=q/lim,L=stump?[[.32,.3,.56]]:HEAPS[lim<=1||q<=1||f<.3?0:f<.7?1:2];for(const [x,y,s] of L){cx.fillStyle='rgba(12,9,4,.30)';cx.beginPath();cx.ellipse(px+z*(x+.02),py+z*(y+s*.36),z*s*.46,z*s*.17,0,0,7);cx.fill()}for(const [x,y,s] of L)drawIcon(t,px+x*z,py+y*z,s*z)}
+function drawPile(t,q,px,py,z,stump){
+ if(t==='fossil'){
+  const im=artImg(t,0,.52,false);
+  if(im){
+   const scale=z*(stump?.36:.52)/Math.max(im.width,im.height);
+   const w=im.width*scale,h=im.height*scale;
+   cx.drawImage(im,px+z*(stump?.32:.5)-w/2,py+z*(stump?.3:.54)-h/2,w,h);
+   return;
+  }
+ }
+ const lim=stackLimit(t),f=q/lim,L=stump?[[.32,.3,.56]]:HEAPS[lim<=1||q<=1||f<.3?0:f<.7?1:2];for(const [x,y,s] of L){cx.fillStyle='rgba(12,9,4,.30)';cx.beginPath();cx.ellipse(px+z*(x+.02),py+z*(y+s*.36),z*s*.46,z*s*.17,0,0,7);cx.fill()}for(const [x,y,s] of L)drawIcon(t,px+x*z,py+y*z,s*z)}
 function drawIcon(t,x,y,s){const c=icoC(t);if(!c||!c.width){emoji((IT[t]||{}).e||'?',x,y,s);return}const ism=cx.imageSmoothingEnabled;cx.imageSmoothingEnabled=!!c._paint;cx.drawImage(c,x-s/2,y-s/2,s,s);cx.imageSmoothingEnabled=ism}
 
 const TREE_CACHE={};
@@ -3240,7 +3250,7 @@ function treeImg(kind,v,si){if(!TIMG[kind])return null;const Bv=B_(),snowy=si===
  c._snow=mode==='s'||k==='pine_w'||k.startsWith('bare_');TIMGC.set(key,c);return c}
 // Stable tree dimensions shared by canopy rendering and projected shadows.
 function treeDimensions(sp,i,x,y,kind){const base=sp._th?(0.9+((x*7+y*13)%5)*0.05):kind==='pine'?1.3:(kind==='birch'?1.1:1.28)*(0.9+((x*7+y*13)%5)*0.05);const scale=.94+h2(i*173+29)*.14,wide=.95+h2(i*179+31)*.10;return [(sp._tw||2)*base*scale*wide,(sp._th||2.5)*base*scale]}
-const PSPR={fern:['fern',0],tallgrass:[o=>(o.v||0)<0.35?'tallgrass_s':'tallgrass',0],reeds:['reeds',0],flowers:[o=>{const si=seasonIdx(),Bv=B_();return si===2&&!Bv.snowless?'leaves':si===3&&!Bv.snowless?null:'flowers'},0],scactus:['scactus',0],toadstool:['toadstool',0],thorn:['thorn',0],twigs:['twigs',0],flatstones:['flatstones',0],boulder:[null,1.0],stump:['stump',0.72],stump_p:['stump_p',0.72],stump_b:['stump_b',0.72],log:['log',0.62],pebbles:['pebbles',0.42],stalag:['stalag',1.55],bones:['bones',0.5],glowmoss:['glowmoss',0.95],fossil:['fossil',0.9]};
+const PSPR={fern:['fern',0],tallgrass:[o=>(o.v||0)<0.35?'tallgrass_s':'tallgrass',0],reeds:['reeds',0],flowers:[o=>{const si=seasonIdx(),Bv=B_();return si===2&&!Bv.snowless?'leaves':si===3&&!Bv.snowless?null:'flowers'},0],scactus:['scactus',0],toadstool:['toadstool',0],thorn:['thorn',0],twigs:['twigs',0],flatstones:['flatstones',0],boulder:[null,1.0],stump:['stump',0.72],stump_p:['stump_p',0.72],stump_b:['stump_b',0.72],log:['log',0.62],pebbles:['pebbles',0.42],stalag:['stalag',1.55],bones:['bones',0.5],glowmoss:['glowmoss',0.95],fossil:['fossil',0.52]};
 const PIMGC=new Map();
 function boulderKey(){const n=(world&&world.rocks&&world.rocks[0])||'Granite';return /Sandstone|Limestone/.test(n)?'boulder_s':/Slate|Basalt/.test(n)?'boulder_d':/Marble/.test(n)?'boulder_m':'boulder_g'}
 function artImg(name,v,th,flip){const L=TIMG[name];if(!L||!L.length)return null;return artImgI(name,Math.floor(v*997)%L.length,th,flip)}
@@ -3249,7 +3259,7 @@ function artImgI(name,vi,th,flip){const L=TIMG[name];if(!L||!L[vi])return null;c
  c=worldSprite(c,th,fine?WORLD_ART.detail:WORLD_ART.outline);PIMGC.set(key,c);return c}
 function drawArt(c,px,py,z,sh){if(sh!==false){cx.fillStyle=WORLD_ART.contact;cx.beginPath();cx.ellipse(px+z*.55,py+z*.9,z*Math.min(.5,c._tw*.42),z*.1,0,0,7);cx.fill()}cx.drawImage(c,px+z*.5-z*c._tw/2,py+z*(WORLD_ART.foot+(c._pad||0)-c._th),z*c._tw,z*c._th)}
 const CRYC=new Map();function crystalImg(h){const b=artImg('crystal',0,1.15);if(!b)return null;const k=h|0;let c=CRYC.get(k);if(c)return c;c=document.createElement('canvas');c.width=b.width;c.height=b.height;const g=c.getContext('2d');g.filter=`hue-rotate(${(h-195)}deg) saturate(1.6)`;g.drawImage(b,0,0);c._th=b._th;c._tw=b._tw;CRYC.set(k,c);return c}
-const OREART={1:'ore_iron',2:'ore_gems',3:'ore_coal',4:'ore_gold',5:'fossil'};
+const OREART={1:'ore_iron',2:'ore_gems',3:'ore_coal',4:'ore_gold'};
 function canopyP(g,r,cx0,cy0,R,base,ry){ry=ry||0.82;const H=base[0],S=base[1],L=base[2];const C=[];for(let k=0;k<34;k++){const a=r()*Math.PI*2,d=Math.sqrt(r())*0.78;C.push([cx0+Math.cos(a)*R*d,cy0+Math.sin(a)*R*d*ry,R*(0.2+r()*0.16)])}C.sort((a,b)=>a[1]-b[1]);
  g.fillStyle=`hsla(${H},${S}%,${Math.max(4,L-14)}%,1)`;for(const [x,y,q] of C){g.beginPath();g.arc(x+1.2,y+1.8,q*1.05,0,7);g.fill()}
  for(const [x,y,q] of C){const lit=((cx0-x)*0.7+(cy0-y))/R;g.fillStyle=`hsl(${H+(r()-0.5)*10},${S+(r()-0.5)*8}%,${L+lit*7+(r()-0.5)*4}%)`;g.beginPath();g.arc(x,y,q,0,7);g.fill()}
@@ -4765,7 +4775,7 @@ const CROPNAME={apple:'Apples',carrot:'Carrots',beans:'Beans',cabbage:'Cabbage',
 function renderTile(){const el=$('tinfo');if(!el)return;const t=hoverBuild;if(!world||hoverTouch||!t||!inb(t.x,t.y)||!$('ng')||$('ng').style.display!=='none'){if(tileSig!==''){tileSig='';el.style.display='none'}return}
  const i=idv(t.x,t.y),R=[],row=(k,v,c)=>R.push(`<div class="tr"><span>${k}</span><b${c?` class="${c}"`:''}>${v}</b></div>`),rock=ter[i]===3,water=ter[i]===2,s=st[i]?.t==='bedfoot'?st[st[i].head]:st[i],fl=floors[i],o=obj[i],rm=i<N&&roomId[i]>=0?rooms[roomId[i]]:null,inside=rm&&!rm.out;
  const ground=lava[i]?'Lava':rock?(ROCKS[rockT[i]]||ROCKS[0]).n+(rockT[i]===6?'':' rock'):water?'Water':groundName(i);
- if(rock&&ore[i])row('Vein',['','Iron ore','Gems','Coal','Gold','Fossil'][ore[i]]);
+ if(rock&&visibleOre(i))row('Vein',['','Iron ore','Gems','Coal','Gold','Fossil'][ore[i]]);
  if(fl)row('Floor',cap1(IT[fl.material]?.n||fl.material)+(fl.built?'':' (planned)'));
  row('Temperature',tileTemp(i)+'°C');
  if(!rock&&!water){if(i<N){const f=Math.round(localFertility(i)*100);row('Fertility',f+'%',f>=120?'hi':f<=0?'no':f<60?'lo':'')}else row('Fertility','Mushrooms only')}
@@ -4828,7 +4838,23 @@ function bpAt(k){const s=st[k],h=s?.t==='bedfoot'?st[s.head]:s;if(h&&!h.built)re
 function treeGone(k){if(k<N&&roomId[k]>=0&&rooms[roomId[k]]?.tree)recalcRooms()}
 function chopDone(k){const o=obj[k];if(!o)return;if(isStump(o)){obj[k]=null;des[k]=null;baseDirty=true;eco.stumpsCleared=(eco.stumpsCleared||0)+1;return}
  const ok=o.k||B_().treeKind||'oak';obj[k]=(k>=N||bpAt(k)||zone[k]===2||(roomId[k]>=0&&rooms[roomId[k]]?.tree)||ok==='cactus'||ok==='shroomtree'||ok==='palm')?null:{t:'plant',k:ok==='pine'?'stump_p':ok==='burnt'?'stump_b':'stump',sourceTree:ok,treeVariant:Math.floor((o.v||0)*20),v:R()};des[k]=isStump(obj[k])?'chop':null;baseDirty=true;const qty=ok==='burnt'?ri(2,4):ri(6,10);dropItem(k,'wood',qty);eco.woodHarvested=(eco.woodHarvested||0)+qty;treeGone(k)}
-function mineDone(k,c){ter[k]=1;soil[k]=rockT[k]===6?6:STONE_SOIL;des[k]=null;const og=ore[k];ore[k]=0;const rt=rockT[k];if(og===2){dropItem(k,'gems',ri(1,3));log(`💎 ${c.name} found gems!`)}else if(og===1)dropItem(k,'ore',ri(4,7));else if(og===3)dropItem(k,'coal',ri(4,8));else if(og===4){dropItem(k,'gold',ri(1,3));log(`🪙 ${c.name} struck gold!`)}else if(og===5){dropItem(k,'fossil',1);log(`🦴 ${c.name} dug up a fossil!`)}else if(rt===6)dropItem(k,'components',ri(1,2));else if(rt===5)dropItem(k,'marble',ri(2,4));else dropItem(k,'stone',ri(rt===1?4:5,rt===4?9:8));if(k<N)recalcRooms();else{baseDirty=true;caveCheck(k,c);calcLit()}}
+// Legacy bone deposits stay guaranteed. Ordinary stone uses a stable roll
+// independent of mining order and of the simulation RNG, including old saves.
+function visibleOre(i){return ore[i]===5?0:ore[i]}
+function hiddenFossil(i){
+ if(ore[i]===5)return true;
+ if(ore[i]||rockT[i]>=5||ter[i]!==3)return false;
+ const seed=Number(world.seed)||0;
+ return h2((i^Math.imul(seed,7919)^Math.floor(seed/4294967296)^0x3ab713)>>>0)<(i>=N?.04:.004);
+}
+function mineDone(k,c){
+ const found=hiddenFossil(k);
+ ter[k]=1;
+ if(found){
+   dropItem(k,'fossil',1);
+   log('🦴 '+c.name+' uncovered a fossil in the stone!');
+ }
+ soil[k]=rockT[k]===6?6:STONE_SOIL;des[k]=null;const og=ore[k];ore[k]=0;const rt=rockT[k];if(og===2){dropItem(k,'gems',ri(1,3));log(`💎 ${c.name} found gems!`)}else if(og===1)dropItem(k,'ore',ri(4,7));else if(og===3)dropItem(k,'coal',ri(4,8));else if(og===4){dropItem(k,'gold',ri(1,3));log(`🪙 ${c.name} struck gold!`)}else if(rt===6)dropItem(k,'components',ri(1,2));else if(rt===5)dropItem(k,'marble',ri(2,4));else dropItem(k,'stone',ri(rt===1?4:5,rt===4?9:8));if(k<N)recalcRooms();else{baseDirty=true;caveCheck(k,c);calcLit()}}
 function bushYield(k){const o=obj[k];if(!o||o.ber<1)return;dropItem(k,o.t==='crystal'?'gems':o.t==='shroom'?'shroom':o.kind==='herb'?'medicine':'berries',o.t==='crystal'||o.kind==='herb'?Math.ceil(o.ber/2):o.ber);o.ber=0}
 function clearTile(k,c){const kd=clearKind(k);if(!kd)return;if(kd==='tree')return chopDone(k);if(kd==='rock')return mineDone(k,c);const o=obj[k];
  if(kd==='bush'||kd==='crystal')bushYield(k);else if(o.k==='boulder')dropItem(k,'stone',ri(4,7));else if(o.k==='flatstones')dropItem(k,'stone',ri(1,2));else if(o.k==='stalag')dropItem(k,'stone',ri(1,3));else if(o.k==='fossil')dropItem(k,'fossil',1);else if(o.k==='log')dropItem(k,'wood',ri(2,4));else if(o.k==='twigs')dropItem(k,'wood',1);
@@ -4900,7 +4926,7 @@ function plotValue(p,list=plotStructs(p)){return Math.round(list.reduce((v,i)=>v
 function plotProblem(r,self=null){if(VL)return 'Switch to the surface.';const w=r.x1-r.x0+1,h=r.y1-r.y0+1;if(w<PLOT_MIN||h<PLOT_MIN||w>PLOT_MAX||h>PLOT_MAX)return 'Plot size '+w+'×'+h+'. Each side must be '+PLOT_MIN+'–'+PLOT_MAX+' tiles.';if(r.x0<1||r.y0<1||r.x1>=W-1||r.y1>=H-1)return 'Too close to the map edge.';
  for(const i of plotCells(r)){const q=plotAt(i);if(q&&q===self)continue;if(q)return 'Overlaps plot '+q.id+'.';if(st[i])return 'A company building is in the way.';if(zone[i])return 'A company zone is in the way.'}return ''}
 // Parcel geography is derived from terrain, not saved separately.
-function plotGeography(p){const cells=plotCells(p);let water=0,rock=0,trees=0,shore=0,fertility=0,minerals=0;for(const i of cells){if(ter[i]===2)water++;if(ter[i]===3)rock++;if(ore[i]&&ter[i]===3)minerals++;if(obj[i]?.t==='tree')trees++;if(ter[i]<2){fertility+=localFertility(i);if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(X(i)+dx,Y(i)+dy)&&ter[idx(X(i)+dx,Y(i)+dy)]===2))shore++}}const land=cells.length-water-rock;return {water,rock,trees,shore,land,fertility:land?fertility/land:0,minerals}}
+function plotGeography(p){const cells=plotCells(p);let water=0,rock=0,trees=0,shore=0,fertility=0,minerals=0;for(const i of cells){if(ter[i]===2)water++;if(ter[i]===3)rock++;if(visibleOre(i)&&ter[i]===3)minerals++;if(obj[i]?.t==='tree')trees++;if(ter[i]<2){fertility+=localFertility(i);if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(X(i)+dx,Y(i)+dy)&&ter[idx(X(i)+dx,Y(i)+dy)]===2))shore++}}const land=cells.length-water-rock;return {water,rock,trees,shore,land,fertility:land?fertility/land:0,minerals}}
 function addPlot(r,kind='residential'){const why=plotProblem(r);const h=$('hint');if(why){log(why);if(h)h.textContent=why;return false}const p={x0:r.x0,x1:r.x1,y0:r.y0,y1:r.y1,id:++eco.plotSeq,kind,owner:null,price:0,stage:0,listed:true,permit:true,v:2};eco.plots.push(p);plotVer++;log(plotName(p)+' is up for rent at '+rentText(plotRent(p))+'.');sel=null;renderInfo();if(h)h.textContent='Plot '+p.id+' placed: '+rentText(plotRent(p))+'. Drag to place another.';return true}
 // Buildings. The shell is a w×h box with its door in the bottom wall.
 function siteAt(x,y,w,h,doorX){const dx=doorX??x+(w>>1);return {x,y,w,h,dx,door:idx(dx,y+h-1),entry:inb(dx,y+h)?idx(dx,y+h):-1,mid:idx(x+(w>>1),y+(h>>1))}}
