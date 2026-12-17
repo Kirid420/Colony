@@ -33,6 +33,7 @@ const blocks=[[24,0,31,6],[9,1,15,6],[18,3,23,6],[32,5,37,16],
  [3,23,7,24],[10,23,16,27],[17,23,23,25]];
 const tile=34;
 function renderOption(style,raised){
+ const connected=style==='joined'||style==='hybrid';
  const layer=artCanvas(cv.width,cv.height),g=layer.getContext('2d');
  g.translate(sx(14),sy(14));
  function build(rects,upper){
@@ -41,14 +42,28 @@ function renderOption(style,raised){
    for(let y=t*tile;y<b*tile;y++)for(let x=l*tile;x<r*tile;x++){
     const dx=Math.min(x-l*tile+1,r*tile-x),dy=Math.min(y-t*tile+1,b*tile-y);
     const i=y*w+x;group[i]=id+1;
-    Ht[i]=style==='joined'?999:style==='hip'?Math.min(dx,dy):r-l>=b-t?dy:dx;
+    Ht[i]=connected?999:style==='hip'?Math.min(dx,dy):r-l>=b-t?dy:dx;
    }
   });
   if(!upper)for(let y=0;y<28;y++)for(let x=0;x<37;x++)
    if(!!group[y*tile*w+x*tile]!==mask.has(idx(x+14,y+14)))throw Error('Mismatch '+x+','+y);
-  if(style==='joined')for(const s of [1,-1])for(let j=0;j<n;j++){
+  if(connected)for(const s of [1,-1])for(let j=0;j<n;j++){
    const i=s>0?j:n-1-j;
    if(Ht[i])Ht[i]=i<w||i>=n-w||i%w===0||i%w===w-1?1:Math.min(Ht[i],1+Math.min(Ht[i-s],Ht[i-s*w],Ht[i-s*w-1],Ht[i-s*w+1]));
+  }
+  // Preserve continuous valleys on the core. Give selected projecting
+  // wings independent hips with their own eaves at the junction.
+  if(style==='hybrid'){
+   const wings=upper?[[22,5,28,14]]:[[24,0,31,6],[32,5,37,16],[2,14,14,21],[28,19,35,25]];
+   group.fill(1);
+   wings.forEach(([l,t,r,b],id)=>{
+    for(let y=t*tile;y<b*tile;y++)for(let x=l*tile;x<r*tile;x++){
+     const i=y*w+x;
+     if(!Ht[i])throw Error('Wing outside roof');
+     group[i]=id+2;
+     Ht[i]=Math.min(x-l*tile+1,r*tile-x,y-t*tile+1,b*tile-y);
+    }
+   });
   }
   const c=artCanvas(w,h),ctx=c.getContext('2d'),im=ctx.createImageData(w,h),d=im.data;
   for(let i=0;i<n;i++){
@@ -100,7 +115,7 @@ function renderOption(style,raised){
 drawRoofTile=()=>{};
 draw();
 const base=artCanvas(cv.width,cv.height);base.getContext('2d').drawImage(cv,0,0);
-for(const style of ['gable','hip','joined'])for(const raised of [false,true]){
+for(const style of ['gable','hip','joined','hybrid'])for(const raised of [false,true]){
  cx.drawImage(base,0,0);cx.drawImage(renderOption(style,raised),0,0);
  data[style+(raised?'-upper':'')]=cv.toDataURL('image/jpeg',.93);
 }

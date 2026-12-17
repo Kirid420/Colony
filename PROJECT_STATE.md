@@ -97,3 +97,5 @@ Ordinary stone now adds a seeded fossil on mining at 0.4% surface and 4% undergr
 
 ## Roof comparison
 Run node tools/roof-options.cjs for the six slate previews. Ground footprint checked against roofProfile. Raised wings are visual mockups only. Current playable levels remain surface and underground. Await design selection before changing the renderer.
+
+Hybrid comparison added to tools/roof-options.cjs. Four hand-selected wings get independent hips and the courtyard core stays connected. Upper floor remains a mockup. No gameplay change.
