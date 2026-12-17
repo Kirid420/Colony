@@ -1,4 +1,6 @@
 # Colony graphics review
+[Continuous rock, terrain shadows and species-specific stumps](terrain/README.md)
+
 
 Compare develop at 6b2267f with the first terrain and timber revision. Both builds loaded the same synthetic day-four save from the older build. The Lab managed seed 8127 through noon. Camera (40, 34), zoom 36, paused. The settler prompt stays open in both images.
 

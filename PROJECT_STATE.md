@@ -1,4 +1,6 @@
 # Colony project memory
+**Terrain and harvesting** — [Matched screenshots, stump checks and performance](docs/graphics/terrain/README.md). Next profile cold panning on mobile and review the lower HUD.
+
 **Roof overlaps** — [Updated hall and barracks](docs/graphics/README.md#overlapping-roof-sections) show larger sections above extensions and south-only openings. Next profile roof view on a dense settlement.
 
 **Stepped hall** — [Stress test and screenshots](docs/graphics/README.md#stepped-hall-stress-test) cover 237 indoor tiles, breaches and the enclosed courtyard rule. Next review narrow roof strips.

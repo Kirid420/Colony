@@ -1,4 +1,8 @@
 # Development history
+## Working development — stone, shadows and stumps
+
+Continuous stone texture replaces repeating natural rock centers. Softened contact shadows and refreshed them after harvesting. Newly cut stumps retain species and size variant through save and load. [Visual comparisons](docs/graphics/terrain/README.md)
+
 ## Working development — overlapping eaves
 
 Larger pitches cover smaller wings. Extended north and side eaves and kept only south-facing exterior openings in roof view. [Comparison](docs/graphics/README.md#overlapping-roof-sections)
