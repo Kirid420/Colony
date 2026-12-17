@@ -1,6 +1,17 @@
 # Colony project memory
 
-## Current development build · Character art and interface
+## Current development build · Crew and shadows
+
+The original toolbar remains the starting point. Crew groups Work, Schedule, Contracts and People. Keep text labels on navigation. Use job icons and contextual help inside dense grids. The chosen control style is folded paper. [Contracts](docs/graphics/character-style/contracts.jpg) and [People](docs/graphics/character-style/people.jpg) show the current interface.
+
+Contracts previously expected an independent Repair rate. Repair credits Build and has no separate entry in the default rate table. Rendering configured rates fixes the exception without changing wages. Contract details are available under each name. Work priority headers now receive their click events. Scroll positions within active grids survive priority changes.
+
+**Evidence.** Normal-play Chromium checks exercised crew navigation, job tooltips, negotiation and narrow panels. A controlled canvas test sampled shadow opacity before, inside and beyond a wall, door, window, rock, map edge, length limit and interior boundary. It also checked the no-sun, underground and indoor cases. Reproduce with `CHROMIUM=/usr/bin/chromium node tools/crew-review.cjs` with Playwright installed. Set `CAPTURE=1` to regenerate the two images.
+
+**Next review.** Check late-day diagonal shadows at stepped wall corners and overlapping canopy silhouettes, then assess long rosters and pending renewals on a real touch device. The tests do not measure full-colony frame rate.
+
+
+## Previous development build · Character art and interface
 
 The active source combines the uploaded [handoff](HANDOFF.md) based on 4937d7c with the subsequent wildlife, facade, terrain and order changes. Keep the uploaded landing page, toolbar, menus and character art as the baseline. The alternative navigation in 81017b3 was withdrawn. [Style guide, visual evidence and remaining art work](docs/graphics/character-style/README.md).
 

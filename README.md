@@ -6,10 +6,14 @@ Extract the ZIP and open **Colony-Dev.html**. The browser tab shows the source r
 
 ### Latest changes
 
-[Art profile and reference sheet](docs/graphics/character-style/README.md) · [Gameplay screenshot](docs/graphics/character-style/landing.jpg)
+[Art profile and reference sheet](docs/graphics/character-style/README.md) · [Contracts and hover help](docs/graphics/character-style/contracts.jpg) · [People](docs/graphics/character-style/people.jpg)
 
+- Open **Crew** for Work, Schedule, Contracts and People. The toolbar keeps its labels. Folded paper marks buttons and rust red marks the active choice.
+- Hover over a job icon in Work or Contracts to see its name. Hover over **?** for explanations. Select a name in Contracts for pay details, bonuses and negotiation.
+- People shows each person's current activity beside their name and age, followed by mood, food, money and housing.
+- Shadows follow the silhouettes of moving people and wildlife, trees and selected props. Walls, doors, windows, rock and enclosed rooms block projected silhouettes.
 - New seasonal bushes with visible berry clusters, quieter grass and consistent warm outlines on wildlife, plants and furniture.
-- The original development layout is back. Use **Build** for the vertical construction menu and **More → Help & saves** for saves.
+- Use **Build** for the vertical construction menu. Find **Help & saves** under **More** or **Manage** on small screens.
 - Painted colonists and portraits, revised wildlife, foliage depth, mud and upright walls in roof view.
 - Drag **Orders → Cut plants and trees** to preview and queue work. Axes mark trees and scissors mark smaller plants.
 - Station orders, stockpile filters, property rental, construction footprints and new terrain from the uploaded development build.

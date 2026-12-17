@@ -23,6 +23,12 @@ Use the same scale throughout a scene. One reference tile is **64 CSS pixels**. 
 
 **Animation.** Keep the root planted. Derive local variation from the asset or tile ID. Never spend simulation randomness on decoration. Cache silhouettes and walk frames. Check mirrored poses for slipping hooves, stray outlines and detached carried items.
 
+## Shadows and controls
+
+Project a silhouette from its ground anchor using the current sun vector. Limit reach in tiles to 3.2 for trees, 2.05 for people, 1.85 for animals, 1.4 for wide furniture, 1.25 for single furnishings, 1.1 for shrubs and 0.85 for stones. The visible shadow can be shorter because the source frame includes transparent padding. Keep projected ink out of solid cells, enclosed rooms and the space immediately behind blockers. Disable sunlight underground and at night. Small loose goods and some low plants retain contact shading.
+
+Use [folded paper](button-options.png) for controls. Keep tab names legible. Inside [Contracts](contracts.jpg) and Work, identify jobs with icons and show names on hover or focus. See [People](people.jpg) for stat spacing.
+
 ## Pass log and remaining work
 
 | Family | In this pass | Next visual check |
@@ -39,6 +45,6 @@ Use the same scale throughout a scene. One reference tile is **64 CSS pixels**. 
 
 ## Repeat the review
 
-Run `node tools/art-review.cjs` from the repository root with Playwright and Chromium installed. Set `CHROMIUM` to a local executable if needed. It lands through the normal planet screen in an isolated browser and generates both pictures here. The sheet uses a neutral ground and disables long shadows. The [game capture](landing.jpg) shows the live lighting and original toolbar.
+Run `node tools/art-review.cjs` from the repository root with Playwright and Chromium installed. Set `CHROMIUM` to a local executable if needed. It lands through the normal planet screen in an isolated browser and generates both pictures here. The sheet uses a neutral ground and disables long shadows. The [game capture](landing.jpg) records the original toolbar. See the Crew captures above for the current interface.
 
 Compare outlines at 24, 42 and 64 px per tile. Verify a ripe and an empty bush, people in a crowd, animals on both sides of a tree, an active order and a rotated workshop. Reject clipped ink, floating feet, indistinguishable resource states or details that become visual noise at ordinary zoom. The sheet is a review aid. It does not certify every asset.
