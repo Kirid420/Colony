@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Colony-Dev · e0ccef0</title>
+<title>Colony-Dev · 7273dfc</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#e4e4e4;font:13px/1.35 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -131,7 +131,7 @@ details summary{cursor:pointer;color:var(--brass2);font-family:var(--disp)}
 #vig{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(20,12,4,.25) 80%,rgba(10,6,2,.5) 100%)}
 </style>
 <style>button.x{position:relative;z-index:20;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}</style>
-<meta name='colony-revision' content='e0ccef01b5b133cc37d316fe535f174a6d42ba9f'></head><body>
+<meta name='colony-revision' content='7273dfceb904e0a640a87c1a8941306801e11305'></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 
 <div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Mine</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show rooftops">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0">⏸</button><button data-sp="1">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
@@ -2322,15 +2322,16 @@ function tileWall(b,i,x,y,T,s){if(['mwall','steelwall','glasswall','bwall','wind
   b.restore();
  }
  {const lw=Math.max(1.1,T*0.045);b.fillStyle='#1d140d';if(!n)b.fillRect(x,y,T,lw);if(!w)b.fillRect(x,y,lw,T);if(!e)b.fillRect(x+T-lw,y,lw,T);if(!so){b.fillRect(x,y+T-lw,T,lw);b.fillStyle='rgba(29,20,13,.7)';if(stone||!post)b.fillRect(x,y+topH-lw*0.5,T,lw*0.7)}}}
-function tileDoor(b,i,x,y,T,s){tilePlanks(b,i,x,y,T,30,34,34);const horizontal=(X(i)>0&&isWall(i-1))||(X(i)<W-1&&isWall(i+1));
+function tileDoor(b,i,x,y,T,s,front=false){if(!front)tilePlanks(b,i,x,y,T,30,34,34);const horizontal=front||(X(i)>0&&isWall(i-1))||(X(i)<W-1&&isWall(i+1));
  const metal=s.material==='iron',stone=s.material==='blocks',p=metal?['#293946','#7893a5','#c1d0d6']:stone?['#454641','#92958b','#c8c9bb']:['#432819','#a36c39','#dfb77a'];
- b.save();b.translate(x+T/2,y+T/2);if(!horizontal)b.rotate(Math.PI/2);b.scale(T/32,T/32);
+ b.save();b.translate(x+T/2,y+T/2);if(!horizontal)b.rotate(Math.PI/2);b.scale(T/32,T/(front?22:32));
  b.fillStyle='rgba(20,15,10,.38)';b.fillRect(-16,-11,32,23);b.fillStyle=p[0];b.fillRect(-16,-10,32,20);
  const g=b.createLinearGradient(0,-8,0,8);g.addColorStop(0,p[2]);g.addColorStop(.25,p[1]);g.addColorStop(1,p[0]);b.fillStyle=g;b.fillRect(-13,-8,26,16);
  for(let k=0;k<4;k++){const xx=-12+k*6.5;b.fillStyle=p[0];b.fillRect(xx,-7,.65,14);b.fillStyle='rgba(255,255,255,.18)';b.fillRect(xx+.8,-7,.7,14);if(!metal&&!stone){b.strokeStyle='rgba(70,38,17,.28)';b.lineWidth=.55;b.beginPath();b.moveTo(xx+3,-6);b.lineTo(xx+2.5,0);b.lineTo(xx+4,6);b.stroke()}}
  for(const yy of [-6,5]){b.fillStyle=metal?'#425b6b':stone?'#666a61':'#69492e';b.fillRect(-12,yy,24,2);b.fillStyle=p[2];b.fillRect(-12,yy,24,.55);for(const xx of [-10,10])dot(b,xx,yy+1,.65,p[0]);}
  for(const xx of [-16,13]){b.fillStyle=p[0];b.fillRect(xx,-11,3,22);b.fillStyle=p[2];b.fillRect(xx+.5,-10,.7,19);}
  b.fillStyle='#292b29';b.fillRect(7,-2,4,5);dot(b,9,0,1.5,metal?'#d3dce0':'#e8c060');b.restore();
+ if(front)return;
  b.fillStyle=(DT[s.dtype]||DT.front).c;b.globalAlpha=.85;dot(b,x+T*.5,y+T*.5,T*.045,b.fillStyle);b.globalAlpha=1}
 function shadowPass(b,L,only){const T=TS;const occ=i=>{if(L){return ter[i]===3}return isWall(i)||ter[i]===3};
  for(let k=0;k<N;k++){if(only&&!only.has(k))continue;const i=k+(L?N:0);if(occ(i)||ter[i]===2)continue;const x=X(k)*T,y=Y(k)*T;const up=Y(k)>0&&occ(i-W),lf=X(k)>0&&occ(i-1),rt=X(k)<W-1&&occ(i+1),ul=X(k)>0&&Y(k)>0&&occ(i-W-1);
@@ -3451,27 +3452,32 @@ function roofProfile(room){
  let p=roofProfiles.get(room);
  if(p)return p;
  // Each uninterrupted north-south run has its own center. Never bridge open air.
- const ridges=new Map();
- for(const i of room.tiles){
+ const sections=new Map();
+ // Group adjacent columns with identical endpoints into rectangular pitches.
+ for(const i of room.tiles.slice().sort((a,b)=>a-b)){
   if(Y(i)&&roomId[i-W]===room.id)continue;
   let last=i;
   while(Y(last)<H-1&&roomId[last+W]===room.id)last+=W;
-  const ridge=(Y(i)+Y(last)+1)/2;
-  for(let k=i;k<=last;k+=W)ridges.set(k,ridge);
+  const prior=X(i)&&sections.get(i-1);
+  const section=prior&&prior.top===Y(i)&&prior.bottom===Y(last)?prior:
+   {top:Y(i),bottom:Y(last),center:(Y(i)+Y(last)+1)/2,area:0,id:i};
+  section.area+=Y(last)-Y(i)+1;
+  for(let k=i;k<=last;k+=W)sections.set(k,section);
  }
- p={ridges,slate:hx(room.tiles[0],81)>.55};
+ p={sections,slate:hx(room.tiles[0],81)>.55};
  roofProfiles.set(room,p);return p;
 }
-function drawRoofTile(i,x,y,z,dark){
- const room=rooms[roomId[i]],p=roofProfile(room);
- const west=!x||roomId[i-1]!==room.id,east=x===W-1||roomId[i+1]!==room.id;
- const north=!y||roomId[i-W]!==room.id,south=y===H-1||roomId[i+W]!==room.id;
- // Half a wall from each room meets at the shared centerline.
- const left=x-(west ? .5:0),right=x+1+(east ? .5:0);
+function roofOrder(a,b){return a.area-b.area||a.id-b.id}
+function drawRoofTile(i,section,z,dark){
+ const x=X(i),y=Y(i),p=roofProfile(rooms[roomId[i]]);
+ const west=!x||p.sections.get(i-1)!==section,east=x===W-1||p.sections.get(i+1)!==section;
+ const north=y===section.top,south=y===section.bottom;
+ // Cover the outer wall. At a join the larger pitch laps over its neighbor.
+ const left=x-(west?1:0),right=x+1+(east?1:0);
  const a=Math.round(sx(left)),b=Math.round(sx(right));
- const first=y*4-(north?2:0),last=y*4+4+(south?2:0);
+ const first=y*4-(north?4:0),last=y*4+4+(south?2:0);
  const top=Math.round(sy(first/4)),end=Math.round(sy(last/4));
- const center=p.ridges.get(i),ridge=Math.round(sy(center)),width=b-a;
+ const center=section.center,ridge=Math.round(sy(center)),width=b-a;
  const hue=p.slate?'207,22%':'16,54%';
  const tone=v=>'hsl('+hue+','+v*(1-dark*.82)+'%)';
  cx.fillStyle=tone(19);cx.fillRect(a,top,width,end-top);
@@ -3506,12 +3512,11 @@ function drawRoofTile(i,x,y,z,dark){
  }
  const trim=Math.max(1,z*.075);
  cx.fillStyle=tone(19);
- // Flashing where two pitches meet along an internal edge.
- if(!west&&p.ridges.get(i-1)!==center){
-  cx.fillRect(a,top,trim*1.6,end-top);
-  cx.fillStyle=tone(65);cx.fillRect(a+trim,top,1,end-top);
-  cx.fillStyle=tone(19);
- }
+ // Cast a narrow shadow on the lower shingles.
+ cx.fillStyle='rgba(34,15,8,.38)';
+ if(west&&p.sections.has(i-1))cx.fillRect(a-2*trim,top,2*trim,end-top);
+ if(east&&p.sections.has(i+1))cx.fillRect(b,top,2*trim,end-top);
+ cx.fillStyle=tone(19);
  if(west)cx.fillRect(a,top,trim,end-top);
  if(east)cx.fillRect(b-trim,top,trim,end-top);
  if(north)cx.fillRect(a,top,width,trim);
@@ -3548,28 +3553,32 @@ function drawWindowPane(i,dark){
 }
 function drawArchitecture(dark,x0,x1,y0,y1,z){
  if(!roofView&&z<12)return;
- const windows=[],posts=[];
+ const windows=[],doors=[],layers=new Map();
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
   if(!inb(x,y))continue;
   const i=idx(x,y);
-  if(z>=12&&st[i]?.built&&st[i].t==='window')windows.push(i);
-  if(roofView===1&&z>=11&&st[i]?.built&&st[i].t==='wall'&&
-     ((y&&conn(i-W))||(y<H-1&&isWall(i+W)))&&
-     ((x&&conn(i-1))||(x<W-1&&conn(i+1)))&&
-     ((x&&y&&indoorT(i-W-1))||(x<W-1&&y&&indoorT(i-W+1))||
-      (x&&y<H-1&&indoorT(i+W-1))||(x<W-1&&y<H-1&&indoorT(i+W+1))))posts.push(i);
+  if(z>=12&&st[i]?.built){
+   const facade=roofView===1&&y>0&&indoorT(i-W)&&(y===H-1||!indoorT(i+W));
+   if(st[i].t==='window'&&(roofView!==1||facade))windows.push(i);
+   if(st[i].t==='door'&&facade)doors.push(i);
+  }
   if(!roofView||!indoorT(i))continue;
-  if(roofView===1)drawRoofTile(i,x,y,z,dark);
-  else{cx.fillStyle='rgba(120,170,255,.32)';cx.fillRect(sx(x),sy(y),z+.5,z+.5)}
+  if(roofView===1){
+   const section=roofProfile(rooms[roomId[i]]).sections.get(i);
+   if(!layers.has(section))layers.set(section,[]);
+   layers.get(section).push(i);
+  }else{cx.fillStyle='rgba(120,170,255,.32)';cx.fillRect(sx(x),sy(y),z+.5,z+.5)}
  }
- // The eaves meet at the post centers. Keep the whole cap visible.
- for(const i of posts){
-  cx.save();cx.translate(sx(X(i)+.5),sy(Y(i)+.5));cx.scale(z/TS,z/TS);
-  timberCap(cx,TS);
-  cx.fillStyle='rgba(17,22,42,'+dark+')';cx.fillRect(-TS*.45,-TS*.45,TS*.9,TS*.9+2);
+ for(const section of [...layers.keys()].sort(roofOrder)){
+  for(const i of layers.get(section))drawRoofTile(i,section,z,dark);
+ }
+ for(const i of doors){
+  cx.save();
+  const x=sx(X(i)),y=sy(Y(i));
+  tileDoor(cx,i,x,y,z,st[i],true);
+  cx.fillStyle='rgba(17,22,42,'+dark+')';cx.fillRect(x,y,z,z);
   cx.restore();
  }
- // Keep panes above both neighboring slopes regardless of scan direction.
  for(const i of windows)drawWindowPane(i,dark);
 }
 function roofAt(px,py){const x=Math.floor(wx(px)),y=Math.floor(wy(py));if(!inb(x,y))return false;const i=idx(x,y);return indoorT(i)||(st[i]&&st[i].built&&DEF[st[i].t].solid&&roomAdj(i))}
