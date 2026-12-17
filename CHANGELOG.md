@@ -1,4 +1,8 @@
 # Development history
+## Working development — roofs and windows
+
+Cycle Roof → Map → Open to see tiled roofs, inspect enclosed tiles and return to interiors. Window panes change with daylight. These are visual changes only. [Comparison](docs/graphics/README.md#roofs-and-windows)
+
 
 ## Working development — terrain and timber
 

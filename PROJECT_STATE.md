@@ -1,4 +1,6 @@
 # Colony project memory
+**Graphics pass 2** — [Roofs and windows](docs/graphics/README.md#roofs-and-windows) are on develop. Next compare workshop, storage and barracks silhouettes without labels.
+
 
 **Working graphics pass** — [Matched gameplay captures and next checks](docs/graphics/README.md) cover terrain, farms, storage, timber and portrait clearance. The stable milestone is unchanged.
 
