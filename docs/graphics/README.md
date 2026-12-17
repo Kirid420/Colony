@@ -29,3 +29,28 @@ Start with exposed interiors. Tap **Roof** for pitched terracotta or slate shing
 Both builds loaded the day-four seed 8127 save above. Four timber walls were changed to windows for this visual test (2677, 2835, 2847 and 3159). Camera (38,37), zoom 43, noon and 20:00. Same viewports as above. Verified the button cycle and room coverage after opening and restoring the west window at 2835. Also drew at zoom 8 and 50. Roofs obscure indoor occupants by design. Home labels can overlap north windows.
 
 Median warm draw times over 15 calls after nine warmups, before and after, in ms: desktop noon 16.9 → 19.8, dusk 16.1 → 16.3, touch emulation noon 13.7 → 14.5, dusk 14.0 → 13.7. Concurrent regression tests made a separate run much slower. Profile larger settlements before extending the roof renderer. Next compare workshop and storage silhouettes without labels.
+
+## Roof alignment corrections
+
+Same scene and camera as above. The eaves now meet at wall centerlines. Window frames and full-size timber caps sit over the shingles. The previous south posts were only 58% of the northern width because the renderer used the visible log height to size them. Labels move away from north windows.
+
+| Touch before (fc12986) | Touch after |
+| --- | --- |
+| ![Noon before](roof12touch.jpg) | ![Noon after](fitted12touch.jpg) |
+| ![Dusk before](roof20touch.jpg) | ![Dusk after](fitted20touch.jpg) |
+
+[Open interior](openTouch.jpg) · [Desktop noon](fitted12.jpg) · [Desktop dusk](fitted20.jpg)
+
+Verified the three view modes, opening and restoring the west wall, and draws at zoom 8 and 50. The 390 × 800 control panel still obscures the lower right corner. Median warm calls in Chromium 156 took 19.1 and 15.9 ms on desktop, 16.1 and 15.0 ms in touch emulation at noon and dusk respectively. Next check irregular shared roofs and narrow rooms at fractional zoom.
+
+## Stepped hall stress test
+
+![Stepped hall with separate roof pitches](hall.jpg)
+
+[Previous continuous ridge](single-ridge.jpg) · [Coverage](coverage.jpg) · [Interior](interior.jpg)
+
+Run `python roof_regression.py` to recreate the current three views in Chromium. The temporary seed 8127 fixture uses 26 × 19 tiles at zoom 25.5 with eight windows, three doors, a stepped wing, an open courtyard and a shared annex wall. It tests rendering and enclosure directly, without simulating construction costs.
+
+All 494 tile classifications matched the footprint, including 237 indoor tiles. Opening the west wall exposed the main room while the annex stayed covered. Repair restored coverage. Closing the two-tile courtyard gap made the courtyard an indoor room under existing rules. Reopening it restored the original footprint.
+
+One ridge for the entire room put the crossing wing's ridge at its eave. Each continuous north-south span now gets a centered ridge. A one-tile step can still produce a narrow roof strip beside the annex. Test grouping those strips visually before changing room detection. A permanently open-air enclosed courtyard would need separate gameplay support.

@@ -1,4 +1,12 @@
 # Development history
+## Working development — irregular rooms
+
+Centered ridges over continuous roof spans. Added a [repeatable stepped hall test](docs/graphics/README.md#stepped-hall-stress-test).
+
+## Working development — roof alignment
+
+Extended eaves, aligned window frames, moved labels clear of north windows and restored full-size south timber posts. [Touch comparison](docs/graphics/README.md#roof-alignment-corrections)
+
 ## Working development — roofs and windows
 
 Cycle Roof → Map → Open to see tiled roofs, inspect enclosed tiles and return to interiors. Window panes change with daylight. These are visual changes only. [Comparison](docs/graphics/README.md#roofs-and-windows)

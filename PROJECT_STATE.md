@@ -1,4 +1,8 @@
 # Colony project memory
+**Stepped hall** — [Stress test and screenshots](docs/graphics/README.md#stepped-hall-stress-test) cover 237 indoor tiles, breaches and the enclosed courtyard rule. Next review narrow roof strips.
+
+**Roof alignment** — [Touch comparison](docs/graphics/README.md#roof-alignment-corrections) records the corrected corner posts, windows and eaves. Check irregular shared roofs next.
+
 **Graphics pass 2** — [Roofs and windows](docs/graphics/README.md#roofs-and-windows) are on develop. Next compare workshop, storage and barracks silhouettes without labels.
 
 
