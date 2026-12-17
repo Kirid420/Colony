@@ -33,6 +33,8 @@ Search [index.html](index.html) by identifier. These landmarks describe implemen
 
 ## Visual identity and the v0.89 overhaul
 
+See the [first terrain and timber comparison](docs/graphics/README.md) for paired desktop and touch captures.
+
 The earlier “Continue Colony Sim Development” discussion identified a graphical overhaul as the next step after v0.88. It called for a complete playable HTML game with compatible saves and screenshots captured during play. The discussion ended at planning. Some related systems now exist, so review their quality before scheduling replacements.
 
 | Recovered goal | v1.50 inspection and acceptance check |

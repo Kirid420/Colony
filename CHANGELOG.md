@@ -1,5 +1,9 @@
 # Development history
 
+## Working development — terrain and timber
+
+Blended surface terrain across cached map sections, added crop furrows, stockpile slats and timber joinery, and reserved space beside the objective. See the [visual comparison](docs/graphics/README.md).
+
 ## Working development — temporary staffing
 
 Added an opt-in Lab dispatch policy for urgent care, staffing counters, a raid pause and [controlled comparisons](CLIMATE.md#emergency-staffing). Ordinary scheduling remains the default.

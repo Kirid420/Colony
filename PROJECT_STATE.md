@@ -1,5 +1,7 @@
 # Colony project memory
 
+**Working graphics pass** — [Matched gameplay captures and next checks](docs/graphics/README.md) cover terrain, farms, storage, timber and portrait clearance. The stable milestone is unchanged.
+
 **Current milestone — v1.50.1.** Game revision 84d114b closes the day-eight housing discrepancy on seed 4242 and tests physical relocation. The original [v1.50 recovery point](https://github.com/Kirid420/Colony/tree/v1.50) remains intact.
 
 **Evidence** — [Lab results](LAB.md) cover the seven-day suite, controlled hauling and two year-long scenarios. Track unresolved items in [the feedback register](FEEDBACK.md).
