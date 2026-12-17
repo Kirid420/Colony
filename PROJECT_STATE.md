@@ -86,3 +86,6 @@ Continue game changes on develop, initially based on the f298704 stability candi
 ## Tree and stone graphics review
 Reviewed 56 distinct cached renders from 12 families across four seasons and 20 seeds per family. See [tree sheet](docs/graphics/trees.jpg). Adjusted lighting, scale variation and snow handling. Chamfered rock terrain and replaced elliptical fallback stones with facets.
 Captured the standard house in a staged clearing at fixed camera and time with construction completed for inspection, [open](docs/graphics/house-open.jpg) and [roofed](docs/graphics/house-roof.jpg). Next check roof joins over interior doors and grass showing inside the default plan.
+
+## Continuous house roof
+Roof view now merges enclosed spaces across partitions and covers rear and side walls. Verified one ridge and only the front facade visible on the 9×7 house. The open capture remained byte-identical. Next check stepped plans and courtyards.
