@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Colony-Dev · dadd953</title>
+<title>Colony-Dev · 6b2267f</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#e4e4e4;font:13px/1.35 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -131,7 +131,7 @@ details summary{cursor:pointer;color:var(--brass2);font-family:var(--disp)}
 #vig{background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 55%,rgba(20,12,4,.25) 80%,rgba(10,6,2,.5) 100%)}
 </style>
 <style>button.x{position:relative;z-index:20;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}</style>
-<meta name='colony-revision' content='dadd9532647d15c90f903c4155ebfe5566398acc'></head><body>
+<meta name='colony-revision' content='6b2267feb9e2fcee48a1ef86718c5229ca580c2e'></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 
 <div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Mine</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show roofed areas">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0">⏸</button><button data-sp="1">▶</button><button data-sp="2">▶▶</button><button data-sp="4">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
@@ -514,7 +514,9 @@ function storageAccepts(i,t){const f=corporateChest(i)?st[i].storageFilter:eco.s
 function storageRule(i){if(corporateChest(i))return st[i];eco.storageRules=eco.storageRules||{};return eco.storageRules[i]||(eco.storageRules[i]={});}
 function storageControls(i){const bin=corporateChest(i),f=bin?st[i].storageFilter:eco.storageRules?.[i]?.filter;return `<div class="card"><b>Corporate storage</b> · ${bin?chestSlots(st[i])+'/4 stacks':'1 stack'}<div>Priority <select data-a="storagepriority">${[1,2,3,4,5].map(n=>`<option value="${n}" ${storagePriority(i)===n?'selected':''}>${n}</option>`).join('')}</select></div><div>Accept <select data-a="storagefilter"><option value="all" ${!Array.isArray(f)?'selected':''}>All items</option><option value="food">Food only</option><option value="other">Non-food only</option>${Object.keys(IT).map(t=>`<option value="item:${t}" ${f?.length===1&&f[0]===t?'selected':''}>${IT[t].n}</option>`).join('')}</select></div><div class="dim">${Array.isArray(f)?f.map(t=>IT[t]?.n||t).join(', '):'All items accepted'}</div></div>`;}
 function cargoDestination(c,fallback=false){const types=Object.keys(cargoOf(c)).filter(t=>c.cargo[t]>0);const origin=c.job?.relocationOrigin??(c.job?.relocate?c.job.tgt:null)??c.relocationOrigin??null;const fits=(i,t)=>(fallback||origin==null||i!==origin&&(!storageAccepts(origin,t)||storagePriority(i)>storagePriority(origin)))&&storageAccepts(i,t)&&!isRes('s'+i,c)&&(corporateChest(i)?corporateChestSpace(i,t)>0:zone[i]===1&&!solid(i)&&!furnitureBlocks(i)&&(!items[i]||(items[i].t===t&&items[i].q<stackLimit(t))));const safe=i=>roomId[i]>=0&&rooms[roomId[i]]&&!rooms[roomId[i]].out;for(let priority=5;priority>=1;priority--){const eligible=(i,t)=>storagePriority(i)===priority&&fits(i,t);for(const protectedOnly of [true,false]){const match=i=>types.some(t=>eligible(i,t)&&(!protectedOnly||!FOOD[t]||safe(i)));const gp=i=>!corporateChest(i)&&match(i),bp=i=>corporateChest(i)&&match(i);const ground=anyOf(gp)?seekOn(c,gp):null;const bin=anyOf(bp)?seekAdj(c,bp):null;const r=bin&&(!ground||bin.path.length<=ground.path.length)?bin:ground;if(!r)continue;const t=types.find(t=>eligible(r.tgt,t)&&(!protectedOnly||!FOOD[t]||safe(r.tgt)));if(!reserve(c,'s'+r.tgt))continue;const isBin=corporateChest(r.tgt);startJob(c,{type:'Haul',stage:1,dst:r.tgt,cargoType:t,bin:isBin,relocationOrigin:origin,qty:Math.min(c.cargo[t],isBin?corporateChestSpace(r.tgt,t):stackLimit(t)-(items[r.tgt]?.q||0))},r.path);return true}}if(origin!=null&&!fallback){eco.relocationFallbacks=(eco.relocationFallbacks||0)+1;return cargoDestination(c,true)}return false}
-function endJob(c){if(c.job?.type==='Doctor'){const patient=colById(c.job.p);if(patient?.job?.type==='MedicalWait'&&patient.job.doctor===c.id)endJob(patient);if(c.job.medReserved){dropItem(tileOf(c),'medicine',1);c.job.medReserved=false;medAudit('medicineReturned')} medAudit(c.job.medDone?'completedJobs':'endedWithoutTreatment');if(!c.job.medDone){const p=colById(c.job.p);medAudit(!p?.alive?'patientUnavailable':!needsDoc(p)?'noLongerNeeded':'stillNeedsCare')}}if(c.job?.type==='Cook'&&c.job.paid&&c.job.input){dropItem(tileOf(c),c.job.input[0],c.job.input[1]);c.job.paid=false;eco.cookRefunds=(eco.cookRefunds||0)+1;}if(c.job?.type==='Craft'&&c.job.paid&&c.job.rc){for(const [t,n] of Object.entries(c.job.rc.in))dropItem(tileOf(c),t,n);c.job.paid=false}if(c.job&&c.job.type==='Bury'&&c.job.body){placeCorpse(tileOf(c),c.job.body.nm,c.job.body.cid,c.job.body.col);c.job.body=null}if(c.job&&c.job.type==='Doctor'&&c.job.stage==='carry'){const p=colById(c.job.p);if(p)p.carriedBy=null}freeRes(c);cargoVisual(c)
+function endJob(c){
+ if(c.job?.relief)medAudit(c.job.medDone?'reliefCompleted':'reliefInterrupted');
+ if(c.job?.type==='Doctor'){const patient=colById(c.job.p);if(patient?.job?.type==='MedicalWait'&&patient.job.doctor===c.id)endJob(patient);if(c.job.medReserved){dropItem(tileOf(c),'medicine',1);c.job.medReserved=false;medAudit('medicineReturned')} medAudit(c.job.medDone?'completedJobs':'endedWithoutTreatment');if(!c.job.medDone){const p=colById(c.job.p);medAudit(!p?.alive?'patientUnavailable':!needsDoc(p)?'noLongerNeeded':'stillNeedsCare')}}if(c.job?.type==='Cook'&&c.job.paid&&c.job.input){dropItem(tileOf(c),c.job.input[0],c.job.input[1]);c.job.paid=false;eco.cookRefunds=(eco.cookRefunds||0)+1;}if(c.job?.type==='Craft'&&c.job.paid&&c.job.rc){for(const [t,n] of Object.entries(c.job.rc.in))dropItem(tileOf(c),t,n);c.job.paid=false}if(c.job&&c.job.type==='Bury'&&c.job.body){placeCorpse(tileOf(c),c.job.body.nm,c.job.body.cid,c.job.body.col);c.job.body=null}if(c.job&&c.job.type==='Doctor'&&c.job.stage==='carry'){const p=colById(c.job.p);if(p)p.carriedBy=null}freeRes(c);cargoVisual(c)
  if(c.hand){if(c.hand.forE){const e=colById(c.employer);if(e)e.pocket[c.hand.t]=(e.pocket[c.hand.t]||0)+c.hand.n}else c.pocket[c.hand.t]=(c.pocket[c.hand.t]||0)+c.hand.n;c.hand=null}
  if(c.job&&c.job.type==='Sleep'&&c.job.bed>=0&&st[c.job.bed])st[c.job.bed].occ=null;
  c.job=null;c.path=[];c.sleeping=false;c.thief=false}
@@ -550,7 +552,7 @@ function repairEligible(c,o){const p=eco.plots.find(p=>p.id===o.plot);if(o.reloc
 function planRepair(c){if(c.contract&&(c.pri.Repair??c.pri.Build??0)<=0)return false;if((c.repairCD||0)>time)return false;c.repairCD=time+1/24;const orders=repairOrders();const a=orders.filter(o=>{const d=eco.repairRejections||(eco.repairRejections={reserved:0,materials:0,other:0,missing:{}});if(isRes('repair'+o.i,c)){d.reserved++;return false}if(repairEligible(c,o))return true;const S=stock();if(!canAfford(o.cost,S)){d.materials++;for(const [k,n] of Object.entries(o.cost))if((S[k]||0)<n)d.missing[k]=(d.missing[k]||0)+1;}else d.other++;return false});const audit=eco.repairScheduling||(eco.repairScheduling={checks:0,ordersSeen:0,eligible:0,noEligible:0,noPath:0,assigned:0});audit.checks++;audit.ordersSeen+=orders.length;audit.eligible+=a.length;if(!a.length){audit.noEligible++;return false}const r=seekAdj(c,i=>a.some(o=>o.i===i));if(!r){audit.noPath++;return false}audit.assigned++;const o=a.find(o=>o.i===r.tgt);if(!reserve(c,'repair'+o.i))return false;startJob(c,{type:'Repair',tgt:o.i,order:o,w:0},r.path);return true}
 function tryJob(c,type){const a=(eco.capacityAudit??={})[type]??=((eco.capacityAudit[type])={attempts:0,assigned:0,reasons:{}});a.attempts++;const ok=tryJobCore(c,type,a);if(ok)a.assigned++;return ok}
 function capacityFail(a,k){a.reasons[k]=(a.reasons[k]||0)+1;return false}
-function tryJobCore(c,type,a){const S=stock();let r;
+function tryJobCore(c,type,a,emergencyPatient=null){const S=stock();let r;
  switch(type){
  case 'Repair':return planRepair(c);
  case 'Haul':{if((c.haulCD||0)>time)return false;if(cargoCount(c)){if(cargoDestination(c))return true;c.haulCD=time+1/48;return false;}{const cp=i=>items[i]&&items[i].t==='corpse'&&!isRes('it'+i,c),gv=i=>st[i]&&st[i].built&&st[i].t==='grave'&&!st[i].dead&&!isRes('gv'+i,c);if(anyOf(cp)&&anyOf(gv)){const r0=seekOn(c,cp,150);if(r0){reserve(c,'it'+r0.tgt);startJob(c,{type:'Bury',tgt:r0.tgt,stage:0},r0.path);return true}}}
@@ -573,7 +575,7 @@ function tryJobCore(c,type,a){const S=stock();let r;
  case 'Farm':{const p=i=>zone[i]===2&&!solid(i)&&!st[i]&&!obj[i]&&!items[i]&&!isRes('fa'+i,c)&&(!crop[i]||crop[i].g>=1);if(!anyOf(p))return capacityFail(a,"noEligibleTarget");r=seekOn(c,i=>p(i)&&!!crop[i])||seekOn(c,p);if(!r)return capacityFail(a,"noRoute");reserve(c,'fa'+r.tgt);startJob(c,{type,tgt:r.tgt,w:0},r.path);return true}
  case 'Cook':{if((S.meal||0)>=eco.mealTarget)return capacityFail(a,"mealTargetMet");if(!mealBatch(S))return capacityFail(a,"missingIngredients");const p=i=>st[i]&&st[i].built&&(st[i].t==='campfire'||st[i].t==='stove')&&!isRes('w'+i,c);if(!anyOf(p))return capacityFail(a,"noEligibleTarget");r=seekAdj(c,p);if(!r)return capacityFail(a,"noRoute");reserve(c,'w'+r.tgt);startJob(c,{type,tgt:r.tgt,w:0,paid:false},r.path);return true}
  case 'Doctor':{
-  const pts=cols.filter(p=>p!==c&&needsDoc(p)&&p.carriedBy==null&&p.kidnapBy==null&&
+  const pts=cols.filter(p=>(!emergencyPatient||p===emergencyPatient)&&p!==c&&needsDoc(p)&&p.carriedBy==null&&p.kidnapBy==null&&
     !isRes('doc'+p.id,c)&&(p.z||0)===(c.z||0));
   pts.sort((a,b)=>carePriority(a)-carePriority(b)||Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y));
   for(const p of pts){
@@ -827,6 +829,36 @@ function feedPatient(p){
   p.food=Math.min(100,p.food+(FOOD[t]?.f||30));medAudit('patientsFed');return true;
  }
  medAudit('noPatientFood');return false;
+}
+// Adaptive Lab dispatches one ordinary care job at a time per patient.
+// No priority edits, free treatment, or interruption of hauling and combat.
+function dispatchRelief(){
+ const patients=cols.filter(p=>p.alive&&p.downed&&!p.jail&&p.carriedBy==null&&p.kidnapBy==null&&
+  (p.bleed>.001||p.food<25)&&!res.has('doc'+p.id));
+ if(!patients.length)return;
+ // The ordinary doctor and combat routines retain control during raids.
+ if(raidOn()){medAudit('reliefRaidDeferrals');return}
+ patients.sort((a,b)=>carePriority(a)-carePriority(b)||b.bleed-a.bleed||a.food-b.food);
+ for(const p of patients){
+  if(nearestHostile(p,10)){medAudit('reliefUnsafe');continue}
+  const feeding=!activeInjury(p)&&needsFeeding(p)&&patientFoods.some(t=>stock()[t]>0);
+  const eligible=cols.filter(c=>c.alive&&!c.kid&&!c.downed&&!c.jail&&!c.drafted&&!c.sleeping&&
+   !(c.held>0)&&!c.thief&&c.health>=60&&c.rest>=30&&c.food>=35&&!(c.bleed>.001)&&
+   (c.z||0)===(p.z||0)&&(feeding||c.pri.Doctor>0)&&!c.hand&&!cargoCount(c)&&
+   (!c.job||['Wander','Stroll','Chop','Farm','Mine'].includes(c.job.type))&&!nearestHostile(c,10));
+  if(!eligible.length){medAudit('reliefUnavailable');continue}
+  const distance=c=>Math.hypot(c.x-p.x,c.y-p.y);
+  eligible.sort((a,b)=>distance(a)-distance(b)||b.sk.med-a.sk.med);
+  for(const c of eligible){
+   if(!medicalApproach(c,p))continue;
+   if(c.job)endJob(c);
+   if(!tryJobCore(c,'Doctor',null,p))continue;
+   c.job.relief=true;
+   medAudit('reliefAssigned');
+   if(!c.pri.Doctor)medAudit('reliefVolunteers');
+   break;
+  }
+ }
 }
 function carePriority(p){
  if((p.bleed||0)>0.001)return 0;
@@ -2039,6 +2071,10 @@ function weatherGround(dt){bsT-=dt;if(bsT<=0){bsT=5;rebuildBS()}const w=eco.weat
  if(w==='rain'&&T>1)sg-=dt/200;eco.wetG=clamp(wg,0,1);eco.snowG=clamp(sg,0,1);
  trafT+=dt;if(trafT>10){trafT=0;for(let i=0;i<N;i++)if(traf[i])traf[i]--}}
 function step(dt){
+ if(labFast&&labAutoManagement&&eco.labFounding&&eco.reliefEnabled===true&&time>=(eco.nextRelief??0)){
+  eco.nextRelief=time+2/DAY;
+  dispatchRelief();
+ }
  // Recheck a pending site at midday, without repeating the daily purchases.
  if(labFast&&labAutoManagement&&eco.labFounding&&eco.labClearance&&time%1<0.5&&time%1+dt/DAY>=0.5)labDevelop(true);
  const pd=Math.floor(time-0.25);time+=dt/DAY;if(Math.floor(time-0.25)>pd){dawn();labRecord();}weatherGround(dt);
@@ -4161,6 +4197,7 @@ function labSample(){const a=cols.filter(c=>c.alive),S=stock();return {annexesPl
  hungryDowned:a.filter(c=>c.downed&&needsFeeding(c)).length,
  standingAdults:a.filter(c=>!c.downed&&!c.kid&&!c.jail).length,
  activeDoctors:a.filter(c=>c.job?.type==='Doctor').length,
+ reliefEnabled:eco.reliefEnabled===true,activeRelief:a.filter(c=>c.job?.relief).length,
  downedCount:a.filter(c=>c.downed).length,infectedCount:a.filter(c=>c.inf>0).length,
  floorRest:!eco.labFounding||eco.floorRest!==false,sleepAudit:{...eco.sleepAudit},exposure:JSON.parse(JSON.stringify(labExposure)),adaptive:labAutoManagement,peaceful:labPeaceful,storageRelocatedUnits:eco.storageRelocatedUnits||0,relocationFallbacks:eco.relocationFallbacks||0,labDevelopment:eco.labDevelopment||null,agricultureAudit:eco.agricultureAudit||null,ingredientDemand:ingredientDemand(S),capacityAudit:JSON.parse(JSON.stringify(eco.capacityAudit||{})),employment:JSON.parse(JSON.stringify(eco.employmentAudit||{})),cashFlow:labCashFlow(a),wealth:labWealth(a),woodOrdered:eco.woodOrdered||0,woodHarvested:eco.woodHarvested||0,maintenanceWoodNeed:maintenanceWoodNeed(),familyAudit:familyAudit(),coordinatedRestOrders:eco.coordinatedRestOrders||0,familyMoves:eco.familyMoves||0,roadOrders:eco.roadOrders||0,buildingInspection:inspectPrivateBuildings(),repairScheduling:eco.repairScheduling||{},repairRejections:JSON.parse(JSON.stringify(eco.repairRejections||{})),repairAudit:{autoRelocationOrders:eco.autoRelocationOrders||0,relocationsCompleted:eco.relocationsCompleted||0,maintenanceCompleted:eco.maintenanceCompleted||0,pending:repairOrders().length,completed:eco.repairCompleted||0,cancelled:eco.repairCancelled||0},medicalAudit:{...(eco.medAudit||{})},diagnostics:labDetail(a,S),transportEquipped:eco.transportEquipped||0,transportActive:a.filter(c=>c.transport).length,transportCapacity:a.reduce((n,c)=>n+cargoCapacity(c),0),fishCaught:eco.fishCaught||0,cookCycles:eco.cookCycles||0,craftCycles:eco.craftCycles||0,digCycles:eco.digCycles||0,cookRefunds:eco.cookRefunds||0,productionContinues:eco.productionContinues||0,fuelTarget:fuelTarget(),fuelStockEquivalent:(S.wood||0)+2*(S.coal||0),fuelShortDays:eco.fuelShortDays||0,fuelWoodUsed:eco.fuelWoodUsed||0,fuelCoalUsed:eco.fuelCoalUsed||0,fuelExportProtected:eco.fuelExportProtected||0,provisionsBought:eco.provisionsBought||0,foodCollections:eco.foodCollections||0,foodCollectionFailures:eco.foodCollectionFailures||0,portableFoodNutrition:a.reduce((n,c)=>n+provisionNutrition(c),0),haulCombined:eco.haulCombined||0,haulCollectionSteps:eco.haulCollectionSteps||0,haulDeliverySteps:eco.haulDeliverySteps||0,haulPicked:eco.haulPicked||0,haulDelivered:eco.haulDelivered||0,haulLoads:eco.haulLoads||0,haulLoadUnits:eco.haulLoadUnits||0,cargoInTransit:a.reduce((n,c)=>n+cargoCount(c),0),reservationCleanup:eco.reservationCleanup||0,activeReservations:res.size,foodExports:{...(eco.foodExports||{})},foodExportProtected:eco.foodExportProtected||0,foodReserveTarget:foodReserveTarget(),foodProduction:{...(eco.foodProduction||{})},day:dayCount,time,autoManagement:labAutoManagement,policy:{...labPolicy},ledgerYesterday:{...eco.ledY},ledgerToday:{...eco.led},livingCostAudit:eco.livingCostAudit||null,renewalHistory:(eco.renewalHistory||[]).filter(r=>r.day===dayCount),renewalTotals:{...(eco.renewalTotals||{})},contracted:a.filter(c=>c.contract).length,strikeActive:time<eco.strikeUntil,events:labEvents.slice(),meanHunger:a.length?a.reduce((n,c)=>n+c.food,0)/a.length:null,meanHealth:a.length?a.reduce((n,c)=>n+c.health,0)/a.length:null,unpaidWages:a.reduce((n,c)=>n+(c.owed||0),0),managerPresent:!!manager(),fuelAvailable:eco.fuelOk??null,population:a.length,awayPopulation:awayCols.length,captivePopulation:awayCols.filter(c=>c.away&&c.away.captive).length,children:a.filter(c=>c.kid).length,treasury:eco.funds,citizenCash:a.reduce((n,c)=>n+(c.money||0),0),unhoused:a.filter(c=>c.homeId==null).length,beds:homes.reduce((n,h)=>n+homeStats(h).beds,0),retailers:a.filter(c=>c.role==='storekeeper').length,manufacturers:a.filter(c=>c.role==='manufacturer').length,privateEmployees:a.filter(c=>c.employer!=null).length,foodDays:foodDays(),foodSpoiledToday:eco.foodSpoiledToday||0,foodSpoiledTotal:eco.foodSpoiledTotal||0,stock:Object.fromEntries(['meal','bread','veg','berries','meat','wood','planks'].map(k=>[k,S[k]||0])),plots:eco.plots.map(p=>({id:p.id,kind:p.kind,stage:p.stage,owner:p.owner,status:p.productionStatus||null}))};}
 function labRecord(){try{labRows.push(labSample());if(labRows.length>10000)labRows.shift();if(labTarget!==null&&(dayCount>=labTarget||!cols.some(c=>c.alive))){labTarget=null;setSpeed(0);log('Lab run stopped at day '+dayCount)}}catch(e){console.warn('Lab sample failed',e)}}
@@ -4188,11 +4225,16 @@ function labUI(){setSpeed(0);const d=document.createElement('dialog');d.style.cs
   row.style.display='block';
   row.append(rest,' Seek a barracks floor when beds are full (new sleep jobs)');
   d.append(row);
+  const relief=document.createElement('input'),help=document.createElement('label');
+  relief.type='checkbox';relief.id='labRelief';relief.checked=eco.reliefEnabled===true;
+  relief.onchange=()=>{eco.reliefEnabled=relief.checked;refresh()};
+  help.style.display='block';help.append(relief,' Emergency staffing after raids (experimental, adaptive fast runs)');d.append(help);
  }
  d.append(summary,exposureSummary);
  const pre=document.createElement('pre');pre.style.cssText='white-space:pre-wrap;overflow:auto;max-height:28vh';d.append(pre);const refresh=()=>{try{const current=labSample();
  summary.textContent=labClimates[current.climate]+' · '+world.env.n+' · Seed '+world.seed+' · Day '+current.day+' · Population '+current.population+' ('+current.downedCount+' downed, '+current.infectedCount+' infected) · Barracks '+current.barracksResidents+'/'+current.barracksBeds+' · Unhoused '+current.unhoused+' · Food '+Number(current.foodDays).toFixed(1)+' days · Treasury '+current.treasury+'c';
  if(current.downedCount)summary.textContent+=' · '+current.hungryDowned+' downed and hungry · '+current.activeDoctors+' on care jobs'+(current.standingAdults?'':' · No standing adult available');
+ if(current.medicalAudit.reliefAssigned)summary.textContent+=' · Emergency visits: '+(current.medicalAudit.reliefCompleted||0)+' completed, '+current.activeRelief+' active, '+(current.medicalAudit.reliefInterrupted||0)+' interrupted';
  const sleep=current.sleepAudit;
  if(eco.labFounding)summary.textContent+=' · Sleep starts: '+(sleep.bed||0)+' in bed, '+(sleep.sheltered||0)+' on reserved floors, '+(sleep.outdoor||0)+' on outdoor ground, '+((sleep.indoorGround||0)+(sleep.underground||0))+' elsewhere · Cold damage checks during sleep: '+(sleep.coldDamageChecks||0)+' ('+(sleep.coldOnReservedFloor||0)+' on reserved floors) · Cold reroutes: '+(sleep.coldMoves||0)+' of '+(sleep.coldRetries||0)+' checks';
  const readings=Object.values(current.exposure);
