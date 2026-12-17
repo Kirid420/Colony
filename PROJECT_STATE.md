@@ -99,3 +99,6 @@ Ordinary stone now adds a seeded fossil on mining at 0.4% surface and 4% undergr
 Run node tools/roof-options.cjs for the six slate previews. Ground footprint checked against roofProfile. Raised wings are visual mockups only. Current playable levels remain surface and underground. Await design selection before changing the renderer.
 
 Hybrid comparison added to tools/roof-options.cjs. Four hand-selected wings get independent hips and the courtyard core stays connected. Upper floor remains a mockup. No gameplay change.
+
+## Connected roofs and finishes
+Option 3 now draws one cached distance field per connected roof. Slate default. Run node tools/roof-stress.cjs to compare slate, cedar, clay, thatch, copper and scalloped tiles. Finishes are renderer previews pending selection. Tested standard house and 386 interior tiles in one connected roof, no misses or covered grass with trees, zoom 9/14/24/48. Bare courtyard still classified as a room. Next review finishes and large-map performance.

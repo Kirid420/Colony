@@ -29,7 +29,8 @@ for(const v of [0,1]){
 }
 const profile=roofProfile();
 const stats={floors:floors.size,missing:[...floors].filter(i=>!profile.has(i)).length,
- pitches:new Set(profile.values()).size,coveredYard:profile.has(yard),overGrass:[...profile.keys()].filter(i=>!floors.has(i)&&!st[i]).length};
+ buildings:new Set(profile.values()).size,coveredYard:profile.has(yard),overGrass:[...profile.keys()].filter(i=>!floors.has(i)&&!st[i]).length};
+for(const name of Object.keys(roofColors)){roofFinish=name;draw();data['material-'+name]=cv.toDataURL('image/jpeg',.96)}roofFinish='slate';
 for(const z of [9,14,24,48]){cam.z=z;draw()}
 obj[yard]=obj[idx(29,30)]=null;
 recalcRooms();stats.bareYardRoof=roofProfile().has(yard);

@@ -112,7 +112,7 @@ function renderOption(style,raised){
  }
  return layer;
 }
-drawRoofTile=()=>{};
+drawConnectedRoof=()=>{};
 draw();
 const base=artCanvas(cv.width,cv.height);base.getContext('2d').drawImage(cv,0,0);
 for(const style of ['gable','hip','joined','hybrid'])for(const raised of [false,true]){
