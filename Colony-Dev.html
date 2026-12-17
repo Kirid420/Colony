@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Colony-Dev · 331683a</title>
+<title>Colony-Dev · d518c32</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#e4e4e4;font:13px/1.35 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -307,7 +307,7 @@ body button:focus-visible{outline:2px solid #f6913a!important;outline-offset:-3p
 #hoverNote{position:fixed;z-index:1000;pointer-events:none;max-width:min(310px,calc(100vw - 16px));padding:7px 10px;color:#ffefce;background:#261a0ffb;border:1px solid #c69650;box-shadow:0 3px 10px #110900aa;font:13px/1.4 var(--ui);overflow-wrap:break-word}
 @media(max-width:700px){#panel .paygrid td.p,#panel .wg td.p{min-width:35px}#panel .jobGlyph{height:35px}#panel .paygrid .nameToggle{max-width:96px}}
 </style>
-<meta name='colony-revision' content='331683af773643c4c489f1dcc477593aa84d66b2'></head><body>
+<meta name='colony-revision' content='d518c32ca360e311f5cb5c227b4e83f31328f12b'></head><body>
 <canvas id="c"></canvas><div id="vig"></div>
 
 <div id="dec" style="position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--th,44px) + 80px);z-index:8;max-width:460px;width:calc(100% - 20px);background:#1d2430f8;border:2px solid #ffd166;border-radius:10px;padding:10px;display:none"></div><div id="ng" style="position:absolute;inset:0;z-index:20;background:#0b0e13f4;overflow:auto;display:none;padding:12px;touch-action:pan-y"></div><div id="cbar"></div><div id="aupanel" style="display:none;position:absolute;right:6px;bottom:calc(var(--bh,80px) + 150px);z-index:9;background:#13171cf2;border:1px solid #2c333d;border-radius:6px;padding:8px 10px;font-size:12px;width:210px"></div><div id="tinfo" aria-live="off"></div><div id="stat"><div class="sbtn"><button id="lay" title="Surface / underground">⬇️ Below</button><button id="ov" class="on" title="Home colors">🏠</button><button id="aub" title="Sound settings">🔊</button><button id="roofb" title="Show rooftops">Roof</button><button id="hd" class="on">HD</button><button id="zi">＋</button><button id="zo">－</button></div><div id="clock"></div><div class="sbtn"><button data-sp="0" title="Pause (Space)" aria-label="Pause (Space)">⏸</button><button data-sp="1" title="Normal speed (1)" aria-label="Normal speed (1)">▶</button><button data-sp="2" title="Double speed (2)" aria-label="Double speed (2)">▶▶</button><button data-sp="4" title="Quadruple speed (3)" aria-label="Quadruple speed (3)">▶▶▶</button></div><div><span class="st" id="funds"></span><span class="st" id="pop"></span><span class="st" id="ship" style="display:none"></span></div></div><div id="lcol"><div id="goal"></div><div id="res"></div></div><div id="alerts" style="position:absolute;right:6px;top:calc(var(--th,44px) + 78px);z-index:6;display:flex;flex-direction:column;gap:4px;align-items:flex-end;max-width:48%"></div><div id="info"></div><div id="panel"></div>
@@ -644,7 +644,7 @@ function recalcRooms(){
  for(const rl of groups.values()){const tiles=[];for(const k of rl)tiles.push(...rooms[k].tiles);
   const tally=new Map();for(const t of tiles){const o=oldOf[t];if(o>=0)tally.set(o,(tally.get(o)||0)+1)}
   let best=-1,bc=0;for(const [o,n] of tally)if(n>bc&&!taken.has(o)){best=o;bc=n}
-  let h;if(best>=0){taken.add(best);const o=oldHomes[best];h={id:o.id,name:o.name,mode:o.mode,price:o.price,owner:o.owner,residents:o.residents,color:o.color}}
+  let h;if(best>=0){taken.add(best);const o=oldHomes[best];h={id:o.id,name:o.name,mode:o.mode,price:o.price,owner:o.owner,residents:o.residents,color:o.color,roofTier:o.roofTier}}
   else{homeSeq++;h={id:homeSeq,name:'Home '+homeSeq,mode:'public',price:8,owner:'company',residents:[],color:HCOL[homeSeq%HCOL.length]}}
   h.tiles=tiles;h.rooms=rl.length;h.rl=rl;homes.push(h);for(const t of tiles)homeOf[t]=homes.length-1}
  for(const h of homes){const set=new Set(h.tiles);h.edges=[];let mx=1e9,my=1e9;for(const t of h.tiles){const x=X(t),y=Y(t);if(y<my||(y===my&&x<mx)){mx=x;my=y}
@@ -1708,6 +1708,7 @@ function dawn(){retryResourceDrops();sweepReservations();const prevS=seasonIdx()
   if(!c.contract)continue;const f=fair(c);
   const fw=f*wf+(c.role==='manager'||c.role==='security'?0:0);if(due<fw*0.6){c.under++;addThought(c,'fair',`Underpaid (${due}c for ${Math.round(wf*100)}% of a shift)`,-6,1)}else{c.under=0;if(due>=fw*1.4)addThought(c,'fair','Well paid',5,1)}
   if((c.under>=3||c.owed>40)&&c.mood<35&&R()<0.5&&!c.contract.pending){c.contract.pending={ask:renewalAsk(c,c.contract.term||eco.cLen),day:dayCount,reason:'pay grievance'};renewalRecord(c,'grievanceRequested',c.contract.pending.ask);log(c.name+' requests renegotiation before resigning.')}}
+ updateRoofIncome(alive);
  // Living-cost diagnostics: preserve payment policy and record each eligibility gate.
  {const payroll=Math.max(0,-(eco.led.Wages||0));const surplus=Math.max(0,Object.values(eco.ledY).reduce((a,b)=>a+b,0));const reserveHeadroom=Math.floor(eco.funds-800-7*payroll);const budget=Math.max(0,Math.min(Math.floor(surplus*.5),reserveHeadroom));let left=budget;
  const d=eco.livingCostAudit={day:dayCount,payroll,surplus,reserveHeadroom,budget,unpaid,mealPrice:eco.prices.meal||5,paid:0,recipients:0,workers:0,rejected:{noContract:0,child:0,jailed:0,downed:0,noPay:0,income:0,savings:0,budget:0,arrears:0},details:[]};
@@ -2306,7 +2307,7 @@ const decObj=(o,A)=>{for(let q=0;q<o.length;q+=4){const i=o[q],t=o[q+1];A[i]=t==
 const sparse=A=>{const o=[];for(let i=0;i<A.length;i++)if(A[i]!=null)o.push([i,A[i]]);return o};
 function serialize(){return {v:4,world,W,H,ter:rle(ter),ore:rle(ore),zcrop:sparse(zcrop),objE:encObj(obj),crop:sparse(crop),st:sparse(st.map(s=>s?Object.assign({},s,{rooms:undefined}):null)),floors:sparse(floors),items:sparse(items),zone:rle(zone),lava:rle(lava),soil:rle(soil),rockT:rle(rockT),traf:rle(traf),bare:rle(bare),gh:rle(gh.length===N?gh:(seedGrass(),gh)),pileOf:rle(pileOf),des:sparse(des),wire:rle(wire),burnt:rle(burnt),fire:[...fireSet].map(i=>[i,fireA[i],fuelL[i]]),
  cols:cols.map(c=>Object.assign({},c,{shot:null})),animals,eco,time,dayCount,homeSeq,aSeq,prisoners:prisoners.map(p=>Object.assign({},p,{job:null,path:[]})),awayCols:awayCols.map(p=>Object.assign({},p,{job:null,path:[]})),
- homes:homes.map(h=>({id:h.id,name:h.name,mode:h.mode,price:h.price,owner:h.owner,residents:h.residents,color:h.color,tiles:h.tiles})),LOG:LOG.slice(0,60),cam,planMode:[...planMode],taskReservations:[...res]}}
+ homes:homes.map(h=>({id:h.id,name:h.name,mode:h.mode,price:h.price,owner:h.owner,residents:h.residents,color:h.color,roofTier:h.roofTier,tiles:h.tiles})),LOG:LOG.slice(0,60),cam,planMode:[...planMode],taskReservations:[...res]}}
 function deserialize(S){if(!S||(S.v!==3&&S.v!==4))return false;allocWorld(S.W,S.H);world=S.world;resetWorld();const V4=S.v===4,ld=(k,a)=>{if(!S[k])return;if(V4)unrle(S[k],a);else a.set(S[k])};ld('ter',ter);ld('ore',ore);ld('zone',zone);ld('wire',wire);ld('soil',soil);ld('lava',lava);ld('rockT',rockT);ld('burnt',burnt);ld('traf',traf);ld('bare',bare);gh=new Uint8Array(N);if(S.gh)ld('gh',gh);else gh=new Uint8Array(0);ld('pileOf',pileOf);if(V4){for(const k of ['zcrop','obj','crop','st','items','des']){const T=[];for(const [i,v] of S[k]||[])T[i]=v;S[k]=T}if(S.objE)decObj(S.objE,S.obj)}for(const [i,f,u] of S.fire||[]){fireA[i]=f;fuelL[i]=u;fireSet.add(i)}pwDirty=true;
  for(let i=0;i<NN;i++){zcrop[i]=S.zcrop[i]||null;obj[i]=S.obj[i]||null;crop[i]=S.crop[i]||null;st[i]=S.st[i]||null;if(st[i]&&st[i].t==='door')st[i].material=st[i].material||'wood';items[i]=S.items[i]||null;des[i]=S.des[i]||null}
  for(const [i,f] of S.floors||[])if(i>=0&&i<N)floors[i]=f;for(let i=0;i<N;i++)if(st[i]?.t==='floor'){floors[i]=st[i];st[i]=null;}
@@ -4457,9 +4458,10 @@ function roofProfile(){
  // One continuous height field per connected building.
  for(const i of footprint){
   if(sections.has(i))continue;
-  const roof={cells:[i],x:X(i),y:Y(i),right:X(i),bottom:Y(i)};
+  const roof={households:new Set(),cells:[i],x:X(i),y:Y(i),right:X(i),bottom:Y(i)};
   sections.set(i,roof);
   for(const j of roof.cells){
+   const home=homes[homeOf[j]];if(home)roof.households.add(home);
    const x=X(j),y=Y(j);
    roof.x=Math.min(roof.x,x);roof.y=Math.min(roof.y,y);
    roof.right=Math.max(roof.right,x);roof.bottom=Math.max(roof.bottom,y);
@@ -4473,7 +4475,35 @@ function roofProfile(){
  roofProfiles.set(rooms,sections);return sections;
 }
 const roofColors={slate:[94,121,142],cedar:[157,95,53],clay:[190,80,44],thatch:[193,151,78],copper:[76,137,120],scallop:[106,88,112]};
-let roofFinish='slate';
+let roofFinish=null; // Preview override only
+const roofTiers=['thatch','cedar','clay','slate','scallop','copper'];
+function roofEarnings(c){
+ const f=c.cashFlow||{};
+ return (f.wages||0)+(f.freelance||0)+(c.privateEarn||0)+(c.bizSales||0)
+  -(c.bizPurchases||0)-(c.bizTax||0)-(c.privatePayroll||0);
+}
+function updateRoofIncome(alive){
+ for(const c of alive){
+  if(c.kid)continue;
+  const total=roofEarnings(c);
+  // Establish a baseline for old saves without counting lifetime receipts as one day.
+  const earned=c.roofBaseline==null?(c.contract?c.lastPay||0:c.employer!=null?privatePay(c):0):total-c.roofBaseline;
+  c.roofBaseline=total;
+  c.roofIncome=.8*(c.roofIncome??earned)+.2*earned;
+ }
+ for(const h of homes){
+  const adults=h.residents.map(colById).filter(c=>c?.alive&&!c.kid);
+  if(!adults.length)continue;
+  const daily=adults.reduce((v,c)=>v+Math.max(0,c.roofIncome||0),0);
+  const tier=[6,12,18,26,36].filter(n=>daily>=n).length;
+  h.roofTier=Math.max(h.roofTier??0,tier);
+ }
+}
+function occupiedRoofFinish(roof){
+ let tier=-1;
+ for(const h of roof.households)tier=Math.max(tier,h.roofTier??-1);
+ return roofTiers[tier]||'slate';
+}
 function roofSurface(roof,finish){
  const cols=roof.right-roof.x+1,rows=roof.bottom-roof.y+1;
  const tile=Math.max(1,Math.min(34,Math.floor(Math.sqrt(1800000/(cols*rows))),Math.floor(4096/Math.max(cols,rows))));
@@ -4555,7 +4585,8 @@ for(const s of [1,-1])for(let j=0;j<n;j++){
   return {c,tile,finish};
 }
 function drawConnectedRoof(roof,z,dark){
- if(roof.surface?.finish!==roofFinish)roof.surface=roofSurface(roof,roofFinish);
+ const finish=roofFinish||occupiedRoofFinish(roof);
+ if(roof.surface?.finish!==finish)roof.surface=roofSurface(roof,finish);
  const {c,tile}=roof.surface,scale=z/tile;
  cx.save();
  cx.shadowColor='#120e09aa';cx.shadowBlur=z*.13;cx.shadowOffsetY=z*.12;
