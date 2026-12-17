@@ -94,3 +94,6 @@ Roof view now merges enclosed spaces across partitions and covers rear and side 
 Run node tools/roof-stress.cjs and node tools/fossil-check.cjs from the repo root with Playwright and system Chromium. Both use disposable browser pages.
 [Open](docs/graphics/stress-open.jpg) and [roofed](docs/graphics/stress-roof.jpg) test building has 386 interior tiles, 20 pitches, zero missing interior tiles and zero covered outdoor grass tiles with trees. [Clearing the courtyard](docs/graphics/stress-bare.jpg) makes it an enclosed room. Next investigate explicit open-sky designation and material continuity across stepped roofs.
 Ordinary stone now adds a seeded fossil on mining at 0.4% surface and 4% underground. Controlled uniform stone yielded 41 and 465 respectively in 12,288 tiles each. Tested ore exclusion, hidden legacy deposits, both mining drops and sprite loading. Existing fossil deposits remain guaranteed and hidden.
+
+## Roof comparison
+Run node tools/roof-options.cjs for the six slate previews. Ground footprint checked against roofProfile. Raised wings are visual mockups only. Current playable levels remain surface and underground. Await design selection before changing the renderer.
