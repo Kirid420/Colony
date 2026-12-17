@@ -15,7 +15,7 @@ parser.add_argument("seeds", type=int, nargs="*", default=[4242, 8127, 13337])
 args = parser.parse_args()
 writer = csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(["seed", "climate", "day", "population", "unhoused", "barracksBeds",
-                 "annexesPlanned", "bedShortfall", "woodBudget", "inaccessibleLots", "blockedAnnexes"])
+                 "annexesPlanned", "bedShortfall", "woodBudget", "inaccessibleLots", "blockedAnnexes", "frontage", "foodDays", "treasury"])
 
 
 def record(seed, r):
@@ -23,7 +23,8 @@ def record(seed, r):
     writer.writerow([seed, r["climate"], r["day"], r["population"], r["unhoused"],
                      r["barracksBeds"], r["annexesPlanned"], a["bedShortfall"],
                      a.get("shelterBudget", {}).get("wood"),
-                     json.dumps(a.get("inaccessibleLots", [])), json.dumps(a.get("blockedAnnexes", []))])
+                     json.dumps(a.get("inaccessibleLots", [])), json.dumps(a.get("blockedAnnexes", [])),
+                     json.dumps(a.get("frontage")), r["foodDays"], r["treasury"]])
 
 
 if __name__ == "__main__":
@@ -36,7 +37,11 @@ if __name__ == "__main__":
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(f"http://127.0.0.1:{server.server_port}/index.html?seed={seed}&climate={args.climate}")
-            page.evaluate("()=>{labFast=labAutoManagement=true;labDevelop()}")
+            initial = page.evaluate("""()=>{
+              labFast=labAutoManagement=true;labDevelop();
+              return {origin:eco.labShelters[0]?.origin,frontage:eco.labDevelopment.frontage};
+            }""")
+            print(seed, args.climate, json.dumps(initial), file=sys.stderr)
             for day in range(2, 9):
                 row = page.evaluate("""()=>{
                   const d=dayCount;

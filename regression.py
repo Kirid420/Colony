@@ -114,6 +114,15 @@ with sync_playwright() as playwright:
       }
       const worker=cols.find(c=>c.alive),lot={i,cells};
       if(!labAccessibleLot(lot,worker))throw Error('Open approach rejected');
+      // A small detour is worthwhile only when a wing is usable and needed.
+      const fallback={i:idx(3,4),score:0,cells:cells.map(j=>j-1)};
+      const choose=(extra,gap,open=j=>j!==idx(3,9),access=()=>true)=>{
+        lot.score=extra;
+        return labChooseLot([fallback,lot],access,open,worker,gap,{});
+      };
+      if(choose(.1,4)!==lot||choose(8,4)!==fallback||choose(.1,3)!==fallback||
+         choose(.1,4,()=>false)!==fallback||choose(.1,4,undefined,q=>q===fallback)!==fallback)
+        throw Error('Expansion, access or distance preference failed');
       // Only exit from the doorstep would be through the planned wall.
       const blocked=[idx(5,9),idx(7,9),idx(6,10)];
       for(const j of blocked)ter[j]=2;

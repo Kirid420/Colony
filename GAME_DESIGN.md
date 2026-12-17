@@ -52,3 +52,9 @@ The earlier “Continue Colony Sim Development” discussion identified a graphi
 The adaptive Lab should follow the sequence a careful player might use. Check available shared beds and unfinished orders first. Fit another bed into a suitable shared room, keeping the entrance accessible. When capacity is still short, compare an attached room with a separate shelter. Keep the existing structure usable while people build. Respect private ownership and planned uses. Barracks should remain a temporary option while households pursue permanent homes.
 
 The development build implements this for Lab-managed barracks. A two-bed addition shares an existing wall and doorway, with an aisle to a new entrance. Workshop expansions, changes to arbitrary player buildings and full floor-plan redesign remain future work.
+
+### Choosing space for a future wing
+
+The adaptive Lab compares lots when more than three beds are missing. It starts with the lowest-scoring reachable lot in the existing search. A clear four-row strip beyond the entrance earns up to eight score points, reduced by four times the strip's mean fertility. For ordinary clear sites, one extra tile of distance from the stockpile costs two points. A wing saves 15 wood compared with another perimeter, but holds at most two beds. The score is an experimental preference, not a conversion of wood into distance.
+
+The manager checks the future doorstep with both footprints closed. It keeps the current fallback if no eligible improvement exists. Farms and other needs can still use the land. At construction time the manager rechecks demand, ownership, access, obstructions and supplies. There is no free clearing, land reservation or change to player construction.

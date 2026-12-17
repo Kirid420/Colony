@@ -56,3 +56,17 @@ None of these six runs planned a wing. Shared beds saw use, so evaluate expansio
 Compare [daily housing decisions](housing-access.csv) with [the previous week](barracks-week.csv). On day 4 of seed 13337 the old manager chose lot 1979. A worker could not reach its entrance and all 19 pieces remained unfinished through day 8. The access check skipped 1979 and 1899. The replacement shelter brought housing from six to eight by day 5. All ten survived the week. On day 8 the remaining wood budget was 24, below even the 34 needed for a wing. A bed, bush and terrain obstructed the three possible extensions.
 
 Day 8 housing on seeds 4242 and 8127 remained 9 of 9 and 10 of 10 survivors respectively. One death on 4242 persisted. No mountain colony built a wing. See the [replay instructions and limitations](LAB.md#housing-access-replay).
+
+## Allowing space for a wing
+
+[Daily results](frontage-week.csv) compare c65b989 with the frontage preference. Values show previous → new. All ten survived in each paired case.
+
+| Start | First wing order day | First dawn fully housed | Day 8 food days | Day 8 cash |
+| --- | --- | --- | --- | --- |
+| Standard 8127 | 4 → 2 | 5 → 5 | 6.06 → 4.56 | 1194 → 1105 |
+| Desert 2 | 5 → 2 | 7 → 8 | 6.59 → 6.63 | 711 → 857 |
+| Desert 9 | none → 2 | 8 → 7 | 5.25 → 5.20 | 1315 → 957 |
+
+The two desert starts were chosen for changed first lots (2758 → 2687 and 2681 → 2758). Earlier extensions had mixed effects. A wing adds two beds while another barracks can add three. Compare the next bed deficit after each purchase before increasing the preference.
+
+On the routine seeds 4242, 8127 and 13337, all 30 standard survivors were housed. Desert had 28 of 30 housed and mountain had 27 of 29 housed. No wing orders occurred in those six harsh starts. One mountain death persisted on 4242.

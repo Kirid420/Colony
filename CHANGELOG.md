@@ -1,5 +1,9 @@
 # Development history
 
+## Working development — room for expansion
+
+The adaptive manager considers future wing access, distance and soil fertility during site selection. The housing replay reports the starting lot on stderr and includes daily food reserves, funds and site preferences in its CSV.
+
 ## Working development — housing access
 
 Check routes before ordering a shelter, resuming clearance or adding a wing. Record rejected lots and blocked expansion tiles in the Lab development audit. Added an isolated doorstep regression and a seven-day housing replay.

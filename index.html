@@ -1641,6 +1641,27 @@ function labAccessibleLot(site,worker){
  }
  return false;
 }
+// Compare sorted lots with the cheapest accessible fallback. The optional
+// wing saves 15 wood for up to two beds. Never wait for land to open up.
+function labChooseLot(lots,accessible,open,worker,gap,audit){
+ const base=lots.find(accessible);
+ if(!base||gap<=3)return base;
+ let best=base,score=base.score;
+ for(const lot of lots){
+  if(lot.score>=base.score+8)break;
+  const x=X(lot.i),y=Y(lot.i);
+  if(y+9>=H)continue;
+  const front=Array.from({length:20},(_,k)=>idx(x+k%5,y+5+Math.floor(k/5)));
+  if(!open(idx(x+2,y+9))||!front.every(open))continue;
+  const fertility=front.reduce((sum,i)=>sum+localFertility(i),0)/20;
+  const adjusted=lot.score-8+4*fertility;
+  if(adjusted>=score||!labAccessibleLot({i:lot.i+4*W,cells:lot.cells.concat(front)},worker))continue;
+  if(lot!==base&&!accessible(lot))continue;
+  best=lot;score=adjusted;
+  audit.frontage={fallback:base.i,selected:lot.i,extraScore:lot.score-base.score,fertility};
+ }
+ return best;
+}
 // Attach a second room across a finished barracks entrance. Leave the old door in
 // service throughout construction and preserve an aisle to the new exterior door.
 function labAnnexSite(shelters,shared,clear,accessible=()=>true,rejected=[]){
@@ -1716,14 +1737,16 @@ function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=co
   audit.inaccessibleLots.push(q.i);return false;
  };
  const extension=labAnnexSite(shelters,shared,clear,accessible,audit.blockedAnnexes);
- let p=extension||candidates.find(accessible);
+ const freeFront=i=>clear(i)&&!floors[i]&&!planMode.has(i)&&!des[i]&&!shelters.some(s=>s.cells.includes(i));
+ const choose=lots=>labChooseLot(lots,accessible,freeFront,worker,gap,audit);
+ let p=extension||(!eco.labClearance&&choose(candidates));
  // Ordinary blueprints replace ground cover. Workers must clear trees and stumps.
  const ready=i=>clear(i)||(obj[i]?.t==='plant'&&!isStump(obj[i])&&ter[i]<2&&!st[i]&&!items[i]&&!zone[i]&&!plotAt(i)&&!cols.some(c=>c.alive&&tileOf(c)===i));
  const needsChop=i=>obj[i]?.t==='tree'||isStump(obj[i]);
  const prep=i=>ready(i)||(ter[i]<2&&!st[i]&&needsChop(i)&&!items[i]&&!zone[i]&&!plotAt(i));
  if(extension)delete eco.labClearance;
- else if(eco.labClearance&&!accessible(eco.labClearance))delete eco.labClearance;
- if(!extension&&eco.labClearance){const q=eco.labClearance;if(q.cells.every(ready)){p=q;delete eco.labClearance}else if(q.cells.every(prep)){p=null;for(const i of q.cells)if(needsChop(i))des[i]='chop';audit.clearanceRemaining=q.cells.filter(needsChop).length;}else delete eco.labClearance;}else if(!p){const sites=Array.from({length:N},(_,i)=>i).filter(i=>prep(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=Array.from({length:25},(_,k)=>idx(X(i)+k%5,Y(i)+Math.floor(k/5)));return {i,cells,score:dist(i)*2+cells.filter(k=>obj[k]).length*10}}).filter(q=>q.cells.every(i=>prep(i)&&!shelters.some(h=>h.cells.includes(i)))&&clear(idx(X(q.i)+2,Y(q.i)+5))&&trees-q.cells.filter(i=>obj[i]).length>=pop*2).sort((a,b)=>a.score-b.score);const site=sites.find(accessible);if(site){
+ else if(eco.labClearance&&!accessible(eco.labClearance)){delete eco.labClearance;p=choose(candidates)}
+ if(!extension&&eco.labClearance){const q=eco.labClearance;if(q.cells.every(ready)){p=q;delete eco.labClearance}else if(q.cells.every(prep)){p=null;for(const i of q.cells)if(needsChop(i))des[i]='chop';audit.clearanceRemaining=q.cells.filter(needsChop).length;}else{delete eco.labClearance;p=choose(candidates)}}else if(!p){const sites=Array.from({length:N},(_,i)=>i).filter(i=>prep(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=Array.from({length:25},(_,k)=>idx(X(i)+k%5,Y(i)+Math.floor(k/5)));return {i,cells,score:dist(i)*2+cells.filter(k=>obj[k]).length*10}}).filter(q=>q.cells.every(i=>prep(i)&&!shelters.some(h=>h.cells.includes(i)))&&clear(idx(X(q.i)+2,Y(q.i)+5))&&trees-q.cells.filter(i=>obj[i]).length>=pop*2).sort((a,b)=>a.score-b.score);const site=choose(sites);if(site){
  if(site.cells.every(ready))p=site;
  else{
   eco.labClearance=site;p=null;

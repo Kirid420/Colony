@@ -97,3 +97,9 @@ All three standard seven-day runs ended with ten housed survivors each. See [cli
 Run `python housing_week.py > housing-access.csv` from the repository root for the three mountain seeds. Use `python housing_week.py --climate standard 4242` for one standard start. Each row pairs the dawn housing snapshot with the planner's decision that morning. A pending bed reduces the shortfall before a citizen can move in. Blank wood budgets mean the planner did not reach lot selection.
 
 The manager tests the doorstep from the first living, conscious surface colonist, excluding the entire proposed footprint. This conservative test can miss routes through tunnels or access available to another worker. It cannot guarantee future access as buildings change. The audit lists rejected lot origins in search order and the first obstructing tile per blocked wing. Empty lists can also mean the search never ran.
+
+## Expansion site comparisons
+
+Run `python housing_week.py --climate desert 2 9` and `python housing_week.py --climate standard 8127` to revisit the paired cases. The starting origin and preferred lot appear on stderr. An audit entry with equal fallback and selected origins means the cheapest lot already qualified. A preferred lot can still be unaffordable. The annex count tracks orders, not confirmed occupancy. Use `python barracks.py` for the controlled worker and occupancy check.
+
+[Daily comparisons](frontage-week.csv) cover three routine seeds across three climates and three paired replays against c65b989. Desert seeds 2 and 9 were selected because the rule changed the initial lot. They demonstrate behavior, not typical frequency. The standard 8127 comparison checks a food reserve change observed during routine testing.
