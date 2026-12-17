@@ -103,3 +103,9 @@ The manager tests the doorstep from the first living, conscious surface colonist
 Run `python housing_week.py --climate desert 2 9` and `python housing_week.py --climate standard 8127` to revisit the paired cases. The starting origin and preferred lot appear on stderr. An audit entry with equal fallback and selected origins means the cheapest lot already qualified. A preferred lot can still be unaffordable. The annex count tracks orders, not confirmed occupancy. Use `python barracks.py` for the controlled worker and occupancy check.
 
 [Daily comparisons](frontage-week.csv) cover three routine seeds across three climates and three paired replays against c65b989. Desert seeds 2 and 9 were selected because the rule changed the initial lot. They demonstrate behavior, not typical frequency. The standard 8127 comparison checks a food reserve change observed during routine testing.
+
+## Wing versus standalone barracks
+
+Compare [housing decisions](housing-choice.csv) with the rows marked frontage in [the previous runs](frontage-week.csv). Use `python housing_week.py --climate desert 2 9` and repeat with the standard, desert and mountain defaults. Each row records a dawn snapshot. A blank decision means the manager did not reach a wing comparison at dawn. When a wing is possible, housingChoice reports demand after pending beds, available resources after reserves, useful bed counts, project costs and the decision. A room with zero usable beds cannot compete. Work is construction effort, not elapsed time.
+
+The first trial always preferred a funded three-bed room over a wing at four missing beds when food covered three days. On desert 2 it left one citizen unhoused on day 8, with 32–33 wood available on days 5–7 against a 34 wood minimum. Replaying with a wing at four missing beds housed everyone by day 7. The final evidence uses the revised desert pair. Earlier runs without an eligible wing never reached the changed condition.

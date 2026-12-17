@@ -139,8 +139,18 @@ with sync_playwright() as playwright:
       h.mode='owned';
       if(labAnnexSite(eco.labShelters,()=>true,()=>true))throw Error('Private conversion');
       h.mode=prior;
+      const select=(gap,wood=49,planks=12,food=3,slots=3)=>
+        labHousingChoice(gap,wood,planks,food,slots).choice;
+      const estimate=labHousingChoice(3,49,12,3,3);
+      if(estimate.room.work!==57||estimate.wing.work!==39||
+         select(3)!=='barracks'||select(4)!=='wing'||select(5)!=='barracks'||select(2)!=='wing'||select(1,34,4)!=='wing'||
+         select(7,48)!=='wing'||select(7,49,11)!=='wing'||select(7,49,12,2.9)!=='wing'||
+         select(7,49,12,3,2)!=='wing'||select(3,33)!=='wait'||select(3,49,7)!=='wait')
+        throw Error('Housing capacity or budget comparison failed');
       const occupied=idx(6,9);
       if(labAnnexSite(eco.labShelters,()=>true,j=>j!==occupied))throw Error('Blocked approach');
+      // Leave two unmet beds so the geometry test exercises the wing.
+      cols.slice(5).forEach(c=>c.alive=false);
       labDevelop();
       const wing=eco.labShelters.find(s=>s.annex);
       if(!wing)throw Error('Expected annex '+JSON.stringify(eco.labDevelopment));

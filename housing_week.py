@@ -15,7 +15,7 @@ parser.add_argument("seeds", type=int, nargs="*", default=[4242, 8127, 13337])
 args = parser.parse_args()
 writer = csv.writer(sys.stdout, lineterminator="\n")
 writer.writerow(["seed", "climate", "day", "population", "unhoused", "barracksBeds",
-                 "annexesPlanned", "bedShortfall", "woodBudget", "inaccessibleLots", "blockedAnnexes", "frontage", "foodDays", "treasury"])
+                 "annexesPlanned", "bedShortfall", "woodBudget", "inaccessibleLots", "blockedAnnexes", "frontage", "foodDays", "treasury", "housingChoice"])
 
 
 def record(seed, r):
@@ -24,7 +24,7 @@ def record(seed, r):
                      r["barracksBeds"], r["annexesPlanned"], a["bedShortfall"],
                      a.get("shelterBudget", {}).get("wood"),
                      json.dumps(a.get("inaccessibleLots", [])), json.dumps(a.get("blockedAnnexes", [])),
-                     json.dumps(a.get("frontage")), r["foodDays"], r["treasury"]])
+                     json.dumps(a.get("frontage")), r["foodDays"], r["treasury"], json.dumps(a.get("housingChoice"))])
 
 
 if __name__ == "__main__":

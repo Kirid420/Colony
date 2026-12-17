@@ -58,3 +58,16 @@ The development build implements this for Lab-managed barracks. A two-bed additi
 The adaptive Lab compares lots when more than three beds are missing. It starts with the lowest-scoring reachable lot in the existing search. A clear four-row strip beyond the entrance earns up to eight score points, reduced by four times the strip's mean fertility. For ordinary clear sites, one extra tile of distance from the stockpile costs two points. A wing saves 15 wood compared with another perimeter, but holds at most two beds. The score is an experimental preference, not a conversion of wood into distance.
 
 The manager checks the future doorstep with both footprints closed. It keeps the current fallback if no eligible improvement exists. Farms and other needs can still use the land. At construction time the manager rechecks demand, ownership, access, obstructions and supplies. There is no free clearing, land reservation or change to player construction.
+
+### Choosing between a wing and a new barracks
+
+When an eligible wing exists, the adaptive manager compares it with a reachable standalone site. It counts only missing beds that fit, using the same bed footprint test as construction. It deducts unpaid orders and the existing fuel reserve before comparing supplies.
+
+| Full project | Beds | Wood | Planks | Construction work |
+| --- | ---: | ---: | ---: | ---: |
+| Shared-wall wing | 2 | 34 | 8 | 39 |
+| Standalone barracks | 3 | 49 | 12 | 57 |
+
+The standalone option must cover more demand, have enough materials for its beds, and cost no more wood or construction work per useful bed. Below three food-days the manager prefers the shorter wing to leave more time for provisioning. This threshold is experimental. Work values come from the building definitions and exclude walking, hauling and interruptions. The existing emergency food gate still applies. When no wing is viable, the ordinary founding and clearing rules still apply.
+
+With exactly four beds missing, both choices require another project. The manager prefers a wing to retain 15 wood immediately and leave two beds for the next room. It cannot guarantee that a second wing will fit.

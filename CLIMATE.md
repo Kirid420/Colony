@@ -70,3 +70,15 @@ Day 8 housing on seeds 4242 and 8127 remained 9 of 9 and 10 of 10 survivors resp
 The two desert starts were chosen for changed first lots (2758 → 2687 and 2681 → 2758). Earlier extensions had mixed effects. A wing adds two beds while another barracks can add three. Compare the next bed deficit after each purchase before increasing the preference.
 
 On the routine seeds 4242, 8127 and 13337, all 30 standard survivors were housed. Desert had 28 of 30 housed and mountain had 27 of 29 housed. No wing orders occurred in those six harsh starts. One mountain death persisted on 4242.
+
+## Housing project comparison
+
+Compare the [new decisions](housing-choice.csv) with [9bc9dcc](frontage-week.csv). The table covers the three starts where the planner could choose a wing. Each pair shows previous → new. Summing the unhoused count at seven dawns gives equal weight to each day and does not measure time asleep outdoors.
+
+| Start | Sum of unhoused counts | First dawn fully housed | Day 8 food days | Day 8 cash |
+| --- | --- | --- | --- | --- |
+| Standard 8127 | 14 → 13 | 5 → 5 | 4.56 → 6.50 | 1105 → 1001 |
+| Desert 2 | 20 → 19 | 8 → 7 | 6.63 → 6.76 | 857 → 757 |
+| Desert 9 | 18 → 18 | 7 → 8 | 5.20 → 4.60 | 957 → 1125 |
+
+Desert 9 housed more people early but finished later. On day 4 the original wing space was obstructed. Test whether placing storage elsewhere preserves expansion choices without lengthening supply trips. The paired cases were selected for relevant decisions and cannot establish a general survival benefit.

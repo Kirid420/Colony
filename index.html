@@ -1662,6 +1662,22 @@ function labChooseLot(lots,accessible,open,worker,gap,audit){
  }
  return best;
 }
+// Compare immediate capacity per unit of work and wood. When food is low,
+// prefer the shorter project to free workers for provisioning.
+function labHousingChoice(gap,wood,planks,food,slots){
+ const option=(walls,beds)=>{
+  const n=Math.min(beds,gap),cost=walls*DEF.wall.cost.wood+DEF.door.cost.wood;
+  const boards=n*DEF.bed.cost.planks;
+  return {beds:n,wood:cost,planks:boards,work:walls*DEF.wall.work+DEF.door.work+n*DEF.bed.work,
+   funded:wood>=cost&&planks>=boards};
+ };
+ const wing=option(10,2),room=option(15,slots);
+ // With four missing, both options need another project. Keep 15 wood
+ // in reserve and leave two beds for the next room instead of just one.
+ const full=gap!==4&&room.beds>wing.beds&&room.funded&&food>=3&&
+  room.work*wing.beds<=wing.work*room.beds&&room.wood*wing.beds<=wing.wood*room.beds;
+ return {gap,wood,planks,food,wing,room,choice:full?'barracks':wing.funded?'wing':'wait'};
+}
 // Attach a second room across a finished barracks entrance. Leave the old door in
 // service throughout construction and preserve an aisle to the new exterior door.
 function labAnnexSite(shelters,shared,clear,accessible=()=>true,rejected=[]){
@@ -1739,22 +1755,29 @@ function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=co
  const extension=labAnnexSite(shelters,shared,clear,accessible,audit.blockedAnnexes);
  const freeFront=i=>clear(i)&&!floors[i]&&!planMode.has(i)&&!des[i]&&!shelters.some(s=>s.cells.includes(i));
  const choose=lots=>labChooseLot(lots,accessible,freeFront,worker,gap,audit);
- let p=extension||(!eco.labClearance&&choose(candidates));
+ let p=eco.labClearance?null:choose(candidates);
  // Ordinary blueprints replace ground cover. Workers must clear trees and stumps.
  const ready=i=>clear(i)||(obj[i]?.t==='plant'&&!isStump(obj[i])&&ter[i]<2&&!st[i]&&!items[i]&&!zone[i]&&!plotAt(i)&&!cols.some(c=>c.alive&&tileOf(c)===i));
  const needsChop=i=>obj[i]?.t==='tree'||isStump(obj[i]);
  const prep=i=>ready(i)||(ter[i]<2&&!st[i]&&needsChop(i)&&!items[i]&&!zone[i]&&!plotAt(i));
- if(extension)delete eco.labClearance;
- else if(eco.labClearance&&!accessible(eco.labClearance)){delete eco.labClearance;p=choose(candidates)}
- if(!extension&&eco.labClearance){const q=eco.labClearance;if(q.cells.every(ready)){p=q;delete eco.labClearance}else if(q.cells.every(prep)){p=null;for(const i of q.cells)if(needsChop(i))des[i]='chop';audit.clearanceRemaining=q.cells.filter(needsChop).length;}else{delete eco.labClearance;p=choose(candidates)}}else if(!p){const sites=Array.from({length:N},(_,i)=>i).filter(i=>prep(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=Array.from({length:25},(_,k)=>idx(X(i)+k%5,Y(i)+Math.floor(k/5)));return {i,cells,score:dist(i)*2+cells.filter(k=>obj[k]).length*10}}).filter(q=>q.cells.every(i=>prep(i)&&!shelters.some(h=>h.cells.includes(i)))&&clear(idx(X(q.i)+2,Y(q.i)+5))&&trees-q.cells.filter(i=>obj[i]).length>=pop*2).sort((a,b)=>a.score-b.score);const site=choose(sites);if(site){
+ const fuel=Math.min(fuelWoodReserve(S),season().g>0?0:12);
+ if(eco.labClearance&&!accessible(eco.labClearance)){delete eco.labClearance;p=choose(candidates)}
+ if(eco.labClearance){const q=eco.labClearance;if(q.cells.every(ready)){p=q;delete eco.labClearance}else if(q.cells.every(prep)){p=null;if(!extension)for(const i of q.cells)if(needsChop(i))des[i]='chop';audit.clearanceRemaining=q.cells.filter(needsChop).length;}else{delete eco.labClearance;p=choose(candidates)}}else if(!p&&(!extension||gap>=3)){const sites=Array.from({length:N},(_,i)=>i).filter(i=>prep(i)&&dist(i)<28&&X(i)+4<W&&Y(i)+5<H).map(i=>{const cells=Array.from({length:25},(_,k)=>idx(X(i)+k%5,Y(i)+Math.floor(k/5)));return {i,cells,score:dist(i)*2+cells.filter(k=>obj[k]).length*10}}).filter(q=>q.cells.every(i=>prep(i)&&!shelters.some(h=>h.cells.includes(i)))&&clear(idx(X(q.i)+2,Y(q.i)+5))&&trees-q.cells.filter(i=>obj[i]).length>=pop*2).sort((a,b)=>a.score-b.score);const site=choose(sites);if(site){
  if(site.cells.every(ready))p=site;
- else{
+ else if(!extension){
   eco.labClearance=site;p=null;
   for(const i of site.cells)if(needsChop(i))des[i]='chop';
   audit.clearanceRemaining=site.cells.filter(needsChop).length;
  }}}
+ if(extension){
+  const slots=p?[1,3,2].filter(x=>footprintClear('bed',p.i+W+x,0)).length:0;
+  const decision=labHousingChoice(gap,(budget.wood||0)-fuel,budget.planks||0,food,slots);
+  audit.housingChoice=decision;
+  if(decision.choice!=='barracks'){p=extension;delete audit.frontage}
+  if(decision.choice!=='wait')delete eco.labClearance;
+ }
  const woodCost=p?.annex?34:49;
- if(p&&(budget.wood||0)>=woodCost+Math.min(fuelWoodReserve(S),season().g>0?0:12)&&(budget.planks||0)>=4*Math.min(gap,2)){
+ if(p&&(budget.wood||0)>=woodCost+fuel&&(budget.planks||0)>=4*Math.min(gap,2)){
   for(let k=p.annex?5:0;k<25;k++){
    if(k>=5&&k<20&&k%5!==0&&k%5!==4)continue;
    const t=k===22?'door':'wall';
