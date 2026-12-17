@@ -1,18 +1,21 @@
-# Colony v1.50.1 — Stability and housing
+# Colony · Development builds
 
-## ▶ Play Colony
+**[Download the working dev version](https://github.com/Kirid420/Colony/archive/refs/heads/play-dev.zip)**
 
-Each ZIP contains **one HTML file**. Extract it and open the file in your browser.
+Extract the ZIP and open **Colony-Dev.html**. The browser tab shows the source revision. Download again after an update. Files already on your computer stay unchanged.
 
-| Download | What opens | Updates |
-| --- | --- | --- |
-| [Play Colony](https://github.com/Kirid420/Colony/archive/refs/heads/play.zip) | Choose a landing site and tap **Land** | At tested milestones |
-| [Play Colony (with Lab)](https://github.com/Kirid420/Colony/archive/refs/heads/play-lab.zip) | Paused Lab diagnostics on seed 4242. Choose a fast run or close the panel to play. | Alongside Play Colony |
-| [Working dev version](https://github.com/Kirid420/Colony/archive/refs/heads/play-dev.zip) | Choose a seed and climate to test [adaptive barracks](https://github.com/Kirid420/Colony/blob/develop/CLIMATE.md) in the Lab. | Each development publish |
+### Latest changes
 
-**Climate testing in the working dev version** — Select Standard, Hot desert or Cold mountains next to Lab seed, then tap **Open Lab**. Use **Lab** beside the speed controls to run a simulation. Export your results before choosing **New Lab run**.
+- Review your crew or land directly from the planet screen. Find buildings by name in **Build** and manage saves under **Game → Save & load**.
+- Painted colonists and portraits, revised wildlife, foliage depth, mud and upright walls in roof view.
+- Drag **Orders → Cut plants and trees** to preview and queue work. Axes mark trees and scissors mark smaller plants.
+- Station orders, stockpile filters, property rental, construction footprints and new terrain from the uploaded development build.
 
-For a different test world, enter a **Lab seed** on the normal or dev start screen and tap **Open Lab**. Bookmark these links and download again for updates. Existing downloads stay unchanged.
+| Download | Contents |
+| --- | --- |
+| [Working dev version](https://github.com/Kirid420/Colony/archive/refs/heads/play-dev.zip) | Latest playable changes from [develop](https://github.com/Kirid420/Colony/commits/develop) |
+| [Play Colony](https://github.com/Kirid420/Colony/archive/refs/heads/play.zip) | Previous stable milestone, v1.50.1 |
+| [Play Colony (with Lab)](https://github.com/Kirid420/Colony/archive/refs/heads/play-lab.zip) | Diagnostics for the same stable milestone |
 
 **Start here for development** — [Colony project memory](PROJECT_STATE.md)
 
