@@ -119,3 +119,15 @@ Run `python zoning_trial.py > zoning-trial.csv` on the development branch from t
 - **farms_and_wing** uses the same crop preference and lets the manager build the wing.
 
 Both experimental runs retain the farm target and fallback to the original tiles if needed. The script counts cumulative crop units from Farm jobs and cumulative goods delivered across the colony. Delivery volume and loads reflect demand as well as transport. Neither measures walking distance. Food-days also reflect purchases, consumption, spoilage and sales. See [interpretation](CLIMATE.md#desert-9-zoning-trial).
+
+## Doorstep-only farm preference
+
+Run `python -B doorstep_trial.py > doorstep-week.csv` from the repository root. The [daily observations](doorstep-week.csv) pair the current manager with a temporary preference applied to both founding and farm expansion. Each farm search ranks the cell immediately outside each planned Lab shelter door last. Within each group the original fertility and tie-breaking rules still apply. If alternatives run out, the planner can use the doorstep. Existing orders, crops and buildings stay in place. The test does not reserve wing space.
+
+The harness runs a fresh page per policy and start. Both use the same in-memory counters. `doorstepFarmOrders` lists new farm designations at known doorsteps since the previous sample. `moveHours` sums in-game time steps spent by colonists in the movement routine, including retry steps, across all jobs. It measures colony-wide travel effort and cannot isolate the cost of crossing a particular tile. `outdoorSleepStarts` counts Sleep jobs entering sleep on the surface outside an enclosed room, including daytime sleep. It does not measure unique people, duration or nights. Harvest, delivery, movement and sleep counters are cumulative. More delivered goods can reflect higher demand.
+
+## Early outdoor sleep on standard 8127
+
+Run `python -B sleep_trace.py > sleep-starts.csv` for the [first two days](sleep-starts.csv). At each outdoor Sleep start the harness mirrors the normal bed eligibility check before routing. It also asks the pathfinder for a vacant indoor tile in company barracks, excluding structures, items, zones, plans, plots, living colonists and cells directly beside a door. Route length counts steps. The query neither assigns a tile nor checks future occupancy, temperature, bed access or whether the tile is a traffic bottleneck. The event columns through freeEligibleIndoor matched a second replay without this path query.
+
+Fourteen starts occurred before the second dawn with three indoor beds built. Three more occurred before the third dawn with six built. All 17 had zero eligible beds free. The first 14 searches returned tile 2918 and the remaining three returned 2607. Routes ranged from 10 to 41 steps. These are repeated snapshots of potential space, not 17 places to sleep. The observation covers early founding only and cannot explain the historical winter deaths.

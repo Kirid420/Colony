@@ -98,3 +98,21 @@ The founding manager assigned vegetable plots on day 3 at tiles 3160, 3159 and 3
 With the first lot clear, the manager ordered a two-bed wing on day 4. Two people lacked housing on days 5–7. With the same farm preference and the wing disabled, one person lacked housing on days 5–6 and everyone was housed on day 7. The wing run finished with the most cash and least food.
 
 Keep the current rules pending a broader comparison. A clear frontage enables expansion but did not accelerate housing here. Next test a preference for keeping just the entrance clear, independently of the remaining wing tiles. Compare travel time, goods delivered, crop output and nights slept outdoors across several climates before reserving land.
+
+## Doorstep-only comparison
+
+The [paired replays](doorstep-week.csv) covered seven days each on standard 4242 and 8127, mountain 4242 and 13337, and desert 2 and 9. Across all 42 baseline dawns, population, housing, wing orders, food and treasury matched [the prior run](housing-choice.csv). Only desert 9 assigned a crop to a doorstep. Results on the other five starts were identical across all recorded measures.
+
+| Desert 9 through dawn on day 8 | Current | Rank doorstep last |
+| --- | ---: | ---: |
+| First fully housed | Day 8 | Day 8 |
+| Outdoor sleep starts | 6 | 6 |
+| Movement hours across colonists | 583.20 | 585.58 |
+| Crop units harvested | 263 | 257 |
+| Goods delivered | 1618 | 1730 |
+| Food days | 4.60 | 5.00 |
+| Cash | 1125 | 1102 |
+
+Keep current farm ranking. The [doorstep preference](LAB.md#doorstep-only-farm-preference) changed one plot order without improving housing, outdoor sleep or total movement time. One affected start is insufficient to estimate overall economic value. The earlier full-wing test addressed a different constraint.
+
+The [sleep trace](LAB.md#early-outdoor-sleep-on-standard-8127) suggests testing temporary indoor rest where beds are unavailable. Account for competition over the same tile and check exits, temperature, reservation release and travel costs.

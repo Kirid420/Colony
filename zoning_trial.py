@@ -27,40 +27,41 @@ def instrument(source, mode):
     return source
 
 
-source = Path('index.html').read_text()
-writer = csv.writer(sys.stdout, lineterminator='\n')
-fields = 'day population unhoused annexesPlanned farms harvestUnits foodDays treasury haulDelivered haulLoads'.split()
-writer.writerow(['policy', *fields, 'frontageFarmOrders'])
-with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
-    for mode in ('baseline', 'farms_only', 'farms_and_wing'):
-        page = browser.new_page()
-        errors = []
-        page.on('pageerror', lambda e: errors.append(str(e)))
-        html = instrument(source, mode)
-        page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html')
-                   if route.request.resource_type == 'document' else route.abort())
-        page.goto('http://localhost/index.html?seed=9&climate=desert')
-        page.evaluate("""()=>{
-          window.harvestUnits=0;window.changes=[];
-          window.inFront=i=>{
-            const s=eco.labShelters?.[0];
-            if(!s)return false;
-            const dx=X(i)-X(s.origin),dy=Y(i)-Y(s.origin);
-            return (dx>=0&&dx<5&&dy>=5&&dy<9)||(dx===2&&dy===9);
-          };
-          labFast=labAutoManagement=true;labDevelop();
-          if(eco.labShelters[0].origin!==2758)throw Error('First lot changed');
-        }""")
-        for day in range(2, 9):
-            row = page.evaluate("""()=>{
-              const d=dayCount;
-              while(dayCount===d)step(.05);
-              return {...labRows.at(-1),harvestUnits,farms:zone.filter(z=>z===2).length,
-                      changes:changes.splice(0)};
+if __name__ == '__main__':
+    source = Path('index.html').read_text()
+    writer = csv.writer(sys.stdout, lineterminator='\n')
+    fields = 'day population unhoused annexesPlanned farms harvestUnits foodDays treasury haulDelivered haulLoads'.split()
+    writer.writerow(['policy', *fields, 'frontageFarmOrders'])
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+        for mode in ('baseline', 'farms_only', 'farms_and_wing'):
+            page = browser.new_page()
+            errors = []
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            html = instrument(source, mode)
+            page.route('**/*', lambda route: route.fulfill(body=html, content_type='text/html')
+                       if route.request.resource_type == 'document' else route.abort())
+            page.goto('http://localhost/index.html?seed=9&climate=desert')
+            page.evaluate("""()=>{
+              window.harvestUnits=0;window.changes=[];
+              window.inFront=i=>{
+                const s=eco.labShelters?.[0];
+                if(!s)return false;
+                const dx=X(i)-X(s.origin),dy=Y(i)-Y(s.origin);
+                return (dx>=0&&dx<5&&dy>=5&&dy<9)||(dx===2&&dy===9);
+              };
+              labFast=labAutoManagement=true;labDevelop();
+              if(eco.labShelters[0].origin!==2758)throw Error('First lot changed');
             }""")
-            assert not errors and row['day'] == day and row['climate'] == 'desert', errors
-            writer.writerow([mode, *(row[k] for k in fields), ' '.join(row['changes'])])
-            sys.stdout.flush()
-        page.close()
-    browser.close()
+            for day in range(2, 9):
+                row = page.evaluate("""()=>{
+                  const d=dayCount;
+                  while(dayCount===d)step(.05);
+                  return {...labRows.at(-1),harvestUnits,farms:zone.filter(z=>z===2).length,
+                          changes:changes.splice(0)};
+                }""")
+                assert not errors and row['day'] == day and row['climate'] == 'desert', errors
+                writer.writerow([mode, *(row[k] for k in fields), ' '.join(row['changes'])])
+                sys.stdout.flush()
+            page.close()
+        browser.close()
