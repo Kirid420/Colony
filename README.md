@@ -6,7 +6,10 @@ Extract the ZIP and open **Colony-Dev.html**. The browser tab shows the source r
 
 ### Latest changes
 
-- The original development layout is back. Use **Build** for the vertical construction menu and **More → Help** for saves.
+[Art profile and reference sheet](docs/graphics/character-style/README.md) · [Gameplay screenshot](docs/graphics/character-style/landing.jpg)
+
+- New seasonal bushes with visible berry clusters, quieter grass and consistent warm outlines on wildlife, plants and furniture.
+- The original development layout is back. Use **Build** for the vertical construction menu and **More → Help & saves** for saves.
 - Painted colonists and portraits, revised wildlife, foliage depth, mud and upright walls in roof view.
 - Drag **Orders → Cut plants and trees** to preview and queue work. Axes mark trees and scissors mark smaller plants.
 - Station orders, stockpile filters, property rental, construction footprints and new terrain from the uploaded development build.

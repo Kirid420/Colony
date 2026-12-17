@@ -1,4 +1,14 @@
 # Colony project memory
+
+## Current development build · Character art and interface
+
+The active source combines the uploaded [handoff](HANDOFF.md) based on 4937d7c with the subsequent wildlife, facade, terrain and order changes. Keep the uploaded landing page, toolbar, menus and character art as the baseline. The alternative navigation in 81017b3 was withdrawn. [Style guide, visual evidence and remaining art work](docs/graphics/character-style/README.md).
+
+**Normal play checks in Chromium.** A fresh save made in the uploaded file loaded through Continue with Mirqu Wood, five people and 128 × 96 tiles preserved. This checks initial loading only. A staged drag over a tree, bush and fern produced chop, cut and cut. All three roof settings rendered. The atlas produced 84 frames and all 78 tested building entries produced thumbnails. At 1366 × 768, 390 × 844, 740 × 360 and 320 × 568 the toolbar fit the viewport and the last Build category was reachable. No simulation or balance conclusions were drawn.
+
+**Fresh usability findings.** The last category could be lost above short windows. The 320 px toolbar exceeded its container by 10 px. The menu now allows scrolling and the narrow toolbar fits. Text entry no longer moves the camera or toggles tools, and holding Space no longer rapidly alternates pause. The existing More menu now names the save location. Check dense stockpile filters and long workshop queues on touch next. Compare furniture angles and walking directions against the reference sheet before changing more sprites.
+
+## Previous development notes
 **Terrain and harvesting** — [Matched screenshots, stump checks and performance](docs/graphics/terrain/README.md). Next profile cold panning on mobile and review the lower HUD.
 
 **Roof overlaps** — [Updated hall and barracks](docs/graphics/README.md#overlapping-roof-sections) show larger sections above extensions and south-only openings. Next profile roof view on a dense settlement.
