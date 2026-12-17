@@ -152,3 +152,11 @@ Run `python triage_regression.py` for a controlled blocked route, urgent hunger,
 The panel shows hungry downed citizens and active care jobs whenever someone is down. The warning means no living, non-jailed adult is on their feet. A standing adult may still be unavailable because of work, drafting, exhaustion or distance. A dawn snapshot can miss jobs completed between samples. Food-days include shop inventory, whereas bedside care uses shared stock.
 
 The [annual comparison](care-year.csv) records counts immediately after the dawn step on cba4103 and the triage build. The historical hungryDown column counts all downed citizens under 35 food. The current hungryDowned diagnostic excludes jailed patients. Compare only overlapping days and check the [interpretation](CLIMATE.md#post-raid-care).
+
+## Emergency staffing trials
+
+In a fresh Lab start, enable adaptive development and **Emergency staffing after raids**. Use a fresh map for the off run. The experimental switch starts unchecked and controls new assignments only. Existing care jobs continue. Ordinary doctor jobs can still start during raids.
+
+Run `python relief_trial.py` for three paired controlled exercises. Each starts on a cleared lot with one assigned doctor, one bleeding casualty and two stable hungry patients. It uses the actual job scheduler, existing provisions and ordinary travel. The clock measures in-game minutes until the first doctor job, each feeding and bleeding cessation. First assignment is measured when the job starts, before travel. The exercise ends after both patients eat and bleeding stops. Run `python triage_regression.py` to check coverage exclusions, active-raid deferral, interruption cleanup and unchanged priorities.
+
+For a normal adaptive run use `python shelter_trial.py --care --staffing on --case standard/4242 --days 60` and repeat with `--staffing off`. The medical audit records temporary assignments, completed and interrupted visits, volunteers and all successful patient feeds. A volunteer is a helper with Doctor disabled. A completed treatment can include transport. Raid deferrals count checks with outstanding demand. Unsafe and unavailable counts refer to patient checks. These repeated checks are not unique people.

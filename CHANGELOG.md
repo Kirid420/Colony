@@ -1,5 +1,9 @@
 # Development history
 
+## Working development — temporary staffing
+
+Added an opt-in Lab dispatch policy for urgent care, staffing counters, a raid pause and [controlled comparisons](CLIMATE.md#emergency-staffing). Ordinary scheduling remains the default.
+
 ## Working development — post-raid care
 
 Doctors prioritize bleeding and urgent hunger, try other reachable patients after a blocked route and separate feeding from treatment. The Lab warns when no adult is standing. [Annual and mountain results](CLIMATE.md#post-raid-care) remain development evidence.

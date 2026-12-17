@@ -41,7 +41,31 @@ with sync_playwright() as pw:
       blocked.x=14.5;hungry.food=0;
       check(tryJob(doc,'Doctor')&&doc.job.p===blocked.id&&doc.job.medReserved,'bleeding priority');
       endJob(doc);
-      for(const p of cols){p.downed=true;p.food=5}
+      // Make one available volunteer and make everyone else ineligible.
+      for(const p of cols){endJob(p);p.drafted=true;p.downed=false;p.bleed=0;p.food=80}
+      hungry.drafted=false;hungry.downed=true;hungry.food=3;
+      doc.pri.Doctor=0;doc.food=doc.rest=90;doc.health=100;
+      dispatchRelief();check(!doc.job,'drafted worker redirected');
+      doc.drafted=false;doc.sleeping=true;
+      dispatchRelief();check(!doc.job,'sleeper redirected');
+      doc.sleeping=false;hungry.bleed=.1;
+      dispatchRelief();check(!doc.job,'unassigned worker treating bleeding');
+      hungry.bleed=0;
+      const meals=stock().meal;
+      animals.push({t:'raider',alive:true,x:60,y:40});
+      dispatchRelief();
+      check(!doc.job&&eco.medAudit.reliefRaidDeferrals===1,'active raid dispatched');
+      animals.pop();
+      doc.job={type:'Haul'};
+      dispatchRelief();check(doc.job.type==='Haul','interrupted hauling');
+      doc.job=null;
+      dispatchRelief();dispatchRelief();
+      check(doc.job?.relief&&doc.job.feedOnly&&eco.medAudit.reliefAssigned===1,'duplicate or missed volunteer');
+      endJob(doc);
+      check(eco.medAudit.reliefInterrupted===1&&!res.has('doc'+hungry.id)&&
+            stock().meal===meals&&doc.pri.Doctor===0,'interruption leaked resources or priority');
+      for(const p of cols){p.drafted=false;p.downed=true;p.food=5}
+      dispatchRelief();
       const row=labSample();
       check(row.standingAdults===0&&row.hungryDowned===cols.length&&row.activeDoctors===0,'care audit');
       labUI();

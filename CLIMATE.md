@@ -148,3 +148,23 @@ Next capture downed and standing counts, doctor availability, access to food and
 The triage replay diverged by dawn 20, before the original disaster. It had eight survivors at dawn 45. A later raid left six survivors, all down at dawn 53. By dawn 54 five were hungry. At dawn 55 one was standing and one care job was active. By dawn 56 five were standing and one had frozen. Five survived to dawn 61. The run recorded three bleeding deaths, one raider kill and one freezing death. This is one divergent pair, not an estimate of lives saved by triage.
 
 [Mountain replays](care-mountain.csv) on 4242 and 13337 matched every shared field of the previous shelter runs across 14 dawns. Housing delays and the 4242 freezing death remain open. See [care checks](LAB.md#disaster-recovery-checks) for reproduction.
+
+## Emergency staffing
+
+[Three controlled pairs](staffing-drill.csv) used one doctor, one bleeding casualty and two hungry patients. Times are simulated minutes from the start until both hungry patients had eaten. The on runs each used two temporary volunteers.
+
+| Standard seed | Ordinary scheduling | With emergency staffing |
+| --- | ---: | ---: |
+| 4242 | 38.64 | 16.20 |
+| 8127 | 24.00 | 8.88 |
+| 13337 | 35.16 | 10.08 |
+
+The first assignment occurred on the first tick in every case. The improvement came from feeding in parallel with treatment. This clear-lot exercise omits combat, long travel and competing construction work.
+
+The [natural replay file](staffing-replays.csv) distinguishes ordinary scheduling (off), an early policy allowing new dispatches during raids (early), and the opt-in experiment that defers them (guarded). Blank counters were not recorded. The 4242 off history comes from the prior triage run, which sampled active doctors and hunger immediately after the dawn step. The newer harness samples at dawn within the step. These timings can differ by one tick.
+
+On standard 4242 the early policy's only extra assignment was interrupted. All six remaining survivors were down at dawn 53 and the colony was lost by dawn 58. Ordinary scheduling previously finished with five alive. This pair motivated the raid pause. It does not establish what caused the individual deaths.
+
+With the raid pause, standard 4242 finished 60 days with five survivors and standard 8127 finished 30 days with ten. Neither replay assigned an extra helper. Both matched ordinary scheduling at each dawn for population, downed count, treasury, deliveries and reported food-days. Seed 4242 logged 106 raid deferrals and 1,998 patient checks with no eligible helper. Seed 8127 had three raid deferrals and no unavailable checks. These counters include repeated observations of the same crisis. Faster parallel feeding in the controlled exercise has yet to translate into an observed survival benefit. Keep the policy off by default.
+
+Next distinguish nobody standing from a lack of eligible helpers because of distance, task, hunger, exhaustion or qualification. Examine the time between the first adult recovering and the next successful patient feed before widening eligibility.

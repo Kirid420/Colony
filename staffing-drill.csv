@@ -1,0 +1,7 @@
+seed,staffing,firstAssignmentMinutes,firstFeedMinutes,lastFeedMinutes,bleedingStoppedMinutes,reliefVisits,volunteerVisits
+4242,off,0.12,25.32,38.64,12.24,0,0
+4242,on,0.12,9.24,16.2,12.12,3,2
+8127,off,0.12,15.72,24,7.44,0,0
+8127,on,0.12,8.64,8.88,7.32,3,2
+13337,off,0.12,23.16,35.16,11.16,0,0
+13337,on,0.12,8.04,10.08,11.04,3,2
