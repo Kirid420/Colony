@@ -71,3 +71,13 @@ When an eligible wing exists, the adaptive manager compares it with a reachable 
 The standalone option must cover more demand, have enough materials for its beds, and cost no more wood or construction work per useful bed. Below three food-days the manager prefers the shorter wing to leave more time for provisioning. This threshold is experimental. Work values come from the building definitions and exclude walking, hauling and interruptions. The existing emergency food gate still applies. When no wing is viable, the ordinary founding and clearing rules still apply.
 
 With exactly four beds missing, both choices require another project. The manager prefers a wing to retain 15 wood immediately and leave two beds for the next room. It cannot guarantee that a second wing will fit.
+
+### Temporary rest in company barracks
+
+Citizens still look for their usual eligible beds first. A surface colonist outside with no available bed can now seek a place on a company barracks floor. The search uses a maximum path cost of 32, allowing terrain and roads to influence the choice. A downed colonist, a colonist below 12 food, or someone already indoors or underground skips this detour. Without a suitable route the existing ground fallback remains.
+
+A valid tile is indoors, outside private plots, clear of structures, items, zones, designations and people, away from fire and never directly beside a door. Before travel and on arrival the ambient temperature must avoid freezing for that species, without relying on a temporary warming effect. The heat check includes any active warming effect. Weather and loss of heating can still make a room unsafe during sleep.
+
+The job reserves the destination, not the path. Other movers can pass through. Cancellation, waking and death release the reservation. Room ownership, enclosure, fire and reservation changes can interrupt the job. A reserved floor grants no bed heat, healing, faster rest, housing assignment or immunity to the ground-sleep mood penalty. The usual recovery and hunger rules apply. Other colonists may need to sleep outside while the spot is in use.
+
+When an outdoor ground sleeper takes cold damage, the game checks again for an eligible indoor bed or barracks floor. After the first check it waits at least half a game hour between attempts. A successful move preserves recovery intent. A failed search leaves the existing sleep job intact. Travel still takes time and cold damage still applies.

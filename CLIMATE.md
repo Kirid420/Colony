@@ -116,3 +116,27 @@ The [paired replays](doorstep-week.csv) covered seven days each on standard 4242
 Keep current farm ranking. The [doorstep preference](LAB.md#doorstep-only-farm-preference) changed one plot order without improving housing, outdoor sleep or total movement time. One affected start is insufficient to estimate overall economic value. The earlier full-wing test addressed a different constraint.
 
 The [sleep trace](LAB.md#early-outdoor-sleep-on-standard-8127) suggests testing temporary indoor rest where beds are unavailable. Account for competition over the same tile and check exits, temperature, reservation release and travel costs.
+
+## Emergency rest trials
+
+[Six paired weeks](shelter-week.csv) compare the previous ground fallback with seeking a reserved floor. Each pair shows previous → shelter. Episodes count starts on outdoor ground, excluding beds. Damage checks count repeated temperature samples during sleep.
+
+| Start | Outdoor ground episodes | Sleeping cold damage checks | Unhoused at dawn 8 |
+| --- | ---: | ---: | ---: |
+| Standard 4242 | 25 → 5 | 0 → 0 | 0 → 0 |
+| Standard 8127 | 17 → 10 | 0 → 0 | 0 → 0 |
+| Desert 2 | 15 → 7 | 0 → 0 | 0 → 0 |
+| Desert 9 | 6 → 4 | 0 → 0 | 0 → 0 |
+| Mountain 4242 | 27 → 6 | 634 → 184 | 0 → 5 |
+| Mountain 13337 | 13 → 5 | 76 → 21 | 2 → 4 |
+| Total | 103 → 37 | 710 → 205 | 2 → 9 |
+
+Both policies had 59 survivors out of 60. On mountain 4242 citizen 2 froze while sleeping outside under both policies. With shelter enabled the [failed searches](shelter-search.csv) at tile 2832 found no free eligible floor. At death the tile was −7°C. Twenty-seven colony-wide cold retries on this map produced no move. Mountain 13337 recorded one move in four retries.
+
+Temporary shelter is not housing. On mountain 4242 a third room was only ordered at dawn 8. On 13337 the first wing was obstructed by zoning, the second by terrain, and the manager had 32 wood available. Test construction sequencing and worker availability before promoting the feature.
+
+### Annual stress test
+
+Both [standard 4242 runs](shelter-year.csv) ended before the requested 60 days. The control reached zero at dawn 60 following bleeding, infection and starvation. With shelter, eight citizens died during the day 39 raid and its aftermath. The two survivors subsequently starved, leaving zero at dawn 45. Neither run recorded cold damage during sleep. These paths diverged long before winter. One pair cannot attribute the raid outcome to sleeping arrangements. The older day 46 freezing incident did not recur on this build.
+
+Next capture downed and standing counts, doctor availability, access to food and raid timing across multiple seeds. Reported food-days can rise as population falls even if nobody can move supplies.

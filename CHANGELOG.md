@@ -1,5 +1,9 @@
 # Development history
 
+## Working development — emergency rest
+
+Citizens can reserve a barracks floor when beds are full and retry during damaging cold. Added a Lab comparison switch, sleep counters, death details and [paired evidence](CLIMATE.md#emergency-rest-trials). Stable downloads remain unchanged.
+
 ## Working development — comparing housing projects
 
 The Lab weighs useful beds, materials, construction work and food reserves when a barracks can expand. The development audit and housing replay record the comparison.

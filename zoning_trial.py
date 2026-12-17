@@ -50,7 +50,7 @@ if __name__ == '__main__':
                 const dx=X(i)-X(s.origin),dy=Y(i)-Y(s.origin);
                 return (dx>=0&&dx<5&&dy>=5&&dy<9)||(dx===2&&dy===9);
               };
-              labFast=labAutoManagement=true;labDevelop();
+              eco.floorRest=false;labFast=labAutoManagement=true;labDevelop();
               if(eco.labShelters[0].origin!==2758)throw Error('First lot changed');
             }""")
             for day in range(2, 9):

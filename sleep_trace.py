@@ -37,7 +37,7 @@ with sync_playwright() as pw:
                if route.request.resource_type == "document" else route.abort())
     page.goto("http://localhost/index.html?seed=8127&climate=standard")
     rows = page.evaluate("""()=>{
-      window.sleepEvents=[];labFast=labAutoManagement=true;labDevelop();
+      window.sleepEvents=[];eco.floorRest=false;labFast=labAutoManagement=true;labDevelop();
       while(dayCount<3)step(.05);
       return sleepEvents;
     }""")

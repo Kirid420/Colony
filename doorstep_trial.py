@@ -32,7 +32,7 @@ with sync_playwright() as pw:
               window.harvestUnits=window.travel=window.outside=0;
               window.changes=[];
               window.inFront=i=>(eco.labShelters||[]).some(s=>i===s.origin+5*W+2);
-              labFast=labAutoManagement=true;labDevelop();
+              eco.floorRest=false;labFast=labAutoManagement=true;labDevelop();
             }""")
             for day in range(2, 9):
                 r = page.evaluate("""()=>{
