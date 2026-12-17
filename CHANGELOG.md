@@ -1,5 +1,9 @@
 # Development history
 
+## Working development — post-raid care
+
+Doctors prioritize bleeding and urgent hunger, try other reachable patients after a blocked route and separate feeding from treatment. The Lab warns when no adult is standing. [Annual and mountain results](CLIMATE.md#post-raid-care) remain development evidence.
+
 ## Working development — emergency rest
 
 Citizens can reserve a barracks floor when beds are full and retry during damaging cold. Added a Lab comparison switch, sleep counters, death details and [paired evidence](CLIMATE.md#emergency-rest-trials). Stable downloads remain unchanged.

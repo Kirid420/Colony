@@ -81,3 +81,9 @@ A valid tile is indoors, outside private plots, clear of structures, items, zone
 The job reserves the destination, not the path. Other movers can pass through. Cancellation, waking and death release the reservation. Room ownership, enclosure, fire and reservation changes can interrupt the job. A reserved floor grants no bed heat, healing, faster rest, housing assignment or immunity to the ground-sleep mood penalty. The usual recovery and hunger rules apply. Other colonists may need to sleep outside while the spot is in use.
 
 When an outdoor ground sleeper takes cold damage, the game checks again for an eligible indoor bed or barracks floor. After the first check it waits at least half a game hour between attempts. A successful move preserves recovery intent. A failed search leaves the existing sleep job intact. Travel still takes time and cold damage still applies.
+
+### Emergency care after a raid
+
+Doctors first try bleeding patients, then patients who need feeding and have less than 12 food. Next come downed patients with untreated conditions, other hungry patients, remaining downed patients, and routine visits. Distance breaks ties. A failed route leaves that patient unreserved so another responder can try. Doctors skip people being carried or abducted.
+
+A feeding visit is available to a downed or bed-bound patient below 35 food without an active untreated condition. A caregiver must reach the patient and complete the visit. One ration is withdrawn from shared stock at completion, using the existing bedside supply model. There is no simulated trip to collect the ration. Interrupted feeding spends nothing. Feeding alone grants no healing and uses no medicine. A new injury cancels a feeding-only job so a treatment job can take priority. Ordinary treatment can still include food. No food appears automatically if everyone is down.

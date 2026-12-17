@@ -144,3 +144,11 @@ Use a fresh Lab landing and turn on adaptive development. **Seek a barracks floo
 The [week comparison](shelter-week.csv) uses the first seven days of the [annual pair](shelter-year.csv) for standard 4242. Both mountain shelter runs were repeated with the cold retry enabled. No sleeping cold damage occurred on the standard or desert starts, so their earlier runs never met the retry condition. The initial annual control bypassed the floor planner directly, equivalent to the unchecked Lab policy.
 
 Run `python shelter_trace.py` for the [mountain 4242 search trace](shelter-search.csv). Each row is a failed attempt including retries. Clear tiles exclude structural conflicts and items. Free tiles additionally exclude reservations and people. Safe tiles pass temperature checks before pathfinding. The script prints the actual death event to stderr. See [results](CLIMATE.md#emergency-rest-trials).
+
+## Disaster recovery checks
+
+Run `python triage_regression.py` for a controlled blocked route, urgent hunger, bleeding priority, interruption and no remaining responder. The test checks the stock and health changes directly. Run `python shelter_trial.py --care --case standard/4242 --days 60` for dawn care counts with adaptive management and emergency floors enabled. The Lab JSON also tracks feeding visits, successful feeds and failed food withdrawals under medicalAudit. A visit can be interrupted. Successful feeds include food given during treatment.
+
+The panel shows hungry downed citizens and active care jobs whenever someone is down. The warning means no living, non-jailed adult is on their feet. A standing adult may still be unavailable because of work, drafting, exhaustion or distance. A dawn snapshot can miss jobs completed between samples. Food-days include shop inventory, whereas bedside care uses shared stock.
+
+The [annual comparison](care-year.csv) records counts immediately after the dawn step on cba4103 and the triage build. The historical hungryDown column counts all downed citizens under 35 food. The current hungryDowned diagnostic excludes jailed patients. Compare only overlapping days and check the [interpretation](CLIMATE.md#post-raid-care).

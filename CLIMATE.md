@@ -140,3 +140,11 @@ Temporary shelter is not housing. On mountain 4242 a third room was only ordered
 Both [standard 4242 runs](shelter-year.csv) ended before the requested 60 days. The control reached zero at dawn 60 following bleeding, infection and starvation. With shelter, eight citizens died during the day 39 raid and its aftermath. The two survivors subsequently starved, leaving zero at dawn 45. Neither run recorded cold damage during sleep. These paths diverged long before winter. One pair cannot attribute the raid outcome to sleeping arrangements. The older day 46 freezing incident did not recur on this build.
 
 Next capture downed and standing counts, doctor availability, access to food and raid timing across multiple seeds. Reported food-days can rise as population falls even if nobody can move supplies.
+
+## Post-raid care
+
+[Standard 4242 observations](care-year.csv), adaptive with shelter on, threats enabled. Both runs started with ten citizens. The earlier build lost eight during the day 39 raid and its aftermath. At dawn 40 both survivors were down. By dawn 42 both were hungry with 15 reported food-days, no standing helper and no active care job. Deliveries stayed flat. Both eventually starved. The run ended at dawn 45.
+
+The triage replay diverged by dawn 20, before the original disaster. It had eight survivors at dawn 45. A later raid left six survivors, all down at dawn 53. By dawn 54 five were hungry. At dawn 55 one was standing and one care job was active. By dawn 56 five were standing and one had frozen. Five survived to dawn 61. The run recorded three bleeding deaths, one raider kill and one freezing death. This is one divergent pair, not an estimate of lives saved by triage.
+
+[Mountain replays](care-mountain.csv) on 4242 and 13337 matched every shared field of the previous shelter runs across 14 dawns. Housing delays and the 4242 freezing death remain open. See [care checks](LAB.md#disaster-recovery-checks) for reproduction.

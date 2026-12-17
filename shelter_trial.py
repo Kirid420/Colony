@@ -9,10 +9,13 @@ from playwright.sync_api import sync_playwright
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--days', type=int, default=7)
 parser.add_argument('--case', action='append', help='climate/seed, repeatable')
+parser.add_argument('--care', action='store_true', help='Run only the shelter policy and include care counts')
 args = parser.parse_args()
 cases = args.case or ['standard/8127', 'mountain/4242', 'desert/9',
                       'mountain/13337', 'desert/2', 'standard/4242']
 fields = 'day population unhoused foodDays treasury haulDelivered'.split()
+if args.care:
+    fields = ['downedCount', 'infectedCount', 'hungryDowned', 'activeDoctors'] + fields
 sleep = 'bed sheltered outdoor reserved invalidated coldDamageChecks'.split()
 writer = csv.writer(sys.stdout, lineterminator='\n')
 writer.writerow(['climate', 'seed', 'policy', *fields, *sleep, 'coldChecks', 'deaths'])
@@ -21,7 +24,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
     for case in cases:
         climate, seed = case.split('/')
-        for policy in ['stay', 'shelter']:
+        for policy in (['shelter'] if args.care else ['stay', 'shelter']):
             page = browser.new_page()
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
