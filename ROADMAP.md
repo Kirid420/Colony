@@ -29,3 +29,10 @@ Use Git and Python for development and headless Chromium for end-to-end checks. 
 1. Compare standard, hot desert and cold mountain starts using the same seed list. Record the actual site, threat settings, seasonal extremes, food, housing, cash, losses and cumulative exposure.
 2. On each challenging map, compare baseline decisions with one paid intervention at a time. Separate missing capabilities in the manager from mechanical bottlenecks. Check what the UI tells a player before the critical decision.
 3. Repeat across several full winters and summers. Track the distribution of outcomes, time to failure, recovery after losses and recurring costs. Keep unlucky outcomes in the sample. Avoid tuning one seed to a perfect survival rate.
+
+## Roofing and upper floors
+
+1. Require materials for roof construction and upgrades. Quote quantities by area, pitch and finish. Reserve stock and assign hauling and roofing work. Keep the existing covering until completion. Refund unused materials on cancellation. Preserve existing roofs on save migration. Decide how to source copper and thatch before enabling costs.
+2. Separate structural decks from weatherproof coverings. A flat roof needs support and drainage. A terrace also needs access and edge protection. Mark open courtyards explicitly.
+3. Add above-ground levels without changing underground save indices. Model supports, ceiling, floor and exposure per cell. Add stairs, pathfinding, hauling, visibility, room detection and level controls. A supported deck can become an upstairs floor. Strip covering only over the new footprint and retain roofs or terraces around it.
+4. Test partial second stories on the courtyard building. Verify invalid spans, stair removal, shadows, rain shelter, evacuation and save round trips. Upper-floor previews remain illustrative.

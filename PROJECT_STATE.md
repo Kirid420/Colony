@@ -102,3 +102,6 @@ Hybrid comparison added to tools/roof-options.cjs. Four hand-selected wings get 
 
 ## Connected roofs and finishes
 Option 3 now draws one cached distance field per connected roof. Slate default. Run node tools/roof-stress.cjs to compare slate, cedar, clay, thatch, copper and scalloped tiles. Finishes are renderer previews pending selection. Tested standard house and 386 interior tiles in one connected roof, no misses or covered grass with trees, zoom 9/14/24/48. Bare courtyard still classified as a room. Next review finishes and large-map performance.
+
+## Income-based roof finishes
+At dawn, sum smoothed adult earnings by home. Upgrade at 6, 12, 18, 26 and 36 coins/day from thatch through cedar, clay, slate, scallop and copper. No material or cash cost yet. Connected homes share the highest tier. Unassigned roofs default to slate. See ROADMAP.md for construction and upper floors. Run node tools/roof-styles.cjs for tier checks and same-house concept renders. Only connected style ships for now.
