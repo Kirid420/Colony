@@ -70,6 +70,7 @@ expect(statusRows().some(r=>r.t.includes('Ingredients ready')),'kitchen hint');
 dayCount=47;time=46.3;eco.autoExport=true;eco.keep={veg:0};eco.medAutoSupply=false;
 zone.fill(0);items.fill(null);
 const supply=n=>{
+ zone.fill(0);items.fill(null);
  for(let j=0;n>0;j++){
   const i=idx(40+j%10,20+Math.floor(j/10)),q=Math.min(stackLimit('veg'),n);
   st[i]=null;zone[i]=1;items[i]={t:'veg',q};n-=q;
@@ -82,6 +83,20 @@ supply(Math.ceil(need*1.3/FOOD.veg.f));
 expect(pantry().have<need&&manifest()===0,'short pantry shipment');
 supply(1745);const shipped=manifest();
 expect(shipped>0&&(stock().veg-shipped)*KEEP_RAW.veg*FOOD.veg.f>=need,'winter dispatch');
+const order=eco.deliv.find(d=>d.kind==='ship'&&d.t==='veg');
+expect(order?.automaticShip&&automaticFoodPickup(order,40)===40,'surplus pickup');
+// The stove uses the surplus while the hauler is en route to the stockpile.
+supply(Math.ceil(need*1.3/FOOD.veg.f));
+const source=items.findIndex(it=>it?.t==='veg');
+const beforePickup=items[source].q;
+c.job={type:'Haul',lg:'deliver',deliv:order.id,need:[['veg',10]],src:source,srcT:'veg'};
+doFetch(c,c.job);
+expect(items[source].q===beforePickup&&!c.bag?.veg&&!c.job.need[0][1],'stale order pickup');
+endJob(c);
+// A manual order may explicitly spend the reserve.
+askDelivery('ship','veg',10,order.price);
+const manual=eco.deliv.find(d=>d!==order&&d.kind==='ship'&&d.t==='veg');
+expect(manual&&automaticFoodPickup(manual,10)===10,'manual override');
 return {shipped,made,lost,reported:eco.foodSpoiledToday,failures}
 });console.log(result);if(result.failures.length)process.exitCode=1;
 }finally{await b.close()}})()

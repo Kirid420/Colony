@@ -46,6 +46,15 @@ for(const [kind,amount] of [['wood',1],['coal',2]]){
  check(st[oven].fuel===amount&&count(kind)===0,'emergency '+kind);
 }
 check(planGear(c,'garment'),'gear');run();check(wornIn(c,'garment')==='parka','coat');
+supply(at(25),'parka',1);
+check(!planGear(c,'garment'),'a good coat should keep its spare in stock');
+c.warmUntil=time+1;
+c.gearCD=0;
+check(planGear(c),'automatic replacement before expiry');
+reload();run();
+check(wornIn(c,'garment')==='parka'&&c.warmUntil>time+24&&count('parka')===0,
+ 'replacement must consume one spare across save and reload');
+
 supply(at(27),'meat',8);eco.mealTarget=2;
 check(tryJob(c,'Cook'),'cook '+JSON.stringify(stock()));run(()=>c.job?.paid);
 check(c.job?.paid,'no paid batch');const batch=c.job.input;

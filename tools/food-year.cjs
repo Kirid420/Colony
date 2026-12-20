@@ -43,10 +43,17 @@ const snapshot=await p.evaluate(({ids,normal})=>{
  for(let j=0;j<ticks;j++){step(600/ticks);if(j%(ticks/24)===0&&cols.some(c=>c.alive&&c.food<20))hungry++}
  const a=cols.filter(c=>ids.includes(c.id)&&c.alive);
  const S=stock(),batch=mealBatch(S);
+ const foodValue=inventory=>Object.entries(inventory||{}).reduce((n,[t,q])=>n+(FOOD[t]?.f||0)*q,0);
+ const pocketFood=a.reduce((n,c)=>n+foodValue(c.pocket),0);
+ const looseVeg=items.reduce((n,it,i)=>n+(it?.t==='veg'&&zone[i]!==1?it.q:0),0);
  const P=pantry(),F=eco.foodProduction||{};
- return {day:dayCount,founders:a.length,pop:cols.filter(c=>c.alive).length,hungry,
+ const founderDeaths=labEvents.filter(e=>e.type==='death'&&ids.includes(e.id))
+  .map(({day,id,reason})=>({day,id,reason}));
+ const foundersAway=awayCols.filter(c=>ids.includes(c.id)).length;
+ return {day:dayCount,founderDeaths,foundersAway,founders:a.length,pop:cols.filter(c=>c.alive).length,hungry,
  harvested:F.veg||0,mealsMade:F.meal||0,spoiled:eco.foodSpoiledTotal||0,
  veg:S.veg||0,meals:S.meal||0,canCook:+!!batch,days:+P.days.toFixed(1),preserved:[...WINTER_FOOD].reduce((v,t)=>v+(S[t]||0),0),
+ exportedVeg:eco.foodExports?.veg||0,looseVeg,pocketFood,parkaStock:S.parka||0,
  coats:a.filter(c=>wornIn(c,'garment')==='parka').length,health:Math.min(...a.map(c=>Math.round(c.health)))}
 },{ids:result,normal});console.log(JSON.stringify(snapshot))
 }

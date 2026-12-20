@@ -119,3 +119,9 @@ Run node tools/winter-season.cjs for an autonomous stocked shelter starting day 
 ## Spring-to-winter food pass
 
 See [first-year food checks](docs/food-year.md). The pre-patch prepared colony reached spring with five founders but had zero stored meals from day 58. Fixed indoor specialist storage, capacity and filter checks, winter pantry estimates, spoilage counts and the ship reserve. Added remaining winter days and kitchen guidance to status. Pantry and winter job checks passed. Four normal-step spring days on a smaller farm passed. Next compare actual shipments and clothing replacement over a full patched year.
+
+## Game menu, equipment and seasonal follow-up
+
+The [game menu and equipment guide](docs/save-and-equipment.md) covers browser slots, portable save files, condition and crafting grades. Run node tools/save-gear-check.cjs for desktop and mobile menu controls, rejected invalid JSON, browser slots, portable files, legacy defaults and equipment through hauling. Pantry and winter job checks cover replanning a stale automatic shipment and replacing expiring clothing with a stocked spare.
+
+The [normal-step year](docs/food-year-normal.csv) finished. Food shipments stopped after day 47, yet prepared meals reached zero by the following spring. One of five founders remained active at the end of this prepared 72-tile trial. The prior snapshot did not distinguish death from absence. Future runs record both. Repeat with a sustained winter reserve and replacement clothing before changing baseline crop yields.
