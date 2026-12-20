@@ -887,7 +887,15 @@ function storeAct(i,f,v){const r=storeRule(i);if(!r)return;if(f==='name'){const 
 function cargoDestination(c,fallback=false){const types=Object.keys(cargoOf(c)).filter(t=>c.cargo[t]>0);const origin=c.job?.relocationOrigin??(c.job?.relocate?c.job.tgt:null)??c.relocationOrigin??null;const fits=(i,t)=>(fallback||origin==null||i!==origin&&(!storageAccepts(origin,t)||storagePriority(i)>storagePriority(origin)))&&storageAccepts(i,t)&&(corporateChest(i)?corporateChestSpace(i,t)>0:zone[i]===1&&!solid(i)&&!furnitureBlocks(i)&&!taken(i)&&(!items[i]||(items[i].t===t&&items[i].q<stackLimit(t))))&&!isRes('s'+i,c);const safe=i=>roomId[i]>=0&&rooms[roomId[i]]&&!rooms[roomId[i]].out;for(let priority=5;priority>=1;priority--){const eligible=(i,t)=>zone[i]===1&&storagePriority(i)===priority&&fits(i,t);for(const protectedOnly of [true,false]){const match=i=>types.some(t=>eligible(i,t)&&(!protectedOnly||!FOOD[t]||safe(i)));const gp=i=>!corporateChest(i)&&match(i),bp=i=>corporateChest(i)&&match(i);const ground=anyOf(gp,tilesOf('z1'))?seekOn(c,gp):null;const bin=anyOf(bp,tilesOf('st'))?seekAdj(c,bp):null;const r=bin&&(!ground||bin.path.length<=ground.path.length)?bin:ground;if(!r)continue;const t=types.find(t=>eligible(r.tgt,t)&&(!protectedOnly||!FOOD[t]||safe(r.tgt)));if(!reserve(c,'s'+r.tgt))continue;const isBin=corporateChest(r.tgt);startJob(c,{type:'Haul',stage:1,dst:r.tgt,cargoType:t,bin:isBin,relocationOrigin:origin,qty:Math.min(c.cargo[t],isBin?corporateChestSpace(r.tgt,t):stackLimit(t)-(items[r.tgt]?.q||0))},r.path);return true}}if(origin!=null&&!fallback){eco.relocationFallbacks=(eco.relocationFallbacks||0)+1;return cargoDestination(c,true)}return false}
 function endJob(c){if(c.job?.forced&&inJob!==c&&c.orders?.[0])c.orders[0].ran=false;if(c.bag)dropBag(c);
  if(c.job?.relief)medAudit(c.job.medDone?'reliefCompleted':'reliefInterrupted');
- if(c.job?.type==='Doctor'){const patient=colById(c.job.p);if(patient?.job?.type==='MedicalWait'&&patient.job.doctor===c.id)endJob(patient);if(c.job.medReserved){dropItem(tileOf(c),'medicine',1);c.job.medReserved=false;medAudit('medicineReturned')} medAudit(c.job.medDone?'completedJobs':'endedWithoutTreatment');if(!c.job.medDone){const p=colById(c.job.p);medAudit(!p?.alive?'patientUnavailable':!needsDoc(p)?'noLongerNeeded':'stillNeedsCare')}}if(c.job?.type==='Cook'&&c.job.paid&&c.job.input){dropItem(tileOf(c),c.job.input[0],c.job.input[1]);c.job.paid=false;eco.cookRefunds=(eco.cookRefunds||0)+1;}if(c.job?.type==='Craft'&&c.job.paid&&c.job.rc){for(const [t,n] of Object.entries(c.job.rc.in))dropItem(tileOf(c),t,n);c.job.paid=false}if(c.job&&c.job.type==='Bury'&&c.job.body){placeCorpse(tileOf(c),c.job.body.nm,c.job.body.cid,c.job.body.col);c.job.body=null}if(c.job&&c.job.type==='Doctor'&&c.job.stage==='carry'){const p=colById(c.job.p);if(p)p.carriedBy=null}freeRes(c);cargoVisual(c)
+ if(c.job?.type==='Doctor'){const patient=colById(c.job.p);if(patient?.job?.type==='MedicalWait'&&patient.job.doctor===c.id)endJob(patient);if(c.job.medReserved){dropItem(tileOf(c),'medicine',1);c.job.medReserved=false;medAudit('medicineReturned')} medAudit(c.job.medDone?'completedJobs':'endedWithoutTreatment');if(!c.job.medDone){const p=colById(c.job.p);medAudit(!p?.alive?'patientUnavailable':!needsDoc(p)?'noLongerNeeded':'stillNeedsCare')}}
+ if(c.job?.type==='Cook'&&c.job.paid&&c.job.input){
+  // Older saves store one [type, amount] pair. Nutrition batches store a list.
+  const batch=c.job.input,parts=Array.isArray(batch)?[batch]:batch.L;
+  c.job.paid=false;c.job.input=null;
+  for(const [t,n] of parts)dropItem(tileOf(c),t,n);
+  eco.cookRefunds=(eco.cookRefunds||0)+1;
+ }
+ if(c.job?.type==='Craft'&&c.job.paid&&c.job.rc){for(const [t,n] of Object.entries(c.job.rc.in))dropItem(tileOf(c),t,n);c.job.paid=false}if(c.job&&c.job.type==='Bury'&&c.job.body){placeCorpse(tileOf(c),c.job.body.nm,c.job.body.cid,c.job.body.col);c.job.body=null}if(c.job&&c.job.type==='Doctor'&&c.job.stage==='carry'){const p=colById(c.job.p);if(p)p.carriedBy=null}freeRes(c);cargoVisual(c)
  if(c.hand){if(c.hand.forE){const e=colById(c.employer);if(e)e.pocket[c.hand.t]=(e.pocket[c.hand.t]||0)+c.hand.n}else c.pocket[c.hand.t]=(c.pocket[c.hand.t]||0)+c.hand.n;c.hand=null}
  if(c.job&&c.job.type==='Sleep'&&c.job.bed>=0&&st[c.job.bed])st[c.job.bed].occ=null;
  c.job=null;c.path=[];c.sleeping=false;c.thief=false}
@@ -1110,7 +1118,7 @@ function planColdFire(c){if(c.z||c.kid||c.drafted)return false;const rid=roomId[
  let i=r.tiles.find(k=>st[k]?.t==='campfire'||st[k]?.t==='hearth');if(i!=null&&isRes('b'+i,c))return false;
  if(i==null){const S=stock(),kind=(S.blocks||0)>=4&&((S.wood||0)>=4||(S.coal||0)>=2)?'hearth':'campfire';if(kind==='campfire'&&(S.wood||0)<5)return false;const free=k=>!st[k]&&!items[k]&&!obj[k]&&!taken(k)&&!nb4(k).some(q=>st[q]?.t==='door')&&k!==tileOf(c);i=r.tiles.filter(free).sort((a,b)=>Math.hypot(X(a)-c.x,Y(a)-c.y)-Math.hypot(X(b)-c.x,Y(b)-c.y))[0];if(i==null)return false;const pb=privateBuild;privateBuild=true;placeBP(i,kind,'wood');privateBuild=pb;if(st[i]?.t!==kind)return false;log(`🔥 ${c.name} is freezing indoors and starts building a ${kind}.${kind==='campfire'?' A hearth would be safer.':''}`)}
  const p=seekAdj(c,k=>k===i);if(!p)return false;if(c.job)endJob(c);reserve(c,'b'+i);startJob(c,{type:'Build',tgt:i},p.path);return true}
-function planFuelCold(c){const j=c.job,S=stock();if((S.wood||0)<4&&(S.coal||0)<2||!anyOf(i=>needsFuel(st[i],i)&&!isRes('fu'+i,c),tilesOf('st')))return false;endJob(c);return planFuel(c,S)}
+function planFuelCold(c){return planFuel(c,stock(),true)}
 function reconsiderColdRest(c){
  const j=c.job;
  if(!c.sleeping||j?.type!=='Sleep'||j.bed>=0||j.restTile!=null||c.z||indoorT(tileOf(c))||
@@ -1781,7 +1789,30 @@ function burnFuel(){const si=seasonIdx();let out=0,n=0;for(let i=0;i<N;i++){cons
 function burnGens(){let out=0,n=0;for(let i=0;i<NN;i++){const s=st[i];if(!s?.built||s.t!=='gen')continue;n++;s.fuel=Math.max(0,fuelOf2(s)-5);if(s.fuel<=0)out++}eco.genFuel=!(n&&out===n);if(out)log(`⚡ ${out} generator${out>1?'s':''} ran out of fuel.`)}
 const inHand=id=>cols.reduce((n,c)=>n+(c.alive&&c.job?.deliv===id?(c.bag?.[c.job.t]||0)+(c.job.need?.[0]?.[1]||0):0),0);
 function tradeSpot(c,j){const D=eco.deliv?.find(d=>d.id===j.deliv);if(!D)return null;let x,y;if(D.kind==='ship'){if(eco.shipAt==null)return null;x=X(eco.shipAt)+.5;y=Y(eco.shipAt)+.5}else{const a=animals.filter(a=>a.alive&&(D.kind==='guests'?a.t==='guest'&&a.k==='pilgrim':a.t==='trader')).sort((p,q)=>Math.hypot(p.x-c.x,p.y-c.y)-Math.hypot(q.x-c.x,q.y-c.y))[0];if(!a)return null;x=a.x;y=a.y}const ok=i=>i<N&&Math.hypot(X(i)+.5-x,Y(i)+.5-y)<=(D.kind==='ship'?2.6:1.8);return ok(tileOf(c))?{path:[]}:seekOn(c,ok)}
-function planFuel(c,S){if((seasonIdx()>=1||eco.pw?.any)){const p=i=>needsFuel(st[i],i)&&!isRes('fu'+i,c);if(((S.wood||0)>=4||(S.coal||0)>=2)&&anyOf(p,tilesOf('st'))){const r=seekAdj(c,p);if(r&&reserve(c,'fu'+r.tgt)){const s=st[r.tgt],w=fuelWant(s)-fuelOf2(s),coal=(S.coal||0)>=2;startJob(c,{type:'Haul',lg:'fuel',tgt:r.tgt,t:coal?'coal':'wood',n:Math.max(1,Math.min(S[coal?'coal':'wood'],Math.ceil(w/(coal?2:1))))},r.path);return true}}}return false}
+function planFuel(c,S,interrupt=false){
+ if(seasonIdx()<1&&!eco.pw?.any)return false;
+ const wood=S.wood||0,coal=S.coal||0;
+ if(!wood&&!coal)return false;
+ const small=wood<4&&coal<2;
+ // Save small loads for an indoor heater at risk of going cold before dawn.
+ const eligible=i=>{
+  const s=st[i];
+  if(!needsFuel(s,i)||isRes('fu'+i,c))return false;
+  if(!small)return true;
+  const burn=seasonIdx()===3?(techDone('ironstoves')?2:3):1;
+  return seasonIdx()>=2&&s.t!=='gen'&&fuelOf2(s)<=burn;
+ };
+ if(!anyOf(eligible,tilesOf('st')))return false;
+ const r=seekAdj(c,eligible);
+ if(!r)return false;
+ if(interrupt)endJob(c);
+ if(!reserve(c,'fu'+r.tgt))return false;
+ const s=st[r.tgt],want=fuelWant(s)-fuelOf2(s);
+ const t=coal>=2||small&&coal*2>=wood?'coal':'wood';
+ const n=Math.min(S[t],Math.ceil(want/(t==='coal'?2:1)));
+ startJob(c,{type:'Haul',lg:'fuel',tgt:r.tgt,t,n},r.path);
+ return true;
+}
 function planLogistics(c){const S=stock();if(planFuel(c,S))return true;
  if(eco.deliv?.length)for(const D of eco.deliv){if(D.kind==='ship'&&eco.shipAt==null)continue;const left=Math.min(D.n-inHand(D.id),S[D.t]||0);if(left<=0)continue;const n=Math.min(left,Math.max(25,cargoCapacity(c)-cargoCount(c))),j={type:'Haul',lg:'deliver',deliv:D.id,t:D.t,n};if(!tradeSpot(c,j))continue;startJob(c,j,[]);return true}
  c.supT=!c.supT;if(c.supT||!anyOf(i=>items[i]&&items[i].t!=='corpse'&&zone[i]!==1,tilesOf('items'))){for(const fl of [false,true]){const p=i=>{const s=blueprint(i,fl);return s&&!s.paid&&!isRes(bpKey(i,fl),c)&&!(fl?clearKind(i):occupiedFoot(i).some(k=>clearKind(k)))&&canSupply(s,S)};if(!anyOf(p,tilesOf(fl?'fl':'st')))continue;const r=seekAdj(c,p);if(!r)continue;reserve(c,bpKey(r.tgt,fl));const j={type:'Haul',lg:'supply',tgt:r.tgt};if(fl)j.floor=true;startJob(c,j,r.path);return true}}

@@ -109,3 +109,9 @@ Option 3 now draws one cached distance field per connected roof. Slate default. 
 
 ## Income-based roof finishes
 At dawn, sum smoothed adult earnings by home. Upgrade at 6, 12, 18, 26 and 36 coins/day from thatch through cedar, clay, slate, scallop and copper. No material or cash cost yet. Connected homes share the highest tier. Unassigned roofs default to slate. See ROADMAP.md for construction and upper floors. Run node tools/roof-styles.cjs for tier checks and same-house concept renders. Only connected style ships for now.
+
+## First-winter normal gameplay checks
+
+Run node tools/winter-check.cjs with Playwright and Chromium. The interrupted two-meal batch previously lost three vegetables and two meat. After the fix, cancelling twice following reload returned all 9 vegetables and 8 meat, and the next batch produced two meals. Buying and eating raised food from 10 to 65. Tested old single-pair cancellation, full and filtered storage rerouting, mid-haul reload, a parka, normal 12-unit fueling and emergency one-wood and one-coal deliveries. The last wood failed before the emergency fix.
+
+Run node tools/winter-season.cjs for an autonomous stocked shelter starting day 46 with five founders, retail and welfare enabled. No Lab. [Daily observations](docs/winter-stocked.csv) are from one run after the cooking fix, before small-load changes. Counts for cooking, collection and fuel are cumulative. All founders survived to day 61. All wore parkas by day 49. No daily sample below 20 food. Prepared stock hit zero day 60 after cooking stopped at 61 batches. This tests access given supplies, not starting from spring. The initial health probe used an unavailable field and was excluded. The harness now records health, raw food, batch availability and reserves. Next investigate the late-winter stock gap across several starts and verify spring-to-winter production.
