@@ -36,3 +36,9 @@ Use Git and Python for development and headless Chromium for end-to-end checks. 
 2. Separate structural decks from weatherproof coverings. A flat roof needs support and drainage. A terrace also needs access and edge protection. Mark open courtyards explicitly.
 3. Add above-ground levels without changing underground save indices. Model supports, ceiling, floor and exposure per cell. Add stairs, pathfinding, hauling, visibility, room detection and level controls. A supported deck can become an upstairs floor. Strip covering only over the new footprint and retain roofs or terraces around it.
 4. Test partial second stories on the courtyard building. Verify invalid spans, stair removal, shadows, rain shelter, evacuation and save round trips. Upper-floor previews remain illustrative.
+
+## Next normal-play priority after 28b
+
+Verify first-winter food, fuel and clothing delivery in a normal colony. Follow stock through pickup, interrupted work, filtered or full storage, cooking and consumption. Include a save mid-haul. Measure unmet needs alongside physical stock. See [28b review](docs/CLAUDE-28B.md).
+
+Roof follow-up covers nonrectangular terraces and dormers, automatic building-specific style choices, and occupied attics. Current style choices are cosmetic. Structural work follows the upper-floor plan above.

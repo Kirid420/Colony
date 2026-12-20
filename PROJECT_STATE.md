@@ -1,6 +1,10 @@
 # Colony project memory
 
-## Current development build · Crew and shadows
+## Current development build · Claude 28b and architectural roofs
+
+See [import review](docs/CLAUDE-28B.md). Normal fresh and prior saves reached day 2. The home inspector applies a cosmetic style across the connected building. Connected remains default. Flat requires a rectangular roof at least 2 × 2 and Mansard and Monitor require 6 × 5. Tested all four via change events, six income tiers and monitor persistence with tools/roof-styles.cjs. Next verify actual food delivery under blocked storage and winter demand.
+
+## Previous development build · Crew and shadows
 
 The original toolbar remains the starting point. Crew groups Work, Schedule, Contracts and People. Keep text labels on navigation. Use job icons and contextual help inside dense grids. The chosen control style is folded paper. [Contracts](docs/graphics/character-style/contracts.jpg) and [People](docs/graphics/character-style/people.jpg) show the current interface.
 

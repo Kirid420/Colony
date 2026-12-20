@@ -771,7 +771,7 @@ function recalcRooms(){
  for(const rl of groups.values()){const tiles=[];for(const k of rl)tiles.push(...rooms[k].tiles);
   const tally=new Map();for(const t of tiles){const o=oldOf[t];if(o>=0)tally.set(o,(tally.get(o)||0)+1)}
   let best=-1,bc=0;for(const [o,n] of tally)if(n>bc&&!taken.has(o)){best=o;bc=n}
-  let h;if(best>=0){taken.add(best);const o=oldHomes[best];h={id:o.id,name:o.name,mode:o.mode,price:o.price,owner:o.owner,residents:o.residents,color:o.color,roofTier:o.roofTier}}
+  let h;if(best>=0){taken.add(best);const o=oldHomes[best];h={id:o.id,name:o.name,mode:o.mode,price:o.price,owner:o.owner,residents:o.residents,color:o.color,roofTier:o.roofTier,roofStyle:o.roofStyle}}
   else{homeSeq++;h={id:homeSeq,name:'Home '+homeSeq,mode:'public',price:8,owner:'company',residents:[],color:HCOL[homeSeq%HCOL.length]}}
   {const pk=projRoomKind(tiles);if(pk&&/^Home \d+$/.test(h.name)){h.name=pk;h.mode='public'}}h.tiles=tiles;h.rooms=rl.length;h.rl=rl;homes.push(h);for(const t of tiles)homeOf[t]=homes.length-1}
  for(const h of homes){const set=new Set(h.tiles);h.edges=[];let mx=1e9,my=1e9;for(const t of h.tiles){const x=X(t),y=Y(t);if(y<my||(y===my&&x<mx)){mx=x;my=y}
@@ -3042,7 +3042,7 @@ const decObj=(o,A)=>{for(let q=0;q<o.length;q+=4){const i=o[q],t=o[q+1];A[i]=t==
 const sparse=A=>{const o=[];for(let i=0;i<A.length;i++)if(A[i]!=null)o.push([i,A[i]]);return o};
 function serialize(){return {v:4,world,W,H,ter:rle(ter),ore:rle(ore),zcrop:sparse(zcrop),objE:encObj(obj),crop:sparse(crop),st:sparse(st.map(s=>s?Object.assign({},s,{rooms:undefined}):null)),floors:sparse(floors),items:sparse(items),zone:rle(zone),lava:rle(lava),soil:rle(soil),rockT:rle(rockT),traf:rle(traf),bare:rle(bare),gh:rle(gh.length===N?gh:(seedGrass(),gh)),pileOf:rle(pileOf),des:sparse(des),wire:rle(wire),burnt:rle(burnt),fire:[...fireSet].map(i=>[i,fireA[i],fuelL[i]]),
  cols:cols.map(c=>Object.assign({},c,{shot:null})),animals,eco,time,dayCount,homeSeq,aSeq,prisoners:prisoners.map(p=>Object.assign({},p,{job:null,path:[]})),awayCols:awayCols.map(p=>Object.assign({},p,{job:null,path:[]})),
- homes:homes.map(h=>({id:h.id,name:h.name,mode:h.mode,price:h.price,owner:h.owner,residents:h.residents,color:h.color,roofTier:h.roofTier,tiles:h.tiles})),LOG:LOG.slice(0,60),cam,planMode:[...planMode],taskReservations:[...res]}}
+ homes:homes.map(h=>({id:h.id,name:h.name,mode:h.mode,price:h.price,owner:h.owner,residents:h.residents,color:h.color,roofTier:h.roofTier,roofStyle:h.roofStyle,tiles:h.tiles})),LOG:LOG.slice(0,60),cam,planMode:[...planMode],taskReservations:[...res]}}
 function deserialize(S){if(!S||(S.v!==3&&S.v!==4))return false;allocWorld(S.W,S.H);world=S.world;resetWorld();const V4=S.v===4,ld=(k,a)=>{if(!S[k])return;if(V4)unrle(S[k],a);else a.set(S[k])};ld('ter',ter);ld('ore',ore);ld('zone',zone);ld('wire',wire);ld('soil',soil);ld('lava',lava);ld('rockT',rockT);ld('burnt',burnt);ld('traf',traf);ld('bare',bare);gh=new Uint8Array(N);if(S.gh)ld('gh',gh);else gh=new Uint8Array(0);ld('pileOf',pileOf);if(V4){for(const k of ['zcrop','obj','crop','st','items','des']){const T=[];for(const [i,v] of S[k]||[])T[i]=v;S[k]=T}if(S.objE)decObj(S.objE,S.obj)}for(const [i,f,u] of S.fire||[]){fireA[i]=f;fuelL[i]=u;fireSet.add(i)}pwDirty=true;
  for(let i=0;i<NN;i++){zcrop[i]=S.zcrop[i]||null;obj[i]=S.obj[i]||null;crop[i]=S.crop[i]||null;st[i]=S.st[i]||null;if(st[i]&&st[i].t==='door')st[i].material=st[i].material||'wood';items[i]=S.items[i]||null;des[i]=S.des[i]||null}
  for(const [i,f] of S.floors||[])if(i>=0&&i<N)floors[i]=f;for(let i=0;i<N;i++)if(st[i]?.t==='floor'){floors[i]=st[i];st[i]=null,LST.t=-1;}
@@ -5399,9 +5399,75 @@ for(const s of [1,-1])for(let j=0;j<n;j++){
   ctx.putImageData(im,0,0);
   return {c,tile,finish};
 }
+const roofStyles={connected:'Connected',terrace:'Flat',mansard:'Mansard',monitor:'Monitor'};
+function fitsStyle(r,name){
+ if(!r)return false;
+ const w=r.right-r.x+1,h=r.bottom-r.y+1;
+ return name==='connected'||(r.cells.length===w*h&&w>=(name==='terrace'?2:6)&&h>=(name==='terrace'?2:5));
+}
+function buildingStyle(r){
+ for(const h of r.households)if(Object.hasOwn(roofStyles,h.roofStyle)&&fitsStyle(r,h.roofStyle))return h.roofStyle;
+ return 'connected';
+}
+function roofPicker(h){
+ const r=roofProfile().get(h.tiles[0]);
+ if(!r)return '';
+ return '<label title="Appearance only. Applies to the connected building. Flat needs a rectangular roof, other variants need at least 6 × 5 roof tiles.">Roof <select data-a="roofstyle" data-h="'+h.id+'">'+Object.entries(roofStyles).map(([k,n])=>'<option value="'+k+'" '+(buildingStyle(r)===k?'selected ':'')+(fitsStyle(r,k)?'':'disabled')+'>'+n+'</option>').join('')+'</select></label>';
+}
+function styleRoof(surface,name){
+ surface.style=name;
+ if(name==='connected')return;
+ const {c,tile}=surface,g=c.getContext('2d');
+ const w=(c.width-10)*34/tile,h=(c.height-10)*34/tile;
+ g.save();g.translate(5,5);g.scale(tile/34,tile/34);
+ function box(x,y,a,b,color){g.fillStyle=color;g.fillRect(x,y,a,b)}
+ function windows(x,y,n){
+  for(let i=0;i<n;i++){
+   const l=x+i*33;
+   box(l-2,y-2,28,21,'#372b24');box(l,y,24,17,'#e0a259');
+   for(let j=0;j<3;j++){box(l+1+8*j,y+1,6,15,'#43576a');box(l+1+j*8,y+1,6,5,'#8cabb4')}
+  }
+ }
+ function deck(x,y,a,b){
+  box(x,y,a,b,'#534536');
+  for(let j=0;j<b;j+=13)for(let i=-(j%2)*13;i<a;i+=26){
+   const left=Math.max(i,0);
+   box(x+left,y+j,Math.min(i+25,a)-left,Math.min(12,b-j),'hsl(35,17%,'+(54+hx(i,j)*9)+'%)');
+  }
+  for(const [off,col] of [[0,'#302620'],[2,'#c2ae8d'],[7,'#786249'],[10,'#342b25']]){
+   g.strokeStyle=col;g.lineWidth=2;g.strokeRect(x+off+1,y+off+1,a-2*off-2,b-2*off-2)
+  }
+  box(x+11,y+11,a-22,8,'#241b184f');box(x+11,y+11,5,b-22,'#241b183a');
+ }
+ if(name==='terrace'){
+  deck(0,0,w,h);
+  for(const x of [0,w-14])for(const y of [0,h-14]){box(x,y,14,14,'#35251b');box(x+2,y+2,10,10,'#d2b995')}
+ }
+ if(name==='mansard'){
+  deck(49,49,w-98,h-98);
+  const count=Math.floor(w/100);for(let j=0;j<count;j++){const x=Math.round((j+.5)*w/count)-17;
+   box(x-5,h-41,42,36,'#1c18218a');box(x,h-40,34,31,'#925736');windows(x+5,h-32,1);
+   for(let i=0;i<17;i++)box(x-5+i,h-40-i,44-2*i,2,i%5?'#627e94':'#283442')
+  }
+ }
+ if(name==='monitor'){
+  g.translate(0,Math.floor(h/2)-82);
+  box(19,64,w-32,67,'#100e19aa');box(20,66,w-40,55,'#67412a');
+  const count=Math.floor((w-40)/33);windows((w-33*count)/2+3,98,count);
+  for(let i=0;i<7;i++){
+   box(13,43+i*8,w-26,8,'#213345');
+   for(let j=0;j*17<w-28;j++)box(14+17*j,43+i*8,Math.min(16,w-28-j*17),7,i<3?'#83a1b7':'#49647a')
+  }
+  box(12,66,w-24,5,'#a3b8c7');box(12,97,w-24,4,'#251b18');
+ }
+ g.restore();
+}
 function drawConnectedRoof(roof,z,dark){
  const finish=roofFinish||occupiedRoofFinish(roof);
- if(roof.surface?.finish!==finish)roof.surface=roofSurface(roof,finish);
+ const style=buildingStyle(roof);
+ if(roof.surface?.finish!==finish||roof.surface.style!==style){
+  roof.surface=roofSurface(roof,finish);styleRoof(roof.surface,style);
+ }
  const {c,tile}=roof.surface,scale=z/tile;
  cx.save();
  cx.shadowColor='#120e09aa';cx.shadowBlur=z*.13;cx.shadowOffsetY=z*.12;
@@ -6215,7 +6281,7 @@ function stationAct(el){const i=sel?.i,s=sel?.k==='st'?st[i]:null;if(!s)return;c
  if(el.dataset.a==='stn'){if(f==='ctl'){if(v==='auto')s.auto=true;else{s.auto=false;if(!s.orders){s.orders=[];const L=stationRecipes(s.t).filter(rc=>recipeOpen(s.t,rc)&&(rc.meal||(eco.targets[rc.out]||0)>0));const seen=new Set();for(const rc of L)if(!seen.has(rc.out)){seen.add(rc.out);s.orders.push(newOrder(s.t,rc))}}}}else if(v==='off')s.off=!s.off;else if(v==='hold')s.hold=s.hold===false;else if(v==='whoopen')whoOpen=!whoOpen;else if(v==='who:any')s.who=null;else if(v.startsWith('who:')){const id=+v.slice(4);s.who=s.who?.includes(id)?s.who.filter(x=>x!==id):[...(s.who||[]).filter(x=>colById(x)?.alive),id];if(!s.who.length)s.who=null}return}
  if(v==='addopen'){woAdd=true;return}if(v.startsWith('add:')){const rc=recipeOf(s.t,v.slice(4));if(rc&&recipeOpen(s.t,rc))s.orders.push(newOrder(s.t,rc));woAdd=false;return}
  const L=s.orders,q=L?.findIndex(o=>o.id===el.dataset.o);if(q==null||q<0)return;const o=L[q];if(f==='mode'){o.mode=v;if(v!=='forever'&&o.n<1)o.n=10}else if(f==='n')o.n=clamp(Math.round(+v)||0,0,999);else if(v==='inc')o.n=Math.min(999,o.n+5);else if(v==='dec')o.n=Math.max(0,o.n-5);else if(v==='off')o.off=!o.off;else if(v==='del')L.splice(q,1);else if(v==='up'&&q)[L[q-1],L[q]]=[L[q],L[q-1]];else if(v==='down'&&q<L.length-1)[L[q+1],L[q]]=[L[q],L[q+1]]}
-function homeHtml(hm){const s=homeStats(hm);return `<div class="card" style="border-color:${hm.color}"><h4><span class="sw" style="background:${hm.color}"></span>${hm.name} · ${modeName[hm.mode]}</h4>
+function homeHtml(hm){const s=homeStats(hm);return `<div class="card" style="border-color:${hm.color}"><h4><span class="sw" style="background:${hm.color}"></span>${hm.name} · ${modeName[hm.mode]}</h4>${roofPicker(hm)}
  <div class="dim">${hm.rooms} room(s) · ${hm.tiles.length} tiles · 🛏️${s.beds} · 🧰${s.chests} · front/unit doors ${s.front} · back doors ${s.back}</div>
  <div>Rooms: <b>${(hm.F?hm.F.types:[]).join(' · ')}</b>${hm.F&&hm.F.heat?' · 🔥 heated':' · unheated'}${hm.F&&hm.F.shared&&hm.F.shared.length?' · shared via hallway: '+hm.F.shared.join(', '):''}${hm.F&&hm.F.outside?' · has outside door':' · no outside door'}</div>
  <div>Owner: <b>${hm.owner==='company'?'Company':(colById(hm.owner)||{name:'?'}).name}</b> · Residents: <b>${hm.residents.map(r=>(colById(r)||{}).name).join(', ')||'none'}</b></div>
@@ -6280,6 +6346,10 @@ function act(el){
   c.role=r;if(r){if(r==='manager'||r==='security')hire(c,true);log(`${c.name} is now ${ROLE[r].n}.`);if(r==='storekeeper'&&eco.companyRetail){eco.companyRetail=false;log('The company store closed: retail now goes through the shop. (Change in Economy.)')}if(r==='storekeeper'&&shopIdx(c)<0)log('⚠ Build a Shop counter so the storekeeper has somewhere to work.')}}
  if(a==='surg'){const [id,p,t]=el.dataset.v.split('|');const c=colById(+id);if(c){c.ops=c.ops||[];c.ops.push({p,t})}}if(a==='surgx'){const c=colById(+el.dataset.v);if(c)c.ops=[]}if(a==='hunt'){sel.a.hunt=!sel.a.hunt;if(sel.a.hunt)sel.a.tameD=false}if(a==='tame'){sel.a.tameD=!sel.a.tameD;if(sel.a.tameD)sel.a.hunt=false}if(a==='release'){sel.a.tame=false;log(`🐾 ${sel.a.name} was released into the wild.`);sel.a.name=null}
  if(a==='demolish'){demolishPrivate(sel.i);if(!st[sel.i])sel=null}if(a==='decon'){if(st[sel.i]?.plot!=null&&plotById(st[sel.i].plot))return;removeStruct(sel.i);sel=null}
+ if(a==='roofstyle'&&hm&&Object.hasOwn(roofStyles,v)){
+  const r=roofProfile().get(hm.tiles[0]);
+  if(fitsStyle(r,v))for(const unit of r.households)unit.roofStyle=v;
+ }
  if(a==='hmode'&&hm){if(hm.owner!=='company'&&!hm.residents.includes(hm.owner)){const lo=colById(hm.owner);if(lo){addThought(lo,'seized','The colony seized my property',-20,4);log(`⚠ The colony seized ${hm.name} from ${lo.name}.`)}}if(hm.residents.length&&(v==='barracks'||v==='public'||v==='sale'||(v==='rent'&&hm.mode==='owned')))evict(hm,'were moved out');hm.mode=v;hm.owner='company';if(v==='sale')hm.price=homeValue(hm);if(v==='rent'&&hm.price>40)hm.price=8}
  if(a==='hprice'&&hm)hm.price=Math.max(0,+v|0);
  if(a==='give'&&hm&&v!==''){const c=colById(+v);if(hm.residents.length&&!hm.residents.includes(c.id))evict(hm,'were moved out');hm.mode='owned';hm.owner=c.id;hm.residents=[];moveIn(c,hm,true);addThought(c,'gift','Was given a home',20,3);log(`🏠 The colony gave ${hm.name} to ${c.name}.`)}
