@@ -1,0 +1,38 @@
+name: Winter sustainability experiment
+on:
+  push:
+    branches: [experiment/winter-sustainability]
+    paths: ['tools/food-year.cjs', '.github/workflows/winter-sustainability.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [baseline, prepared]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install test browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run ordinary game at normal simulation step
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(--normal)
+          if [[ "${{ matrix.scenario }}" == prepared ]]; then args+=(--prepared); fi
+          node tools/food-year.cjs "${args[@]}" | tee winter-${{ matrix.scenario }}.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: winter-${{ matrix.scenario }}
+          path: winter-${{ matrix.scenario }}.jsonl
+          if-no-files-found: ignore
