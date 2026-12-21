@@ -1,5 +1,19 @@
 # Colony project memory
 
+## Latest Lab evidence · first year on 67869ab (21 Dec 2026)
+
+Ran the actual embedded Lab's **Fast run 1 year** and **Export JSON** with adaptive development and wage negotiations on, standard climates and normal threats, on the original game source at 67869ab. [Actions run and complete Lab JSON artifacts](https://github.com/Kirid420/Colony/actions/runs/50775759344); [selected daily observations](docs/lab-annual-67869ab.csv). Every seed returned 61 consecutive records (day 1 through day 61) without page errors. The browser runners are only an execution environment for the existing Lab.
+
+| Seed | Day 61 active population | Food-days | Unhoused | Treasury | Retailers / manufacturers |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 4242 | 22 | 6.88 | 1 | 26,745c | 0 / 0 |
+| 8127 | 22 | 5.38 | 0 | 7,760c | 0 / 0 |
+| 13337 | 19 | 6.58 | 0 | 20,199c | 0 / 0 |
+
+All starts had 10 active citizens and 400c. No winter daily sample had critical hunger; zero fuel-short days reported; all ended with zero away citizens and one child. These are daily samples, not proof that nobody ever went hungry, or that no deaths occurred. One observation per seed is not proof of reliability in other climates or over multiple years. The prepared normal-play comparison also completed, but is not the Lab baseline. No gameplay changes were made.
+
+**Next experiment — private economic progression.** All 183 Lab daily records show zero retailers and manufacturers despite growth and cash accumulation. Source inspection shows `mkEco` starts with an empty plot list; `labFound` starts with no buildings or plots; the only call to `addPlot` is player placement. The adaptive manager `labDevelop` builds shared infrastructure, stores and farms but does not zone private plots. Consequently the current unmanaged zoning coverage cannot establish that the private enterprise mechanics are broken. Preserve the baseline. In a disposable Lab run, enable ordinary commercial and industrial plot placement after the housing/food threshold has been met, using paid existing construction and normal rent/eligibility. Track plot placement, eligible tenants, leases, resources, funding, construction completion, entrance access and stage-2 openings; separate covered business functionality from manager policy. Compare multiple seeds, then consider a bounded opt-in Lab zoning manager if useful. Continue cold and desert endurance testing separately.
+
 ## Current development build · Claude 28b and architectural roofs
 
 See [import review](docs/CLAUDE-28B.md). Normal fresh and prior saves reached day 2. The home inspector applies a cosmetic style across the connected building. Connected remains default. Flat requires a rectangular roof at least 2 × 2 and Mansard and Monitor require 6 × 5. Tested all four via change events, six income tiers and monitor persistence with tools/roof-styles.cjs. Next verify actual food delivery under blocked storage and winter demand.
