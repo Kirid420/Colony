@@ -1,5 +1,25 @@
 # Colony project memory
 
+## Lab experiment · town-integrated private plots (21 Dec 2026)
+
+Candidate [9fe0a3b](https://github.com/Kirid420/Colony/commit/9fe0a3bedbd820f7a25b40d4ce77e09cb5243c9c) on [experiment/lab-plots](https://github.com/Kirid420/Colony/tree/experiment/lab-plots) lists ordinary private 5×5 lots through existing Organic, Plaza, Main street, Blocks and Spread rows generation. South-facing compatible entrances, reserved frontages, normal rent/build costs, no spawned tenants or firms. Adaptive private zoning has its own checkbox; manager lists after day 8 with housing, food and operating reserve checks, and allows eligible workers to lapse naturally subject to staffing limits.
+
+[All seven actual embedded Lab runs and exported JSON](https://github.com/Kirid420/Colony/actions/runs/50792739019) succeeded technically: normal threats, adaptive policy, 61 consecutive daily samples per run, no page errors. [Daily selected evidence](docs/lab-private-plots-9fe0a3b.csv). Final day 61:
+
+| Layout | Seed | First listing day | Plots | Leased | Stage 2+ | Completed contracts | Population | Food-days | Unhoused |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| organic | 13337 | — | 0 | 0 | 0 | 0 | 19 | 6.58 | 0 |
+| blocks | 4242 | 15 | 3 | 1 | 1 | 2 | 21 | 4.73 | 0 |
+| street | 4242 | 12 | 1 | 0 | 0 | 0 | 27 | 4.39 | 0 |
+| plaza | 4242 | 23 | 2 | 0 | 0 | 0 | 28 | 4.48 | 0 |
+| organic | 8127 | 14 | 3 | 1 | 1 | 2 | 25 | 10.07 | 1 |
+| organic | 4242 | 8 | 1 | 0 | 0 | 0 | 28 | 1.78 | 0 |
+| grid | 4242 | 17 | 2 | 0 | 0 | 0 | 29 | 8.46 | 0 |
+
+All five layouts produced listed lots on seed 4242; one Organic seed produced none. Across the independent runs, 12 lots listed, two privately developed residential houses reached stage 2 with open entrances, and four construction contracts completed. No retailer or manufacturer opened. The workflow checks dimensions and selected layout tags, not every geometric relationship or continued path accessibility; those still need controlled verification. Organic 4242 food fell from baseline 6.88 to 1.78; causation not established. Six runs encountered periods with no compatible accessible lot. Contract holds appeared late in Organic 4242 (day 58); in Organic 8127 there were no eligible business candidates at year-end.
+
+**Next:** keep candidate isolated, reserve compatible private sites earlier within the existing town plans (not leftover sites), audit rejection causes and door/road connections; compare against zoning-off matching seeds, review contract-end/enterprise eligibility, and repeat actual Lab beyond first renewals. Do not promote to develop or play-dev until food stability and private enterprise are verified. The develop source and existing player downloads are unchanged.
+
 ## Latest Lab evidence · first year on 67869ab (21 Dec 2026)
 
 Ran the actual embedded Lab's **Fast run 1 year** and **Export JSON** with adaptive development and wage negotiations on, standard climates and normal threats, on the original game source at 67869ab. [Actions run and complete Lab JSON artifacts](https://github.com/Kirid420/Colony/actions/runs/50775759344); [selected daily observations](docs/lab-annual-67869ab.csv). Every seed returned 61 consecutive records (day 1 through day 61) without page errors. The browser runners are only an execution environment for the existing Lab.
