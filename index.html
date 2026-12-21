@@ -464,74 +464,108 @@ function labStations(){if(dayCount<8||foodDays()<6||eco.funds<600||cols.some(c=>
 /* Private plots use ordinary player zoning and construction; only the Lab decides when and where to list them.
    Private floor plans currently have south doors, so use south-facing town lots rather than rotating tenants' buildings. */
 function labPrivatePlotsOn(){return !!eco.labFounding&&eco.labPrivatePlots!==false}
-function labPrivatePlotLot(kind){
+function labPrivatePlotLot(kind,info){
  const worker=cols.find(c=>c.alive&&!c.kid&&!c.downed&&!c.jail&&tileOf(c)<N);if(!worker)return null;
  const pending=new Set([...(eco.labOrgPend?.cells||[]),...(eco.labClearance?.cells||[])]);
  const shelters=new Set((eco.labShelters||[]).flatMap(s=>s.cells));
- const roads=labOrgMode()?orgRoadSet():null;
- const clear=i=>i>=0&&i<N&&ter[i]<2&&!st[i]&&!zone[i]&&!floors[i]&&!items[i]&&!plotAt(i)&&homeOf[i]<0&&!labPlanned(i)&&!planMode.has(i)&&!pending.has(i)&&!shelters.has(i)&&!roads?.has(i)&&!des[i]&&(!obj[i]||['tree','bush','plant','grass','flower','shroom'].includes(obj[i].t));
+ const organic=labOrgMode(),reject=why=>{info.rejections[why]=(info.rejections[why]||0)+1;return false};
+ const clear=i=>i>=0&&i<N&&ter[i]<2&&!st[i]&&!zone[i]&&!floors[i]&&!items[i]&&!plotAt(i)&&homeOf[i]<0&&!labPlanned(i)&&!planMode.has(i)&&!pending.has(i)&&!shelters.has(i)&&!(organic&&orgRoadSet().has(i))&&!des[i]&&(!obj[i]||['tree','bush','plant','grass','flower','shroom'].includes(obj[i].t));
+ const doorOK=i=>i>=0&&i<N&&ter[i]<2&&!solid(i)&&!furnitureBlocks(i)&&!zone[i]&&!plotAt(i)&&homeOf[i]<0&&!pending.has(i)&&!shelters.has(i)&&!planMode.has(i)&&!labPlanned(i)&&!['tree','bush'].includes(obj[i]?.t);
  const accept=q=>{
   const x0=Math.min(...q.cells.map(X)),y0=Math.min(...q.cells.map(Y)),r={x0,y0,x1:x0+4,y1:y0+4};
-  const step=idx(x0+2,y0+5);
-  return q.cells.length===25&&q.step===step&&x0>=1&&y0>=1&&x0+5<W&&y0+5<H&&!plotProblem(r)&&q.cells.every(clear)&&!labRichLot(x0,y0)&&ter[step]<2&&!solid(step)&&!furnitureBlocks(step)&&!zone[step]&&!plotAt(step)&&!pending.has(step)&&!shelters.has(step)&&!planMode.has(step)&&!['tree','bush'].includes(obj[step]?.t);
+  if(q.cells.length!==25||x0<1||y0<1||x0+5>=W||y0+5>=H)return reject('bounds');
+  if(plotProblem(r)||!q.cells.every(clear))return reject('occupied or reserved land');
+  // Organic town already ranks soil quality in orgLots; the formal layouts keep their own strict rich-soil rule.
+  if(!organic&&labRichLot(x0,y0))return reject('rich soil');
+  if(!doorOK(q.step))return reject('blocked doorstep');
+  return true;
  };
- if(labOrgMode()){
-  // The same frontage search used by houses, halls and civic buildings. Grow existing roads only.
-  const q=orgFindLot(0,{w:5,h:5,down:true},undefined,accept);return q?{q,source:'organic road'}:null;
+ if(organic){
+  // Try south frontage first; a square on another side of the road may use a short lane around its boundary.
+  const direct=orgFindLot(0,{w:5,h:5,down:true},undefined,accept);
+  if(direct)return {q:direct,source:'organic road',lane:[]};
+  const roads=orgRoadSet(),lots=orgLots(0,{w:5,h:5});
+  for(const lot of lots){
+   const x0=Math.min(...lot.cells.map(X)),y0=Math.min(...lot.cells.map(Y)),q=labLotOf(x0,y0,false);
+   if(!accept(q))continue;
+   const blocked=new Set(q.cells),queue=[[q.step]],seen=new Set(blocked);seen.add(q.step);let lane=null;
+   for(let n=0;n<queue.length;n++){
+    const path=queue[n],i=path.at(-1);if(roads.has(i)){lane=path;break}if(path.length>=9)continue;
+    for(const [dx,dy] of D4){const x=X(i)+dx,y=Y(i)+dy;if(!inb(x,y))continue;const j=idx(x,y);if(seen.has(j)||!doorOK(j)||!orgRoadOK(j))continue;seen.add(j);queue.push([...path,j])}
+   }
+   if(!lane){reject('no connecting lane');continue}
+   if(!labAccessibleLot(q,worker)){reject('unreachable doorstep');continue}
+   return {q,source:'organic side lane',lane};
+  }
+  return null;
  }
- const g=labGrid(),lines=labTownMode()?labLines().filter(l=>!l.flip):[-3,-2,-1,0,1,2].map(r=>({y0:labRowY(r),flip:false,pri:Math.abs(r+.5)}));
+ const g=labGrid(),lines=labTownMode()?labLines().filter(l=>!l.flip):Array.from({length:14},(_,i)=>i-7).map(r=>({y0:labRowY(r),flip:false,pri:Math.abs(r+.5)}));
  const candidates=[];
  for(const L of lines)for(let k=-8;k<=8;k++){
   const x0=g.gx+6*k,y0=L.y0;if(x0<2||x0+6>=W||y0<3||y0+9>=H)continue;
   const q=labLotOf(x0,y0,false);
-  if(!q.cells.every(clear)||!accept(q))continue;
+  if(!accept(q))continue;
   q.score=L.pri*100+Math.abs(k)*10+q.cells.filter(i=>obj[i]).length;
   candidates.push(q);
  }
  candidates.sort((a,b)=>a.score-b.score);
- const q=candidates.find(q=>labAccessibleLot(q,worker));return q?{q,source:labLayout()+' row'}:null;
+ const q=candidates.find(q=>labAccessibleLot(q,worker)||reject('unreachable doorstep'));return q?{q,source:labLayout()+' row',lane:[]}:null;
 }
 function labVentureCandidates(p){
- return cols.filter(c=>c.alive&&!c.kid&&!c.role&&!c.jail&&!c.downed&&c.employer==null&&!eco.plots.some(q=>q.owner===c.id&&q.kind!=='residential')&&ventureEligible(c,p)&&c.money>=plotRent(p)*5+ventureReserve(c))
+ // Match the ordinary landTaker cash/eligibility rules, except that contracted candidates may be considered before expiry.
+ const need=(p.price||0)+plotRent(p)*5+20;
+ return cols.filter(c=>c.alive&&!c.kid&&!c.role&&!c.jail&&!c.downed&&c.employer==null&&!eco.plots.some(q=>q.owner===c.id&&q.kind!=='residential')&&ventureEligible(c,p)&&c.money>=need)
   .sort((a,b)=>Number(!!a.contract)-Number(!!b.contract)||Number(ambitionKind(b)===p.kind)-Number(ambitionKind(a)===p.kind)||ventureScore(b,p)-ventureScore(a,p)||a.id-b.id);
 }
-function labVentureHolds(){
+function labVentureHolds(update=false){
  const held=new Set(eco.plots.filter(p=>p.kind!=='residential'&&p.owner!=null&&p.stage<2).map(p=>p.owner));
  if(!labPrivatePlotsOn())return held;
  const staff=cols.filter(c=>c.alive&&!c.kid&&c.contract).length,adults=cols.filter(c=>c.alive&&!c.kid).length;
  let available=Math.max(0,staff-Math.max(6,Math.ceil(adults*.6)));
- for(const p of eco.plots.filter(p=>p.kind!=='residential'&&p.owner==null&&p.listed!==false&&p.permit!==false)){
-  const c=labVentureCandidates(p).find(c=>!held.has(c.id)&&(!c.contract||c.contract.ends<=dayCount+3&&available>0));
+ for(const p of eco.plots.filter(p=>p.labZoned&&p.kind!=='residential')){
+  const enabled=eco.plotSales!==false&&eco.plotDevelopment!==false&&p.owner==null&&p.listed!==false&&p.permit!==false&&(p.kind==='commercial'?eco.commercialDevelopment!==false:eco.industrialDevelopment!==false);
+  const candidates=enabled?labVentureCandidates(p).filter(c=>!held.has(c.id)&&(!c.contract||c.contract.ends<=dayCount+3&&available>0)):[];
+  // A single prospective tenant stays reserved through the natural contract-renewal grace period.
+  const c=candidates.find(c=>c.id===p.labIntent)||candidates[0];
+  if(update)p.labIntent=c?.id??null;
   if(c){held.add(c.id);if(c.contract)available--}
  }
  return held;
 }
 function labZonePrivatePlots(audit){
- const info=eco.labPlotAudit={day:dayCount,layout:labLayout(),enabled:labPrivatePlotsOn(),placed:null,reason:'disabled'};
- audit.privatePlots=info;if(!info.enabled)return;
+ if(eco.labPlotAudit?.day===dayCount)return;
+ const info=eco.labPlotAudit={day:dayCount,layout:labLayout(),enabled:labPrivatePlotsOn(),placed:null,listed:[],rejections:{},reason:'disabled'};
+ audit.privatePlots=info;if(!info.enabled||eco.plotSales===false||eco.plotDevelopment===false)return;
  const adults=cols.filter(c=>c.alive&&!c.kid),pop=adults.length;
- if(dayCount<8||pop<10||eco.funds<800||foodDays()<6||adults.some(c=>c.homeId==null&&c.bed==null)){info.reason='housing, food or operating reserve';return}
- const kinds=['commercial','industrial','residential'];
+ const kindEnabled=k=>k==='commercial'?eco.commercialDevelopment!==false:k==='industrial'?eco.industrialDevelopment!==false:true;
+ const ready=dayCount>=8&&pop>=10&&eco.funds>=800&&foodDays()>=6&&!adults.some(c=>c.homeId==null&&c.bed==null);
+ // Reserve a modest town lot early, but do not offer a tenancy until the ordinary essentials are stable.
+ if(ready)for(const p of eco.plots.filter(p=>p.labReserved&&kindEnabled(p.kind))){p.listed=true;delete p.labReserved;p.labListedDay=dayCount;info.listed.push(p.id);log(plotName(p)+' is now listed for '+rentText(plotRent(p))+'.')}
+ if(dayCount<3||pop<10||!(eco.labShelters||[]).length){info.reason='essential shelter planning';return}
+ const kinds=['residential','commercial','industrial'];
  const need=k=>Math.min(2,Math.max(1,Math.floor(pop/(k==='residential'?8:10))));
  const candidates=k=>eco.plots.filter(p=>p.kind===k);
- const kind=kinds.find(k=>candidates(k).length<need(k)&&!candidates(k).some(p=>p.owner==null)&&
-  (k==='commercial'?eco.commercialDevelopment!==false:k==='industrial'?eco.industrialDevelopment!==false:true));
- if(eco.plotSales===false||eco.plotDevelopment===false||!kind){info.reason='available listings or target reached';return}
+ const kind=kinds.find(k=>kindEnabled(k)&&candidates(k).length<need(k)&&!candidates(k).some(p=>p.owner==null));
+ if(!kind){info.reason=info.listed.length?'listed reserved lots':'available listings or target reached';return}
+ // Only the initial one of each kind may be reserved before the normal stability gate.
+ if(!ready&&candidates(kind).length){info.reason='housing, food or operating reserve';return}
  info.kind=kind;
- const lot=labPrivatePlotLot(kind);if(!lot){info.reason='no compatible accessible lot';return}
- const {q,source}=lot,x0=Math.min(...q.cells.map(X)),y0=Math.min(...q.cells.map(Y)),r={x0,y0,x1:x0+4,y1:y0+4};
- if(!addPlot(r,kind)){info.reason='ordinary zoning rejected';return}
- const p=eco.plots.at(-1);p.labZoned=true;p.labLayout=labLayout();p.labListedDay=dayCount;
- info.reason='listed';info.placed={id:p.id,kind,source,x0,y0,frontage:q.step};
- audit.orders.push('private '+kind+' plot');
+ const lot=labPrivatePlotLot(kind,info);if(!lot){info.reason='no compatible accessible lot';return}
+ const {q,source,lane}=lot,x0=Math.min(...q.cells.map(X)),y0=Math.min(...q.cells.map(Y)),r={x0,y0,x1:x0+4,y1:y0+4};
+ if(!addPlot(r,kind,ready)){info.reason='ordinary zoning rejected';return}
+ const p=eco.plots.at(-1);p.labZoned=true;p.labLayout=labLayout();p.labReservedDay=dayCount;p.labSource=source;p.labLane=lane;
+ for(const i of lane)orgAddRoad(i);
+ if(ready){p.labListedDay=dayCount;info.listed.push(p.id)}else{p.listed=false;p.labReserved=true}
+ info.reason=ready?'listed':'reserved';info.placed={id:p.id,kind,source,x0,y0,frontage:q.step,lane};
+ audit.orders.push('private '+kind+' plot '+info.reason);
 }
 function labPlotSummary(){
  const holds=labPrivatePlotsOn()?labVentureHolds():new Set();
- return {layout:eco.labFounding?labLayout():null,enabled:labPrivatePlotsOn(),lastDecision:eco.labPlotAudit||null,heldCandidates:[...holds],
-  plots:eco.plots.map(p=>({id:p.id,kind:p.kind,owner:p.owner,stage:p.stage,listed:p.listed!==false,x0:p.x0,y0:p.y0,x1:p.x1,y1:p.y1,labZoned:!!p.labZoned,layout:p.labLayout||null,rent:plotRent(p),eligible:p.kind==='residential'?null:labVentureCandidates(p).length,status:p.productionStatus||null,net:p.net||0,entrance:p.stage>0?plotEntranceOpen(p):null})),
+ return {layout:eco.labFounding?labLayout():null,enabled:labPrivatePlotsOn(),lastDecision:eco.labPlotAudit||null,heldCandidates:[...holds],staff:cols.filter(c=>c.alive&&!c.kid&&c.contract).length,
+  plots:eco.plots.map(p=>({id:p.id,kind:p.kind,owner:p.owner,stage:p.stage,listed:p.listed!==false,x0:p.x0,y0:p.y0,x1:p.x1,y1:p.y1,labZoned:!!p.labZoned,layout:p.labLayout||null,rent:plotRent(p),reserved:!!p.labReserved,reservedDay:p.labReservedDay??null,listedDay:p.labListedDay??null,source:p.labSource||null,lane:p.labLane||[],intent:p.labIntent??null,eligible:p.kind==='residential'?null:labVentureCandidates(p).length,freeEligible:p.kind==='residential'?null:labVentureCandidates(p).filter(c=>!c.contract).length,renewalEligible:p.kind==='residential'?null:labVentureCandidates(p).filter(c=>c.contract?.ends<=dayCount+3).length,ownerCash:colById(p.owner)?.money??null,buildWait:p.labBuildWait||null,status:p.productionStatus||null,net:p.net||0,entrance:p.stage>0?plotEntranceOpen(p):null})),
   contracts:eco.marketContracts.reduce((a,k)=>(a[k.status]=(a[k.status]||0)+1,a),{})};
 }
-function labHire(){if(!(labAutoManagement&&labFast)||(eco.labHireT||0)>time)return;eco.labHireT=time+.5;if(foodDays()<4||eco.funds<400)return;const held=labPrivatePlotsOn()?labVentureHolds():new Set();const c=cols.find(c=>c.alive&&!c.kid&&!c.contract&&!c.jail&&!['storekeeper','manufacturer'].includes(c.role)&&c.employer==null&&!held.has(c.id));if(c)hire(c,true)}
+function labHire(){if(!(labAutoManagement&&labFast)||(eco.labHireT||0)>time)return;eco.labHireT=time+.5;if(foodDays()<4||eco.funds<400)return;const held=labPrivatePlotsOn()?labVentureHolds(true):new Set();const c=cols.find(c=>c.alive&&!c.kid&&!c.contract&&!c.jail&&!['storekeeper','manufacturer'].includes(c.role)&&c.employer==null&&!held.has(c.id));if(c)hire(c,true)}
 function labKitchen(){labDecide();labHire();labCottage();labCaravan();labProjects();labCoats();if(labAutoManagement&&labFast&&dayCount>=1)labPlace('butcher');if(!(labAutoManagement&&labFast)||dayCount<3)return;labPlace('meatrack');if(dayCount<6)return;labPlace('desk');labStations();
  {const homeless=cols.some(c=>c.alive&&!c.kid&&c.homeId==null&&c.bed==null);if(homeless)for(const c of cols)if(c.alive&&c.labLead){c.pri.Research=2;c.labLead=false}
  if(!homeless&&eco.research.active&&!cols.some(c=>c.alive&&c.contract&&!c.kid&&c.pri.Research===1)){const c=cols.filter(c=>c.alive&&c.contract&&!c.kid).sort((a,b)=>(b.sk.int||0)-(a.sk.int||0))[0];if(c){c.pri.Research=1;c.labLead=true}}}
@@ -2283,7 +2317,7 @@ function renewalOffer(c,mult,term){const k=c.contract;if(!k?.pending)return fals
 function contractDawn(c){const k=c.contract;if(!k)return;const f=payFeel(c);addThought(c,'cval',f[0],f[1],1.05);
  if(!k.pending&&dayCount>=k.ends){k.pending={ask:renewalAsk(c,k.term||eco.cLen),day:dayCount};renewalRecord(c,'requested',k.pending.ask);log(`${c.name} requests contract renewal. Three days to negotiate.`)}
  if(!k.pending)return;k.pending.ask=renewalAsk(c,k.term||eco.cLen);
- if(labFast&&labAutoManagement){if(labPrivatePlotsOn()&&dayCount>=k.ends&&labVentureHolds().has(c.id)){if(dayCount>=k.pending.day+3){renewalRecord(c,'ventureTermEnded',0);fire(c,'lapsed')}return}const payroll=Math.max(0,-(eco.led.Wages||0));const ask=k.pending.ask;const offer=round5(Math.max(k.mult,ask*(c.mood>=50?.95:1)));const extra=Math.max(0,fair(c)*(offer-k.mult));const arrears=cols.reduce((n,o)=>n+(o.alive?Math.max(0,o.owed||0):0),0);const reserve=3*payroll+7*extra+arrears; if(eco.funds>=reserve&&renewalOffer(c,offer))return; if(eco.funds>=3*payroll+arrears&&renewalOffer(c,k.mult))return; renewalRecord(c,'budgetOrOfferBlocked',offer);}
+ if(labFast&&labAutoManagement){if(labPrivatePlotsOn()&&dayCount>=k.ends&&labVentureHolds(true).has(c.id)){if(dayCount>=k.pending.day+3){renewalRecord(c,'ventureTermEnded',0);fire(c,'lapsed')}return}const payroll=Math.max(0,-(eco.led.Wages||0));const ask=k.pending.ask;const offer=round5(Math.max(k.mult,ask*(c.mood>=50?.95:1)));const extra=Math.max(0,fair(c)*(offer-k.mult));const arrears=cols.reduce((n,o)=>n+(o.alive?Math.max(0,o.owed||0):0),0);const reserve=3*payroll+7*extra+arrears; if(eco.funds>=reserve&&renewalOffer(c,offer))return; if(eco.funds>=3*payroll+arrears&&renewalOffer(c,k.mult))return; renewalRecord(c,'budgetOrOfferBlocked',offer);}
  if(dayCount>=k.pending.day+3){renewalRecord(c,'lapsed',0);fire(c,k.pending.reason==='pay grievance'?'quit':'lapsed')}}
 function fire(c,why){if(!c.contract)return;renewalRecord(c,'termination:'+(why||'dismissed'),c.contract.mult);settleAccrued(c);const sev=why?0:sevOf(c);if(sev>0){const p=Math.min(sev,Math.max(0,eco.funds));fin('Severance',-p);c.money+=p;c.owed=(c.owed||0)+sev-p}c.ask=null;c.contract=null;if(c.job&&WORKT.has(c.job.type))endJob(c);if(c.role==='manager'||c.role==='security')c.role=null;addThought(c,'fired',why==='quit'?'Quit my contract':'Lost my contract',why==='quit'?-2:-10,2);if(!why)for(const o of cols)if(o.alive&&o!==c&&o.contract)addThought(o,'cofired','A coworker was let go',-2,1);log(why==='quit'?`📝 ${c.name} QUIT their contract (unhappy with pay).`:`📝 ${c.name}'s contract was ended${sev?` (severance ${sev}c)`:''}. They go freelance.`)}
 function doJob(c,dt){const j=c.job;
@@ -3271,7 +3305,7 @@ function labDevelop(clearanceOnly=false){if(!eco.labFounding)return;const pop=co
  })).length;audit.indoorBeds=st.filter((b,i)=>b?.t==='bed'&&b.built&&rooms[roomId[i]]&&!rooms[roomId[i]].out).length;
  build('table',1);build('cutter',1);
  const farms=zone.reduce((n,z)=>n+(z===2),0);audit.farms+=labGrowFields(Math.min(12,Math.max(0,pop*4-farms)));
- const mark=(kind,need,match)=>{let count=des.filter(x=>x===kind).length;for(const i of Array.from({length:N},(_,i)=>i).filter(i=>!des[i]&&match(i)).sort((a,b)=>dist(a)-dist(b)).slice(0,Math.max(0,need-count))){des[i]=kind;count++}return count};audit.treeFloor=pop*2;audit.trees=mark('chop',(S.wood||0)<100?Math.min(20,Math.max(0,trees-audit.treeFloor)):0,i=>obj[i]?.t==='tree');audit.bushes=mark('forage',foodDays()<7?12:0,i=>obj[i]?.t==='bush'&&obj[i].ber>0);audit.rock=mark('mine',(S.stone||0)<40?8:0,i=>ter[i]===3);labZonePrivatePlots(audit);baseDirty=true;stockDirty=true;}
+ const mark=(kind,need,match)=>{let count=des.filter(x=>x===kind).length;for(const i of Array.from({length:N},(_,i)=>i).filter(i=>!des[i]&&match(i)).sort((a,b)=>dist(a)-dist(b)).slice(0,Math.max(0,need-count))){des[i]=kind;count++}return count};audit.treeFloor=pop*2;audit.trees=mark('chop',(S.wood||0)<100?Math.min(20,Math.max(0,trees-audit.treeFloor)):0,i=>obj[i]?.t==='tree');audit.bushes=mark('forage',foodDays()<7?12:0,i=>obj[i]?.t==='bush'&&obj[i].ber>0);audit.rock=mark('mine',(S.stone||0)<40?8:0,i=>ter[i]===3);if(!clearanceOnly)labZonePrivatePlots(audit);baseDirty=true;stockDirty=true;}
 
 function genTest(){resetWorld();genTerrain(19);const cx=W/2|0,cy=H/2|0;
  const clr=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=idx(x,y);ter[i]=0;obj[i]=null}};
@@ -6249,7 +6283,7 @@ function plotProblem(r,self=null){if(VL)return 'Switch to the surface.';const w=
  for(const i of plotCells(r)){const q=plotAt(i);if(q&&q===self)continue;if(q)return 'Overlaps plot '+q.id+'.';if(st[i])return 'A company building is in the way.';if(zone[i])return 'A company zone is in the way.'}return ''}
 // Parcel geography is derived from terrain, not saved separately.
 function plotGeography(p){const cells=plotCells(p);let water=0,rock=0,trees=0,shore=0,fertility=0,minerals=0;for(const i of cells){if(ter[i]===2)water++;if(ter[i]===3)rock++;if(visibleOre(i)&&ter[i]===3)minerals++;if(obj[i]?.t==='tree')trees++;if(ter[i]<2){fertility+=localFertility(i);if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>inb(X(i)+dx,Y(i)+dy)&&ter[idx(X(i)+dx,Y(i)+dy)]===2))shore++}}const land=cells.length-water-rock;return {water,rock,trees,shore,land,fertility:land?fertility/land:0,minerals}}
-function addPlot(r,kind='residential'){const why=plotProblem(r);const h=$('hint');if(why){log(why);if(h)h.textContent=why;return false}const p={x0:r.x0,x1:r.x1,y0:r.y0,y1:r.y1,id:++eco.plotSeq,kind,owner:null,price:0,stage:0,listed:true,permit:true,v:2};eco.plots.push(p);plotVer++;log(plotName(p)+' is up for rent at '+rentText(plotRent(p))+'.');sel=null;renderInfo();if(h)h.textContent='Plot '+p.id+' placed: '+rentText(plotRent(p))+'. Drag to place another.';return true}
+function addPlot(r,kind='residential',listed=true){const why=plotProblem(r);const h=$('hint');if(why){log(why);if(h)h.textContent=why;return false}const p={x0:r.x0,x1:r.x1,y0:r.y0,y1:r.y1,id:++eco.plotSeq,kind,owner:null,price:0,stage:0,listed,permit:true,v:2};eco.plots.push(p);plotVer++;log(plotName(p)+(listed?' is up for rent at '+rentText(plotRent(p))+'.':' is reserved for later listing.'));sel=null;renderInfo();if(h)h.textContent='Plot '+p.id+' placed: '+rentText(plotRent(p))+'. Drag to place another.';return true}
 // Buildings. The shell is a w×h box with its door in the bottom wall.
 function siteAt(x,y,w,h,doorX){const dx=doorX??x+(w>>1);return {x,y,w,h,dx,door:idx(dx,y+h-1),entry:inb(dx,y+h)?idx(dx,y+h):-1,mid:idx(x+(w>>1),y+(h>>1))}}
 function plotSite(p){const w=p.siteW||5,h=p.siteH||5;if(p.siteX!=null)return siteAt(p.siteX,p.siteY,w,h,p.doorX);if(p.stage>0)return siteAt(p.x0,p.y0,w,h);return findSite(p,w,h)}
@@ -6352,8 +6386,9 @@ function improve(p,c){const q=plotSite(p);if(!q)return false;const S=plotStructs
  for(const t of wishes.slice(0,3)){if(DEF[t].tech&&!techDone(DEF[t].tech)||c.money<partPrice(t)+(biz?120:80)||!canAfford(structureCost({t}),stock()))continue;const yard=YARDWISH.includes(t);const C=(yard?plotCells(p).filter(i=>!inBox(q,i)&&X(i)!==q.dx&&!floors[i]):free.filter(i=>i!==front)).filter(i=>footprint(t,i,0).every(j=>j>=0&&!st[j]&&ter[j]<2&&plotAt(j)===p&&(yard?!inBox(q,j):inside.includes(j)&&j!==front)));
   if(!yard)C.sort((a,b)=>{const v=i=>(X(i)===q.x+1||X(i)===q.x+q.w-2?2:0)+(Y(i)===q.y+1?2:0);return t==='table'||t==='rug'?v(a)-v(b):v(b)-v(a)});const i=C.find(i=>plotLayoutAccessible(p,[[i,t]]));if(i!=null)return plotBuyBuild(p,c,[[i,t]]);if(!yard&&t!=='vase'&&free.length<4&&!p.wantRoom)p.wantRoom=biz?'needs a bigger building':'wants a bigger house'}return false}
 function developPlot(p,c){const commercial=p.kind==='commercial',industrial=p.kind==='industrial',paused=eco.plotDevelopment===false||p.permit===false;
- if(p.stage===0&&!paused&&!c.kid){if(!p.floorPlan&&!planBuilding(p,c))return;const plan=plotPlan(p).filter(([i,t])=>!(st[i]?.built&&st[i].t===t&&st[i].plot===p.id));if(commercial)plan.sort((a,b)=>(b[1]==='shop')-(a[1]==='shop'));
-  if(!plan.length||plotBuyBuild(p,c,plan)){p.stage=1;p.waits=0;log(c.name+' ordered a private '+(industrial?'workshop':commercial?'shop':'house')+' on plot '+p.id+'.')}else if((p.waits=(p.waits||0)+1)>=3&&(p.siteW||5)*(p.siteH||5)>25&&!plotStructs(p).length){resetSite(p);p.small=true}}
+ if(p.stage===0&&!paused&&!c.kid){if(!p.floorPlan&&!planBuilding(p,c)){if(p.labZoned)p.labBuildWait='no valid floor plan';return}const plan=plotPlan(p).filter(([i,t])=>!(st[i]?.built&&st[i].t===t&&st[i].plot===p.id));if(commercial)plan.sort((a,b)=>(b[1]==='shop')-(a[1]==='shop'));
+  if(p.labZoned){const cost={};for(const [,t] of plan)for(const [k,n] of Object.entries(structureCost({t})))cost[k]=(cost[k]||0)+n;p.labBuildWait=c.money<buildPrice(plan)+25?'tenant funds':!canAfford(cost,stock())?'company materials':!plotLayoutAccessible(p,plan)?'layout inaccessible':'construction validation'}
+  if(!plan.length||plotBuyBuild(p,c,plan)){delete p.labBuildWait;p.stage=1;p.waits=0;log(c.name+' ordered a private '+(industrial?'workshop':commercial?'shop':'house')+' on plot '+p.id+'.')}else if((p.waits=(p.waits||0)+1)>=3&&(p.siteW||5)*(p.siteH||5)>25&&!plotStructs(p).length){resetSite(p);p.small=true}}
  if(p.stage===1&&plotPlan(p).every(([i,t])=>st[i]?.built&&st[i].t===t)&&plotEntranceOpen(p)){
   if(industrial||commercial){if(!c.role&&!c.contract&&c.employer==null){c.role=industrial?'manufacturer':'storekeeper';if(commercial&&(!p.business||p.business==='auto')){const counts={general:0,grocery:0,clothing:0,luxury:0};for(const q of eco.plots)if(q!==p&&q.stage>=2&&q.kind==='commercial'&&q.business in counts)counts[q.business]++;p.business=Object.keys(counts).sort((a,b)=>counts[a]-counts[b])[0]}p.stage=2;p.idle=0;log(c.name+' opened a private '+(industrial?'workshop':'shop')+'.')}}
   else{const h=homes[homeOf[plotCenter(p)]]||plotHomes(p).find(h=>homeStats(h).beds>0);if(h){h.mode='owned';h.owner=c.id;if(!h.residents.includes(c.id))moveIn(c,h,true);p.stage=2}}}
@@ -7499,7 +7534,7 @@ function caravanSuggest(f){const S=stock(),G={},K=FKIND[f.kind],fd=foodDays();co
  for(const t of Object.keys(SELL)){if(G[t]||FOOD[t]||K.sells.includes(t)||(SELL[t]||0)<15||WEAP[t]||ARED[t]!=null)continue;const n=Math.min(10,spare(t));if(n>0)G[t]=n}
  return G}
 const cargoValue=(f,G)=>Object.entries(G).reduce((a,[t,n])=>a+n*fPrice(f,t,false),0);
-function labCaravan(){if(!(labAutoManagement&&labFast)||(eco.labCvT||0)>time||dayCount<10)return;eco.labCvT=time+6;if(eco.leaving||awayCols.length||eco.alarm||foodDays()<6)return;const A=cols.filter(c=>c.alive&&!c.kid&&!c.drafted&&!c.downed&&!c.jail&&c.role==null);if(A.length<8)return;
+function labCaravan(){if(!(labAutoManagement&&labFast)||(eco.labCvT||0)>time||dayCount<10)return;eco.labCvT=time+6;if(eco.leaving||awayCols.length||eco.alarm||foodDays()<6)return;const held=labPrivatePlotsOn()?labVentureHolds():new Set();const A=cols.filter(c=>c.alive&&!c.kid&&!c.drafted&&!c.downed&&!c.jail&&c.role==null&&!held.has(c.id));if(A.length<8)return;
  const F=facs().filter(f=>f.rel>-30&&f.dist<=3).map(f=>({f,G:caravanSuggest(f)})).map(o=>({...o,v:cargoValue(o.f,o.G)})).sort((a,b)=>b.v/(b.f.dist+1)-a.v/(a.f.dist+1))[0];if(!F||F.v<150)return;
  const crew=A.sort((a,b)=>(b.sk.soc||0)-(a.sk.soc||0)).slice(0,2).map(c=>c.id);eco.labCaravans=(eco.labCaravans||0)+1;packCaravan(F.f.id,crew,F.G)}
 // ===== Colony milestones: goals after the starter goals =====

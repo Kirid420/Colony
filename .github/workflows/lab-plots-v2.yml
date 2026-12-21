@@ -1,0 +1,41 @@
+name: Colony Lab early plot reservation
+on:
+  push:
+    branches: [experiment/lab-plots-v2]
+    paths: ['index.html', '.github/workflows/lab-plots-v2.yml', 'tools/lab-plots2.py']
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {seed: 4242, layout: organic, zoning: 'on', years: 2}
+          - {seed: 8127, layout: organic, zoning: 'on', years: 2}
+          - {seed: 13337, layout: organic, zoning: 'on', years: 2}
+          - {seed: 4242, layout: organic, zoning: 'off', years: 2}
+          - {seed: 8127, layout: organic, zoning: 'off', years: 2}
+          - {seed: 13337, layout: organic, zoning: 'off', years: 2}
+          - {seed: 4242, layout: plaza, zoning: 'on', years: 1}
+          - {seed: 4242, layout: street, zoning: 'on', years: 1}
+          - {seed: 4242, layout: blocks, zoning: 'on', years: 1}
+          - {seed: 4242, layout: grid, zoning: 'on', years: 1}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run the embedded Lab and export each year
+        run: python tools/lab-plots2.py ${{ matrix.seed }} ${{ matrix.layout }} ${{ matrix.zoning }} ${{ matrix.years }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lab-${{ matrix.seed }}-${{ matrix.layout }}-${{ matrix.zoning }}
+          path: lab-plots2-*.json
+          if-no-files-found: warn
