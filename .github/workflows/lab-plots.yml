@@ -1,0 +1,92 @@
+name: Colony Lab plot integration
+on:
+  push:
+    branches: [experiment/lab-plots]
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {seed: 4242, layout: organic}
+          - {seed: 8127, layout: organic}
+          - {seed: 13337, layout: organic}
+          - {seed: 4242, layout: plaza}
+          - {seed: 4242, layout: street}
+          - {seed: 4242, layout: blocks}
+          - {seed: 4242, layout: grid}
+    env:
+      LAB_SEED: ${{ matrix.seed }}
+      LAB_LAYOUT: ${{ matrix.layout }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install runner dependencies
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Use embedded Lab fast run and export JSON
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from threading import Thread
+          from playwright.sync_api import sync_playwright
+
+          seed = int(os.environ["LAB_SEED"])
+          layout = os.environ["LAB_LAYOUT"]
+          server = ThreadingHTTPServer(("127.0.0.1", 0), SimpleHTTPRequestHandler)
+          Thread(target=server.serve_forever, daemon=True).start()
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch()
+              page = browser.new_page(accept_downloads=True)
+              errors = []
+              page.on("pageerror", lambda e: errors.append(str(e)))
+              page.goto(f"http://127.0.0.1:{server.server_port}/index.html?seed={seed}&layout={layout}")
+              assert page.evaluate("!!eco.labFounding && world.seed") == seed
+              # Open the existing Lab dialog. Its toolbar button is hidden on this build.
+              page.evaluate("labUI()")
+              dialog = page.locator("dialog[open]")
+              dialog.get_by_role("checkbox", name="Adaptive development", exact=False).check()
+              assert dialog.get_by_role("checkbox", name="Zone private residential", exact=False).is_checked()
+              start = json.loads(dialog.locator("pre").inner_text())["current"]["day"]
+              dialog.get_by_role("button", name="Fast run 1 year", exact=True).click()
+              page.get_by_role("button", name="Export JSON", exact=True).wait_for(timeout=40*60*1000)
+              with page.expect_download() as download:
+                  page.get_by_role("button", name="Export JSON", exact=True).click()
+              filename = pathlib.Path(f"lab-{layout}-{seed}.json")
+              download.value.save_as(filename)
+              report = json.loads(filename.read_text())
+              print(json.dumps({"seed":seed, "adaptive":report["adaptive"], "peaceful":report["peaceful"], "start":start,"annual":report["annual"]}),flush=True)
+              keys=("day","population","awayPopulation","captivePopulation","children","foodDays","unhoused","treasury","citizenCash","meanHunger","meanHealth","foodSpoiledTotal","foodExports","foodProduction","fuelStockEquivalent","fuelShortDays","downedCount","stock","foodCollectionFailures","storageRelocatedUnits","retailers","manufacturers")
+              for row in report["records"]:
+                  diag=row.get("diagnostics",{})
+                  daily={k:row.get(k) for k in keys}
+                  daily.update({k:diag.get(k) for k in ("criticalHunger","hungry","foodNutrition","eatPlanFailures")})
+                  daily["privateDevelopment"]=row["privateDevelopment"]
+                  assert daily["privateDevelopment"]["layout"]==layout
+                  for p in daily["privateDevelopment"]["plots"]:
+                      if p["labZoned"]:
+                          assert p["layout"]==layout and p["x1"]-p["x0"]==4 and p["y1"]-p["y0"]==4, p
+                  daily["events_today"]=[{k:e.get(k) for k in ("type","id","reason")} for e in row.get("events",[]) if e.get("day")==row["day"]]
+                  print(json.dumps(daily,separators=(",",":")),flush=True)
+              end=report["current"]
+              days=[row["day"] for row in report["records"]]
+              print(json.dumps({"last_day":end["day"],"population":end["population"],"records":len(days),"errors":errors}),flush=True)
+              assert not errors and report["seed"]==seed and report["adaptive"] and not report["peaceful"], errors
+              assert report["target"] is None and days==list(range(start,end["day"]+1)), days
+              assert end["day"]==start+60 or end["population"]==0, "Premature stop with active citizens"
+              browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: colony-lab-${{ matrix.layout }}-${{ matrix.seed }}
+          path: lab-${{ matrix.layout }}-${{ matrix.seed }}.json
+          if-no-files-found: warn
