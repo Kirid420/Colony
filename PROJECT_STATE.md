@@ -1,5 +1,11 @@
 # Colony project memory
 
+## In-progress Lab experiment · earlier plot reservation (21 Dec 2026)
+
+Candidate [5bb359f](https://github.com/Kirid420/Colony/commit/5bb359f16f72127bb6f473aab431706c13346bcf) on [experiment/lab-plots-v2](https://github.com/Kirid420/Colony/tree/experiment/lab-plots-v2) reserves up to one initial parcel per kind beginning day 3 after shelter planning, then lists reserved parcels only at the former housing/food/cash gate. Existing rent, construction, eligibility and 60-day employee contract rules are preserved. Organic lot search follows the existing road network and may connect a south-facing lot via a short side lane; formal layouts preserve row and soil rules. The manager retains one eligible prospective tenant through contract expiry and excludes them from automatic hiring and caravan selection. Daily exports record reservation/listing dates, site-rejection counts, free vs contracted candidates, intentions, and construction waits.
+
+[Embedded Lab run](https://github.com/Kirid420/Colony/actions/runs/50810123054): three paired organic seeds with zoning on/off for two years and the other four layouts for one year. Syntax and runner compilation passed, but simulation outcomes pending. Keep game and play-dev source unchanged until results establish whether the candidate is a net improvement. No separate simulation engine is used.
+
 ## Lab experiment · town-integrated private plots (21 Dec 2026)
 
 Candidate [9fe0a3b](https://github.com/Kirid420/Colony/commit/9fe0a3bedbd820f7a25b40d4ce77e09cb5243c9c) on [experiment/lab-plots](https://github.com/Kirid420/Colony/tree/experiment/lab-plots) lists ordinary private 5×5 lots through existing Organic, Plaza, Main street, Blocks and Spread rows generation. South-facing compatible entrances, reserved frontages, normal rent/build costs, no spawned tenants or firms. Adaptive private zoning has its own checkbox; manager lists after day 8 with housing, food and operating reserve checks, and allows eligible workers to lapse naturally subject to staffing limits.
